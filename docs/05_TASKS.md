@@ -17,7 +17,8 @@
 - [ ] 确认报名表是否已提交。
 - [ ] 确认申请编号是否已收到。
 - [ ] 确认选择 Open Track / Student Group 的报名方式。
-- [ ] 创建 GitHub 仓库并加入四名成员。
+- [x] 创建私有 GitHub 仓库 `tristanluo224/zhifu-xiangjiang`。
+- [ ] 邀请其他成员加入 GitHub 仓库。
 - [ ] 确认所有成员可以使用 VS Code 和 GitHub。
 - [ ] 确定 API 预算和可使用的模型供应商。
 - [ ] 完成模型 API smoke test；用户本人没有 Gemini API，其他成员状态未知。

@@ -22,7 +22,7 @@ python -m venv .venv
 
 `.env.example` 记录预留的模型配置，当前页面不会读取这些配置，也没有接入任何模型。将来需要本地密钥时，可复制为 `.env` 并填写。`.env` 和虚拟环境已加入 `.gitignore`，不要将密钥写入示例文件或提交到 Git。
 
-本地 Git 仓库已初始化并建立首次提交，尚未设置远程仓库。现有资料的状态记录在 `docs/00_PROJECT_STATUS.md`，需要团队确认的事项记录在 `docs/08_DECISIONS_AND_OPEN_ITEMS.md`。
+本地 Git 仓库已关联私有 GitHub 仓库 `tristanluo224/zhifu-xiangjiang`，默认开发分支为 `main`。现有资料的状态记录在 `docs/00_PROJECT_STATUS.md`，需要团队确认的事项记录在 `docs/08_DECISIONS_AND_OPEN_ITEMS.md`。
 
 ## 5 分钟开始
 
@@ -60,7 +60,7 @@ python -m venv .venv
 - 模型供应商尚未最终确定；此前提到的 Qwen/百炼只是候选建议，未完成实际验证。
 - 当前偏向 Python + Streamlit + JSON 的轻量 MVP，不把 React/FastAPI/SSE 当作既定要求。
 - 官方赛事页面显示报名截止日为 2027-01-03；团队内部目标仍建议 2027-01-02 前完成提交。
-- 尚无证据证明已完成报名、申请编号、GitHub 仓库、API 接入、代码开发、案例库、PPT 或 Demo。
+- 尚无证据证明已完成报名、申请编号、API 接入、MVP 功能开发、案例库、PPT 或 Demo。
 
 ## 日期和状态约定
 
