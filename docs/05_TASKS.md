@@ -1,6 +1,6 @@
 # 任务清单与里程碑
 
-**计划基准：2026-12-15；内部提交目标：2027-01-02；官方截止：2027-01-03。**
+**计划基准：2026-12-18 · V1.1；内部提交目标：2027-01-02；官方截止：2027-01-03。**
 
 ## 已完成／已有证据
 
@@ -28,22 +28,18 @@
 
 ## 开发里程碑
 
-### 2026-12-16：需求与接口冻结
-- [ ] PRD v1.0 完成
-- [ ] SPEC v1.0 完成
-- [ ] 项目目录结构和接口 JSON 确定
-- [ ] 前端 Mock 页面可启动
-- [ ] 后端工具函数骨架可运行
+[协作看板](https://github.com/users/tristanluo224/projects/1) · [详细里程碑](https://github.com/tristanluo224/zhifu-xiangjiang/milestones)
 
-### 2026-12-19：模块独立跑通
-- [ ] URL 检测单元测试通过
-- [ ] 本地诈骗知识库检索通过
-- [ ] 脱敏函数测试通过
-- [ ] 模型或 Mock provider 能返回结构化结果
-- [ ] Streamlit 长者端和守护人看板可展示 Mock 数据
-- [ ] 首批 10 条经来源核验的诈骗案例录入
+### 2026-12-19 首轮交付与接口对齐
 
-### 2026-12-22：MVP 联通并冻结
+- [x] 建立四列看板、四个里程碑和八张任务卡。
+- [x] 整理[一页接口草案](../SPEC.md)。
+- [ ] [A 无密钥 CLI 与 Mock JSON](https://github.com/tristanluo224/zhifu-xiangjiang/issues/1)
+- [ ] [B 三条可溯源案例、五条官方来源、三个工具签名与示例](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2)
+- [ ] [C 可独立演示的长者首页](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3)
+- [ ] [D 组织三条接口确认与报名信息私下核对](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4)
+
+### 2026-12-22 [MVP 联通并冻结](https://github.com/tristanluo224/zhifu-xiangjiang/issues/5)
 - [ ] 文字输入至风险结果端到端运行
 - [ ] Agent／编排器调用真实工具
 - [ ] 工具状态和证据显示正确
@@ -51,14 +47,14 @@
 - [ ] API 失败可降级，不无限等待
 - [ ] MVP 功能冻结
 
-### 2026-12-25：真实场景测试
+### 2026-12-25 [真实场景测试](https://github.com/tristanluo224/zhifu-xiangjiang/issues/6)
 - [ ] 高风险、需核实、正常、边界样本测试完成
 - [ ] 误报／漏报记录完成
 - [ ] 隐私脱敏测试完成
 - [ ] 回归测试完成
 - [ ] 关键 Bug 修复
 
-### 2026-12-28：展示材料初稿
+### 2026-12-28 [展示材料初稿](https://github.com/tristanluo224/zhifu-xiangjiang/issues/7)
 - [ ] Demo 故事线完成
 - [ ] 2–3 分钟 Demo 可重复录制
 - [ ] PPT 初稿完成
@@ -71,7 +67,7 @@
 - [ ] 文件命名和提交材料预检
 - [ ] 提前完成邮件提交准备
 
-### 2027-01-02：内部提交目标
+### 2027-01-02 [内部提交目标](https://github.com/tristanluo224/zhifu-xiangjiang/issues/8)
 - [ ] 按官方要求提交
 - [ ] 保存邮件和提交回执
 

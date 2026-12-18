@@ -2,12 +2,18 @@
 
 **成员姓名严格按用户提供的写法记录；正式证件／报名写法需成员本人确认。职责是建议版，尚待团队确认。**
 
-| 成员 | 建议岗位 | 主要职责 | 核心交付物 |
-|---|---|---|---|
-| 成景行 | AI Agent／后端负责人 | 模型 API adapter、工具调用编排、URL 检查接口、知识库接口、风险 JSON、Mock provider | `backend/`、`tools` 接口、`schemas.py`、后端测试 |
-| 银子行 | 香港诈骗案例与数据安全负责人 | 从香港警方／守网者／防骗易等官方渠道收集案例，建立结构化案例库，整理来源和测试样本，协助审查脱敏 | `scam_db.json`、`official_sources.csv`、`test_cases.json`、数据来源说明 |
-| 冒出男 | 前端与长者交互负责人 | Streamlit 长者端、检测状态、风险结果、粤语播报、模拟守护人看板 | `app.py`、`ui/`、TTS 播放模块、界面截图 |
-| 罗培铭 | 产品负责人／技术统筹／质量验收 | PRD、SPEC、接口契约、GitHub 管理、模块集成、测试、Demo、PPT 和提交检查 | PRD、SPEC、架构图、测试报告、Demo 脚本、提交包 |
+## V1.1 模块边界（2026-12-18）
+
+| 模块与建议负责人 | 负责文件（含待建） | 独立交付 |
+|---|---|---|
+| [A 成景行](https://github.com/tristanluo224/zhifu-xiangjiang/issues/1) | `agent/`、`schemas.py`、`privacy.py`、`tests/test_agent.py` | CLI 输出合法风险 JSON，含本地脱敏、模型适配、有限工具调用、Mock 和失败回退 |
+| [B 银子行](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2) | `data/`、`tools/`、`tests/test_tools.py`、`tests/test_cases.json` | 案例与官方来源、三个离线工具、14 条回归样本、数据审查与测试记录 |
+| [C 冒出男](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) | `app.py`、`ui/`、`voice/`、`tests/test_ui.py` | 长者界面、粤语短提示、模拟看板、截图和 Demo 录制剪辑 |
+| [D 罗培铭](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4) | `docs/`、`tests/e2e/`、`deliverables/`、`SPEC.md`、`README.md`、`requirements.txt`、`.env.example`、`.github/` 与协作说明 | 接口与文案、GitHub、合并与验收、架构图、测试报告、脚本、PPT 与提交检查 |
+
+B 提供脱敏样本，A 实现，C 提示，D 验收。三档文案由 D 定稿，B 复核，A 写入提示词，C 展示。C 录制剪辑，D 写脚本和验收。每人交一页 PPT 素材，由 D 汇总。12/26–28 再由 D 与 A 评估演示链接，仓库保持私有。
+
+只改本模块文件。每个模块交付代码或数据、自测记录、一页 README 和一段演示讲解。[接口变更流程](../SPEC.md) · [提交指南](../CONTRIBUTING.md)
 
 ## 协作原则
 

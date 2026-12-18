@@ -16,39 +16,7 @@
 
 ## 2. 模块建议
 
-```text
-project-root/
-├── AGENTS.md
-├── README.md
-├── app.py
-├── config.py
-├── requirements.txt
-├── .env.example
-├── .gitignore
-├── backend/
-│   ├── agent.py
-│   ├── schemas.py
-│   ├── risk_engine.py
-│   └── model_provider.py
-├── tools/
-│   ├── privacy_redactor.py
-│   ├── url_checker.py
-│   ├── scam_kb.py
-│   └── official_lookup.py
-├── data/
-│   ├── scam_db.json
-│   └── test_cases.json
-├── ui/
-│   ├── elderly_view.py
-│   └── guardian_dashboard.py
-├── services/
-│   └── cantonese_tts.py
-└── tests/
-    ├── test_redactor.py
-    ├── test_url_checker.py
-    ├── test_scam_kb.py
-    └── test_risk_engine.py
-```
+[一页接口草案](../SPEC.md)列出三条交接关系。[模块边界](04_TEAM.md)维护文件清单。以下是拟建接口与模拟样例，不代表代码已实现。
 
 ## 3. 统一分析结果结构
 
@@ -58,9 +26,9 @@ project-root/
   "summary": "这条消息有明显可疑之处，请先不要点击链接。",
   "evidence": [
     {
-      "source_type": "url_check",
-      "label": "域名与所声称机构不匹配",
-      "detail": "检查结果摘要",
+      "source_type": "mock",
+      "label": "演示样例中对方催促立即缴费",
+      "detail": "模拟情景，未执行真实查询",
       "source_url": null,
       "confidence": "medium"
     }
@@ -75,11 +43,11 @@ project-root/
     "本次未能确认该号码是否已被官方列入诈骗名单"
   ],
   "tool_status": {
-    "url_checker": "success",
-    "scam_kb": "success",
-    "official_lookup": "not_run"
+    "url_check": "not_run",
+    "search_scam_db": "not_run",
+    "lookup_official": "not_run"
   },
-  "is_mock": false
+  "is_mock": true
 }
 ```
 
@@ -91,21 +59,12 @@ project-root/
 - 不输出或记录原始敏感值。
 - 姓名识别不可靠，不得声称完整覆盖。
 
-### `check_urls(text) -> URLCheckResult`
-- 提取 URL、规范化域名、检查明显拼写仿冒、可选查询可信信誉来源。
-- 不要直接在服务器上无约束访问可疑 URL。
-- 阻止 localhost、私网 IP、非预期协议、重定向到内网地址等 SSRF 风险。
-- 网络查询必须超时并返回可解释的失败状态。
+### B 模块离线工具
 
-### `search_scam_db(text) -> ScamMatch[]`
-- 在 `data/scam_db.json` 中匹配已核实案例。
-- 返回 case_id、诈骗类型、匹配特征、官方出处和日期。
-- 未命中不代表不是诈骗。
-
-### `lookup_official_sources(text) -> SourceResult[]`
-- 只使用经过审核的官方来源或可追溯的可信来源。
-- 没有可靠联网能力时，明确返回 `not_available`，不要假装已搜索。
-- 记录标题、发布机构、URL、核查时间和相关摘要。
+- `url_check(text)` 在本地提取和规范化域名，按规则与白名单检查，不访问网址或跟随重定向。
+- `search_scam_db(text, k=3)` 检索 `data/scam_db.json`，返回匹配特征、案例编号、官方出处与日期。
+- `lookup_official(domain)` 查询 `data/official_sources.csv`。未命中不能推断安全性。
+- 三者遵循 [ToolResult](../SPEC.md)。拟议状态为 `success`、`failed`、`not_run`。以下游实际执行记录为准，模拟结果不得当作真实查询。
 
 ### `analyze_message(text) -> AnalysisResult`
 - 协调脱敏、工具调用和模型分析。
