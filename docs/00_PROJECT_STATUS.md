@@ -18,7 +18,8 @@
 ## 首轮对齐（2026-12-19）
 
 - [x] D 已准备首轮接口确认与交付验收表：[docs/15_FIRST_ROUND_CONFIRMATION.md](15_FIRST_ROUND_CONFIRMATION.md)。
-- [ ] A/B/C 首轮交付与接口确认尚未在仓库收齐；截至 12/19 14:15 HKT，Issue #1–#3 仍为 OPEN，暂无评论或 PR。
+- [x] D 已准备 E2E 验收计划与最终提交清单初稿：[tests/e2e/README.md](../tests/e2e/README.md) · [deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)。
+- [ ] A/B/C 首轮交付与接口确认尚未在仓库收齐；12/19 14:15 和 15:57 两次检查，Issue #1–#3 仍为 OPEN，暂无评论、分支或 PR。
 - [ ] 仓库当前为所有者加 2 个已接受邀请的可写协作者；第 4 位成员账号待所有者确认。
 - [ ] 报名信息私下核对待报名联系人完成；仓库不上传原件。
 

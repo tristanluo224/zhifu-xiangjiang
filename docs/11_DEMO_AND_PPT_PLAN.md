@@ -1,5 +1,7 @@
 # Demo 与比赛计划书结构
 
+最终提交材料、提交前检查和待确认事项见 [deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)。
+
 ## 1. 2–3 分钟 Demo 故事线（团队建议）
 
 用户提供的赛事简报第 8 页表示可提供在线视频链接，且无时间限制。以下时长是团队内部建议。
