@@ -1,5 +1,7 @@
 # 文字分析接口 · V1.1 对齐稿
 
+**确认状态（2026-12-19）：草案，未冻结；首轮确认记录见 [docs/15_FIRST_ROUND_CONFIRMATION.md](docs/15_FIRST_ROUND_CONFIRMATION.md)。**
+
 目标在 2026-12-19 确认。以下是拟议接口，尚未实现或冻结。变更先在 [#4](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4) 由上下游与 D 确认，更新规格后再改代码和测试。
 
 ```mermaid
