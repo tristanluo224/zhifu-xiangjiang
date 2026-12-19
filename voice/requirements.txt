@@ -1,0 +1,3 @@
+# C module optional voice dependency. D owns the root requirements.txt;
+# add this line there after review if voice playback is enabled.
+edge-tts==7.4.2
