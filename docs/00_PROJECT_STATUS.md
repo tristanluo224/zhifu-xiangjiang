@@ -19,6 +19,7 @@
 
 - [x] D 已准备首轮接口确认与交付验收表：[docs/15_FIRST_ROUND_CONFIRMATION.md](15_FIRST_ROUND_CONFIRMATION.md)。
 - [x] D 已准备 E2E 验收计划与最终提交清单初稿：[tests/e2e/README.md](../tests/e2e/README.md) · [deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)。
+- [x] D 已准备系统架构与信任边界说明、Demo 脚本初稿：[docs/16_ARCHITECTURE.md](16_ARCHITECTURE.md) · [deliverables/DEMO_SCRIPT.md](../deliverables/DEMO_SCRIPT.md)；均为设计 / 计划，不代表功能已实现。
 - [ ] A/B/C 首轮交付与接口确认尚未在仓库收齐；12/19 14:15 和 15:57 两次检查，Issue #1–#3 仍为 OPEN，暂无评论、分支或 PR。
 - [ ] 仓库当前为所有者加 2 个已接受邀请的可写协作者；第 4 位成员账号待所有者确认。
 - [ ] 报名信息私下核对待报名联系人完成；仓库不上传原件。

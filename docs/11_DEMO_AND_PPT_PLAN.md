@@ -1,6 +1,6 @@
 # Demo 与比赛计划书结构
 
-最终提交材料、提交前检查和待确认事项见 [deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)。
+最终提交材料、提交前检查和待确认事项见 [deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)。具体录制脚本见 [deliverables/DEMO_SCRIPT.md](../deliverables/DEMO_SCRIPT.md)。
 
 ## 1. 2–3 分钟 Demo 故事线（团队建议）
 

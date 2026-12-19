@@ -19,5 +19,6 @@
 | 2026-12-18 | Codex 协助整理 V1.1 分工、接口草案和提交模板，配置 GitHub 看板及里程碑。 | [任务 #1–8](https://github.com/tristanluo224/zhifu-xiangjiang/issues) · [看板](https://github.com/users/tristanluo224/projects/1) · 接口待确认 |
 | 2026-12-19 | D 准备首轮接口确认与验收表，核对当前协作者；A/B/C 首轮交付与接口确认、成员访问和报名信息私下核对仍待确认。 | [首轮确认记录](15_FIRST_ROUND_CONFIRMATION.md) |
 | 2026-12-19 | D 补充 E2E 验收计划与最终提交清单初稿；15:57 复查仍无 A/B/C 交付或评论。 | [E2E 验收](../tests/e2e/README.md) · [提交清单](../deliverables/SUBMISSION_CHECKLIST.md) |
+| 2026-12-19 | D 提前准备系统架构与信任边界说明、2–3 分钟 Demo 脚本初稿；仍待 A/B/C 首轮交付。 | [系统架构](16_ARCHITECTURE.md) · [Demo 脚本](../deliverables/DEMO_SCRIPT.md) |
 
 后续每次有实质进展，请追加一行，注明证据（PR、commit、邮件回执、测试报告或官方来源）。
