@@ -20,5 +20,6 @@
 | 2026-12-19 | D 准备首轮接口确认与验收表，核对当前协作者；A/B/C 首轮交付与接口确认、成员访问和报名信息私下核对仍待确认。 | [首轮确认记录](15_FIRST_ROUND_CONFIRMATION.md) |
 | 2026-12-19 | D 补充 E2E 验收计划与最终提交清单初稿；15:57 复查仍无 A/B/C 交付或评论。 | [E2E 验收](../tests/e2e/README.md) · [提交清单](../deliverables/SUBMISSION_CHECKLIST.md) |
 | 2026-12-19 | D 提前准备系统架构与信任边界说明、2–3 分钟 Demo 脚本初稿；仍待 A/B/C 首轮交付。 | [系统架构](16_ARCHITECTURE.md) · [Demo 脚本](../deliverables/DEMO_SCRIPT.md) |
+| 2026-12-19 | D 提前准备提案 PPT 初稿 v0.1（DRAFT）；产品截图、测试数据、正式姓名与账号信息待补。 | [PPTX](../deliverables/proposal_draft_v0.1.pptx) · [PDF 预览](../deliverables/proposal_draft_v0.1.pdf) |
 
 后续每次有实质进展，请追加一行，注明证据（PR、commit、邮件回执、测试报告或官方来源）。
