@@ -60,5 +60,6 @@ python3 -m venv .venv
 - [赛事要求](docs/06_CONTEST.md) · [来源登记](docs/13_SOURCE_REGISTER.md) · [项目日志](docs/14_PROJECT_LOG.md) · [历史资料](docs/12_PROJECT_HISTORY.md)
 - [端到端验收（D）](tests/e2e/README.md) · [最终提交清单（D）](deliverables/SUBMISSION_CHECKLIST.md)
 - [系统架构与信任边界（D）](docs/16_ARCHITECTURE.md) · [Demo 脚本初稿（D）](deliverables/DEMO_SCRIPT.md)
+- [提案 PPT 初稿 v0.1（DRAFT）](deliverables/proposal_draft_v0.1.pptx) · [PDF 预览](deliverables/proposal_draft_v0.1.pdf)
 
 请勿提交密钥、原始短信、报名邮件或证件材料。P0 只做离线取证，不访问消息链接，不真实通知亲属。

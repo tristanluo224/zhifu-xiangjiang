@@ -41,6 +41,7 @@
 - [x] D 准备首轮接口确认与验收表（见 [docs/15_FIRST_ROUND_CONFIRMATION.md](15_FIRST_ROUND_CONFIRMATION.md)）；A/B/C 交付与确认仍待收齐。
 - [x] D 准备 E2E 验收计划与最终提交清单初稿（见 [tests/e2e/README.md](../tests/e2e/README.md)、[deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)）。
 - [x] D 提前准备系统架构文档与 Demo 脚本初稿（见 [docs/16_ARCHITECTURE.md](16_ARCHITECTURE.md)、[deliverables/DEMO_SCRIPT.md](../deliverables/DEMO_SCRIPT.md)）。
+- [x] D 提前准备提案 PPT 初稿 v0.1（DRAFT；见 [deliverables/proposal_draft_v0.1.pptx](../deliverables/proposal_draft_v0.1.pptx)）；真实截图与测试数据待补。
 
 ### 2026-12-22 [MVP 联通并冻结](https://github.com/tristanluo224/zhifu-xiangjiang/issues/5)
 - [ ] 文字输入至风险结果端到端运行
