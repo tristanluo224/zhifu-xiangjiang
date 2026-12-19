@@ -40,6 +40,7 @@
 - [ ] [D 组织三条接口确认与报名信息私下核对](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4)
 - [x] D 准备首轮接口确认与验收表（见 [docs/15_FIRST_ROUND_CONFIRMATION.md](15_FIRST_ROUND_CONFIRMATION.md)）；A/B/C 交付与确认仍待收齐。
 - [x] D 准备 E2E 验收计划与最终提交清单初稿（见 [tests/e2e/README.md](../tests/e2e/README.md)、[deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)）。
+- [x] D 提前准备系统架构文档与 Demo 脚本初稿（见 [docs/16_ARCHITECTURE.md](16_ARCHITECTURE.md)、[deliverables/DEMO_SCRIPT.md](../deliverables/DEMO_SCRIPT.md)）。
 
 ### 2026-12-22 [MVP 联通并冻结](https://github.com/tristanluo224/zhifu-xiangjiang/issues/5)
 - [ ] 文字输入至风险结果端到端运行
