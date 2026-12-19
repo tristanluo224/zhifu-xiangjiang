@@ -15,7 +15,7 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 | 模块 | 建议负责人 | 首轮交付与验收 |
 |---|---|---|
 | A · 风险推理与隐私 | 成景行 | [#1 无密钥从命令行输出合法的 Mock 风险 JSON](https://github.com/tristanluo224/zhifu-xiangjiang/issues/1) |
-| B · 案例与工具 | 银子行 | [#2 三条案例、五条官方来源及三个工具示例](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2) |
+| B · 案例与工具 | 尹子航 | [#2 三条案例、五条官方来源及三个工具示例](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2) |
 | C · 长者交互与语音 | 冒出男 | [#3 用模拟数据演示三档提示和守护人卡片](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) |
 | D · 产品与交付 | 罗培铭 | [#4 组织接口确认，核对交付清单](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4) |
 
