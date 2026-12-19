@@ -1,7 +1,7 @@
 # 端到端验收（D）
 
 **日期：2026-12-19**  
-**状态：验收计划已准备，尚未执行。截至 2026-12-19 15:57 HKT，A/B/C 首轮交付未收齐。**  
+**当前状态**　[基线预检已通过](../../deliverables/TEST_REPORT.md)，九项产品验收等待 A/B/C 交付。
 **关联：**[#4](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4) · [首轮确认与验收表](../../docs/15_FIRST_ROUND_CONFIRMATION.md) · [测试计划](../../docs/10_TEST_PLAN.md) · [接口草案](../../SPEC.md)
 
 ## 1. 目的与边界
@@ -25,6 +25,16 @@ D 用虚构数据验证“文字输入 → 本地脱敏 → 离线取证 → 风
 - 不访问真实可疑链接，不录入真实个人资料，不提交 `.env` 或密钥。
 
 ## 4. 启动命令
+
+先在没有本地密钥的干净副本中安装依赖。下列检查从仓库根目录运行。第一份脚本只检查文件，第二份会执行已审阅的环境页代码，在 C 更换页面后应按新入口改测。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -B tests/e2e/test_preflight.py -v
+.\.venv\Scripts\python.exe -B tests/e2e/smoke_home.py
+```
+
+静态示例要求工具均为未运行，仅用于当前固定演示数据。真实工具可与 Mock 模型组合运行，后续应按实际执行状态验证。
 
 当前仓库只有环境验证页，以下为基础命令；CLI 命令以 A 的 #1 交付说明为准。
 

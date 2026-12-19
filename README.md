@@ -59,6 +59,7 @@ python3 -m venv .venv
 - [隐私与安全](docs/09_PRIVACY_AND_SAFETY.md) · [测试计划](docs/10_TEST_PLAN.md) · [演示与计划书](docs/11_DEMO_AND_PPT_PLAN.md)
 - [赛事要求](docs/06_CONTEST.md) · [来源登记](docs/13_SOURCE_REGISTER.md) · [项目日志](docs/14_PROJECT_LOG.md) · [历史资料](docs/12_PROJECT_HISTORY.md)
 - [端到端验收（D）](tests/e2e/README.md) · [最终提交清单（D）](deliverables/SUBMISSION_CHECKLIST.md)
+- [文案与提案审校](docs/17_COPY_REVIEW.md) · [预检实测报告](deliverables/TEST_REPORT.md) · [资源与贡献](deliverables/RESOURCES.md) · [提交邮件草稿](deliverables/SUBMISSION_EMAIL.md)
 - [系统架构与信任边界（D）](docs/16_ARCHITECTURE.md) · [Demo 脚本初稿（D）](deliverables/DEMO_SCRIPT.md)
 - [提案 PPT 初稿 v0.1（DRAFT）](deliverables/proposal_draft_v0.1.pptx) · [PDF 预览](deliverables/proposal_draft_v0.1.pdf)
 

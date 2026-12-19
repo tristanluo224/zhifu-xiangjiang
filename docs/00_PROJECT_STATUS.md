@@ -47,7 +47,8 @@
 - [ ] scam_db.json 是否已建立并填入可追溯案例。
 - [ ] 后端工具、Agent、Streamlit UI 是否已开发。
 - [ ] 本地脱敏是否已通过测试。
-- [ ] Demo、PPT、测试报告是否已制作。
+- [x] D 已完成[工程预检和基线报告](../deliverables/TEST_REPORT.md)，补充[文案与提案审校](17_COPY_REVIEW.md)、[贡献记录](../deliverables/RESOURCES.md)与[提交邮件草稿](../deliverables/SUBMISSION_EMAIL.md)。
+- [ ] 实机 Demo、PPT 定稿和产品回归报告仍待模块交付。
 - [ ] 是否完成最终提交。
 
 ## 当前建议基线（不是已完成事实）

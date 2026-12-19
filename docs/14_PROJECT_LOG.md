@@ -23,3 +23,7 @@
 | 2026-12-19 | D 提前准备提案 PPT 初稿 v0.1（DRAFT）；产品截图、测试数据、正式姓名与账号信息待补。 | [PPTX](../deliverables/proposal_draft_v0.1.pptx) · [PDF 预览](../deliverables/proposal_draft_v0.1.pdf) |
 
 后续每次有实质进展，请追加一行，注明证据（PR、commit、邮件回执、测试报告或官方来源）。
+
+## 2026-12-19 · D 基线复核
+
+以 `221872c` 为基线，Codex 辅助完成[工程预检](../deliverables/TEST_REPORT.md)、[文案与提案审校](17_COPY_REVIEW.md)、[资源登记](../deliverables/RESOURCES.md)与[提交邮件草稿](../deliverables/SUBMISSION_EMAIL.md)。九项产品验收尚未执行，接口未冻结，未发送邮件。
