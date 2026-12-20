@@ -1,0 +1,83 @@
+"""Traditional Chinese UI copy for the C module.
+
+Required copy follows docs/17_COPY_REVIEW.md and docs/09_PRIVACY_AND_SAFETY.md.
+Keep product-facing wording in Traditional Chinese for Hong Kong elders.
+"""
+
+MAX_INPUT_CHARS = 2000
+
+INPUT_PRIVACY_NOTICE = (
+    "請先刪走姓名、電話、證件號碼、銀行資料同驗證碼。"
+    "系統未必認得所有個人資料。"
+)
+EMPTY_INPUT_MESSAGE = "請先貼上訊息"
+TOO_LONG_MESSAGE = "訊息太長，請分段檢查"
+DEMO_NOTICE = "演示模式，以下為模擬結果"
+DEMO_DETAIL = "所有結果均為虛構示例，尚未調用真實工具或模型。"
+CUSTOM_INPUT_MESSAGE = (
+    "目前是離線示範，尚未接入分析引擎；只支援固定示例。"
+    "請重新選擇上方示範情境。"
+)
+GUARDIAN_NOTICE = "模擬守護人提示，未有發送通知"
+GUARDIAN_DETAIL = "此為介面模擬，沒有向任何人發送訊息。"
+VOICE_UNAVAILABLE = "暫時未能播放，請看文字提示"
+
+NO_CASE_MATCH = "本地資料未有相符記錄"
+NO_URL_MATCH = "本地清單未匹配"
+TOOL_FAILED = "今次未能完成檢查"
+TOOL_NOT_RUN = "未執行"
+TOOL_DONE = "已完成"
+TOOL_UNKNOWN = "狀態不明"
+
+RISK_COPY = {
+    "HIGH": "高度可疑。請先停手，不要按連結、轉帳或提供驗證碼。",
+    "CHECK": "需要核實。請用自己找到的官方電話查詢。",
+    "NO_OBVIOUS_RISK": "暫未發現明顯風險。仍請核對發訊人和內容。",
+    "UNKNOWN": "暫時無法判斷。請先暫停操作，找可信任的人幫忙核實。",
+}
+
+TOOL_KEYS = ("url_check", "search_scam_db", "lookup_official")
+TOOL_LABELS = {
+    "url_check": "網址檢查",
+    "search_scam_db": "本地案例庫",
+    "lookup_official": "官方來源查核",
+}
+TOOL_STATUS_LABELS = {
+    "success": TOOL_DONE,
+    "failed": TOOL_FAILED,
+    "not_run": TOOL_NOT_RUN,
+}
+# The evidence source_type values used by the interface draft.
+TOOL_EVIDENCE_TYPES = {
+    "url_check": "url_check",
+    "search_scam_db": "scam_db",
+    "lookup_official": "official_source",
+}
+TOOL_NO_MATCH_MESSAGE = {
+    "url_check": NO_URL_MATCH,
+    "search_scam_db": NO_CASE_MATCH,
+    "lookup_official": NO_CASE_MATCH,
+}
+
+SOURCE_TYPE_LABELS = {
+    "mock": "演示資料（非真實查詢）",
+    "url_check": "網址檢查",
+    "scam_db": "本地案例庫",
+    "official_source": "官方來源",
+    "official": "官方來源",
+    "model": "模型解釋",
+    "local": "本地資料",
+}
+CONFIDENCE_LABELS = {
+    "high": "高",
+    "medium": "中",
+    "low": "低",
+}
+
+# Section labels (not part of the risk-result schema).
+SECTION_SUMMARY = "系統摘要"
+SECTION_EVIDENCE = "證據與來源"
+SECTION_ACTIONS = "你可以咁做"
+SECTION_LIMITS = "需要留意"
+SECTION_TOOLS = "工具狀態（本次）"
+SECTION_VOICE = "粵語短提示"
