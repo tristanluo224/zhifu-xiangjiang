@@ -27,3 +27,7 @@
 ## 2026-12-19 · D 基线复核
 
 以 `221872c` 为基线，Codex 辅助完成[工程预检](../deliverables/TEST_REPORT.md)、[文案与提案审校](17_COPY_REVIEW.md)、[资源登记](../deliverables/RESOURCES.md)与[提交邮件草稿](../deliverables/SUBMISSION_EMAIL.md)。九项产品验收尚未执行，接口未冻结，未发送邮件。
+
+## 2026-12-20 · C 模块首轮验收
+
+`MaoChuhanJerry` 的 [PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13) 已合并为 `2effa69`。D 通过 Codex 复核代码、浏览器和固定样例，更新[首页检查](../tests/e2e/smoke_home.py)与[验收记录](../deliverables/TEST_REPORT.md)。仓库权限已核实，看板权限未改。

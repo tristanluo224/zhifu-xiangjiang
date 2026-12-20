@@ -15,3 +15,7 @@
 ## 提交前由各模块核对
 
 每项记录注明模块、实际作者、已有或新增、提交或来源链接、第三方工具及使用范围、人工复核人和日期。无使用时由本人注明。不得附凭证、密钥或个人证件。
+
+## 2026-12-20　C 首轮增量
+
+[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13) 由 `MaoChuhanJerry` 提交，含 Streamlit 固定情境、测试、截图和语音样本。`voice/requirements.txt` 单独列出可选的 `edge-tts==7.4.2`。D 本次使用 Codex 辅助验收和编写回归测试，未请求在线合成。发布前复核音频样本来源、使用条件及外部服务数据处理条款。

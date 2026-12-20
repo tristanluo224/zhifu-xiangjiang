@@ -7,7 +7,7 @@
 | 模块与建议负责人 | 负责文件（含待建） | 独立交付 |
 |---|---|---|
 | [A 成景行](https://github.com/tristanluo224/zhifu-xiangjiang/issues/1) | `agent/`、`schemas.py`、`privacy.py`、`tests/test_agent.py` | CLI 输出合法风险 JSON，含本地脱敏、模型适配、有限工具调用、Mock 和失败回退 |
-| [B 银子行](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2) | `data/`、`tools/`、`tests/test_tools.py`、`tests/test_cases.json` | 案例与官方来源、三个离线工具、14 条回归样本、数据审查与测试记录 |
+| [B 尹子航](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2) | `data/`、`tools/`、`tests/test_tools.py`、`tests/test_cases.json` | 案例与官方来源、三个离线工具、14 条回归样本、数据审查与测试记录 |
 | [C 冒出男](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) | `app.py`、`ui/`、`voice/`、`tests/test_ui.py` | 长者界面、粤语短提示、模拟看板、截图和 Demo 录制剪辑 |
 | [D 罗培铭](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4) | `docs/`、`tests/e2e/`、`deliverables/`、`SPEC.md`、`README.md`、`requirements.txt`、`.env.example`、`.github/` 与协作说明 | 接口与文案、GitHub、合并与验收、架构图、测试报告、脚本、PPT 与提交检查 |
 
@@ -29,6 +29,8 @@ B 提供脱敏样本，A 实现，C 提示，D 验收。三档文案由 D 定稿
 | 成员 | 姓名确认 | 职责确认 | 开发环境确认 |
 |---|---|---|---|
 | 成景行 | 待成员确认 | 待成员确认 | 未知 |
-| 银子行 | 待成员确认 | 待成员确认 | 未知 |
+| 尹子航 | 待成员确认 | 待成员确认 | 未知 |
 | 冒出男 | 待成员确认 | 待成员确认 | 未知 |
 | 罗培铭 | 用户本人 | 待本人确认 | 未知 |
+
+2026-12-20 按 README 提交 `e9a11d7` 同步 B 的显示姓名。C 首轮由 `MaoChuhanJerry` 提交。报名用姓名与正式分工仍由成员核实。

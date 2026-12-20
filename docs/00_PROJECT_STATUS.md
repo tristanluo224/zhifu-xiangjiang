@@ -1,8 +1,8 @@
 # 项目当前状态
 
-**基准时间：2026-12-18（香港时间）；首轮对齐记录：2026-12-19**
+**更新日期**　2026-12-20（香港时间）
 
-**状态：交接资料已迁入本地工作区，已建立基础开发环境；MVP 尚未开发。**
+**当前进度**　[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13) 已合并，C 固定示例通过 E2E-03。A、B 的真实分析与离线工具待接入。
 
 ## 本地迁移与基础配置（2026-12-15）
 
@@ -11,9 +11,9 @@
 - [x] 添加依赖清单、模型配置示例和忽略本地密钥的 Git 配置。
 - [x] 已创建私有 GitHub 仓库 `tristanluo224/zhifu-xiangjiang`，并关联本地仓库。
 - [x] 已向 3 个 GitHub 账号发送仓库协作者邀请。
-- [x] 12/18 已核实除所有者外两个账号可写入仓库与[看板](https://github.com/users/tristanluo224/projects/1)。第三位受邀成员的访问状态待确认。
+- [x] 12/20 已核实三名协作者均有仓库写权限。看板权限独立，本次未变更。
 - [x] 已按 V1.1 整理[模块任务](05_TASKS.md)和[接口草案](../SPEC.md)，尚待团队确认。
-- [ ] 基础页面仅验证开发环境，尚无消息分析、Mock provider 或其他 MVP 功能。
+- [x] [长者端](../ui/README.md)可展示四种固定结果，无法分析任意输入。
 
 ## 首轮对齐（2026-12-19）
 
@@ -21,8 +21,8 @@
 - [x] D 已准备 E2E 验收计划与最终提交清单初稿：[tests/e2e/README.md](../tests/e2e/README.md) · [deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)。
 - [x] D 已准备系统架构与信任边界说明、Demo 脚本初稿：[docs/16_ARCHITECTURE.md](16_ARCHITECTURE.md) · [deliverables/DEMO_SCRIPT.md](../deliverables/DEMO_SCRIPT.md)；均为设计 / 计划，不代表功能已实现。
 - [x] D 提前准备提案 PPT 初稿 v0.1：[PPTX](../deliverables/proposal_draft_v0.1.pptx) · [PDF 预览](../deliverables/proposal_draft_v0.1.pdf)；真实截图、测试数据、正式姓名与账号信息待补，不能直接提交。
-- [ ] A/B/C 首轮交付与接口确认尚未在仓库收齐；12/19 14:15 和 15:57 两次检查，Issue #1–#3 仍为 OPEN，暂无评论、分支或 PR。
-- [ ] 仓库当前为所有者加 2 个已接受邀请的可写协作者；第 4 位成员账号待所有者确认。
+- [ ] A、B 尚待交付，团队仍需确认三条接口。
+- [x] C 的首轮验收见[实测报告](../deliverables/TEST_REPORT.md)。
 - [ ] 报名信息私下核对待报名联系人完成；仓库不上传原件。
 
 ## 已确认
@@ -45,7 +45,7 @@
 - [ ] 模型供应商、型号、部署区域和付费方式。
 - [ ] PRD、SPEC 是否经四人确认并冻结。
 - [ ] scam_db.json 是否已建立并填入可追溯案例。
-- [ ] 后端工具、Agent、Streamlit UI 是否已开发。
+- [ ] 后端工具、Agent 与 UI 的真实联调尚未完成。
 - [ ] 本地脱敏是否已通过测试。
 - [x] D 已完成[工程预检和基线报告](../deliverables/TEST_REPORT.md)，补充[文案与提案审校](17_COPY_REVIEW.md)、[贡献记录](../deliverables/RESOURCES.md)与[提交邮件草稿](../deliverables/SUBMISSION_EMAIL.md)。
 - [ ] 实机 Demo、PPT 定稿和产品回归报告仍待模块交付。
@@ -64,6 +64,6 @@
 
 1. 确认是否已申请算力、是否收到活动账号邮件，并核实申请表期限及具体资源条件。
 2. 确认四人分工及成员姓名正式写法。
-3. 确认剩余成员访问情况，统一开发环境。
+3. 复现 A、B 交付并与 C 对齐字段、长度和失败提示。
 4. 完成 PRD、SPEC 和统一 JSON 接口。
 5. 对至少一个候选模型 API 做 smoke test；在此之前先用 Mock 数据开发前端。

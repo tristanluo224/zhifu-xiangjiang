@@ -20,7 +20,7 @@
 - [ ] 评估并决定是否申请算力；如申请，提交后保留回执。
 - [x] 创建私有 GitHub 仓库 `tristanluo224/zhifu-xiangjiang`。
 - [x] 向 3 个 GitHub 账号发送仓库协作者邀请。
-- [ ] 确认 3 名受邀成员接受邀请并能够访问仓库。
+- [x] 已核实三名协作者的仓库写权限。
 - [ ] 确认所有成员可以使用 VS Code 和 GitHub。
 - [ ] 确定 API 预算和可使用的模型供应商。
 - [ ] 完成模型 API smoke test；用户本人没有 Gemini API，其他成员状态未知。
@@ -36,7 +36,7 @@
 - [x] 整理[一页接口草案](../SPEC.md)。
 - [ ] [A 无密钥 CLI 与 Mock JSON](https://github.com/tristanluo224/zhifu-xiangjiang/issues/1)
 - [ ] [B 三条可溯源案例、五条官方来源、三个工具签名与示例](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2)
-- [ ] [C 可独立演示的长者首页](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3)
+- [x] [C 可独立演示的长者首页](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3)
 - [ ] [D 组织三条接口确认与报名信息私下核对](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4)
 - [x] D 准备首轮接口确认与验收表（见 [docs/15_FIRST_ROUND_CONFIRMATION.md](15_FIRST_ROUND_CONFIRMATION.md)）；A/B/C 交付与确认仍待收齐。
 - [x] D 准备 E2E 验收计划与最终提交清单初稿（见 [tests/e2e/README.md](../tests/e2e/README.md)、[deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)）。

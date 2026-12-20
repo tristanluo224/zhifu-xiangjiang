@@ -4,11 +4,11 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 
 我们希望让香港长者收到可疑短信时，能看懂哪里可疑、依据是什么、下一步怎样核实。
 
-**当前进度**　只有 Streamlit 环境验证页能运行。反诈分析、Mock、语音和模拟守护人看板尚待开发。请使用虚构样本。
+**当前进度**　长者端支持四条固定示例。可离线展示风险提示、证据、行动建议与模拟守护人卡片。请勿粘贴真实消息。当前没有接入 Agent、脱敏或真实查询。
 
 [协作看板](https://github.com/users/tristanluo224/projects/1) · [全部任务](https://github.com/tristanluo224/zhifu-xiangjiang/issues) · [里程碑](https://github.com/tristanluo224/zhifu-xiangjiang/milestones) · [一页接口草案](SPEC.md) · [如何提交改动](CONTRIBUTING.md)
 
-## 12 月 19 日前，每人先交一件成果
+## 12 月 22 日联调准备
 
 按 V1.1 建议分工。点开自己的任务，在评论中确认认领，交付时附上复现方式。看板权限独立，打不开时可直接使用 Issues。
 
@@ -16,7 +16,7 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 |---|---|---|
 | A · 风险推理与隐私 | 成景行 | [#1 无密钥从命令行输出合法的 Mock 风险 JSON](https://github.com/tristanluo224/zhifu-xiangjiang/issues/1) |
 | B · 案例与工具 | 尹子航 | [#2 三条案例、五条官方来源及三个工具示例](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2) |
-| C · 长者交互与语音 | 冒出男 | [#3 用模拟数据演示三档提示和守护人卡片](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) |
+| C · 长者交互与语音 | 冒出男 | [#3 固定示例已验收，待接入 A 的结果](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) |
 | D · 产品与交付 | 罗培铭 | [#4 组织接口确认，核对交付清单](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4) |
 
 [12/22 联调冻结](https://github.com/tristanluo224/zhifu-xiangjiang/issues/5) → [12/25 回归测试](https://github.com/tristanluo224/zhifu-xiangjiang/issues/6) → [12/28 PPT 和 Demo](https://github.com/tristanluo224/zhifu-xiangjiang/issues/7) → [1/2 内部提交目标](https://github.com/tristanluo224/zhifu-xiangjiang/issues/8)
@@ -40,7 +40,17 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-在浏览器打开终端显示的本地地址，按 `Ctrl+C` 停止服务。页面目前仅用于检查环境，不能分析消息。Streamlit 默认只监听本机。
+在浏览器打开终端显示的本地地址，按 `Ctrl+C` 停止服务。Streamlit 默认只监听本机。
+
+### 第一次演示
+
+1. 保留默认邮政示例，点击「開始檢查」。查看行动提示、模拟证据、三项「未執行」和模拟守护人卡片。
+2. 切换到正常通知，再点检查。卡片应消失。也可以选择需核实与无法判断两种场景。
+3. 改写示例后重试。页面只提示尚未接入分析引擎，不会给新消息套用原结论。
+
+[高风险截图](ui/screenshots/mock_high.png) · [正常通知截图](ui/screenshots/mock_normal.png) · [验收与联调](tests/e2e/README.md)
+
+文字演示无需联网或密钥。根依赖不含 `edge-tts`。若另装 [语音依赖](voice/requirements.txt)，点击播放会向外部服务发送固定粤语短提示。纯离线演示保留文字提示，不启用联网语音。
 
 `.env.example` 记录预留的模型配置，当前页面不会读取这些配置，也没有接入任何模型。将来需要本地密钥时，可复制为 `.env` 并填写。`.env` 和虚拟环境已加入 `.gitignore`，不要将密钥写入示例文件或提交到 Git。
 
