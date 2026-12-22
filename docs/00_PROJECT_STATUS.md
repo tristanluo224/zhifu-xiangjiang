@@ -1,8 +1,8 @@
 # 项目当前状态
 
-**更新日期**　2026-12-20（香港时间）
+**更新日期**　2026-12-23（香港时间）
 
-**当前进度**　[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13) 已合并，C 固定示例通过 E2E-03。A、B 的真实分析与离线工具待接入。
+**当前进度**　[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13) 已合并，C 固定示例通过 E2E-03。[PR #14](https://github.com/tristanluo224/zhifu-xiangjiang/pull/14) 已合并，但 A 模块无法导入。B 的离线工具待交付，12/22 联调未通过。[查看阻塞项](../deliverables/TEST_REPORT.md)。
 
 ## 本地迁移与基础配置（2026-12-15）
 
@@ -21,7 +21,7 @@
 - [x] D 已准备 E2E 验收计划与最终提交清单初稿：[tests/e2e/README.md](../tests/e2e/README.md) · [deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)。
 - [x] D 已准备系统架构与信任边界说明、Demo 脚本初稿：[docs/16_ARCHITECTURE.md](16_ARCHITECTURE.md) · [deliverables/DEMO_SCRIPT.md](../deliverables/DEMO_SCRIPT.md)；均为设计 / 计划，不代表功能已实现。
 - [x] D 提前准备提案 PPT 初稿 v0.1：[PPTX](../deliverables/proposal_draft_v0.1.pptx) · [PDF 预览](../deliverables/proposal_draft_v0.1.pdf)；真实截图、测试数据、正式姓名与账号信息待补，不能直接提交。
-- [ ] A、B 尚待交付，团队仍需确认三条接口。
+- [ ] A 已提交待修复，B 尚待交付，团队仍需确认三条接口。
 - [x] C 的首轮验收见[实测报告](../deliverables/TEST_REPORT.md)。
 - [ ] 报名信息私下核对待报名联系人完成；仓库不上传原件。
 
@@ -64,6 +64,6 @@
 
 1. 确认是否已申请算力、是否收到活动账号邮件，并核实申请表期限及具体资源条件。
 2. 确认四人分工及成员姓名正式写法。
-3. 复现 A、B 交付并与 C 对齐字段、长度和失败提示。
+3. 先复测 A 的编译、超时和信息不足回退，再核验 B 的真实工具与 C 的输入上限。
 4. 完成 PRD、SPEC 和统一 JSON 接口。
 5. 对至少一个候选模型 API 做 smoke test；在此之前先用 Mock 数据开发前端。

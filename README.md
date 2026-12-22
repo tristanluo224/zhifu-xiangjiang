@@ -8,7 +8,9 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 
 [协作看板](https://github.com/users/tristanluo224/projects/1) · [全部任务](https://github.com/tristanluo224/zhifu-xiangjiang/issues) · [里程碑](https://github.com/tristanluo224/zhifu-xiangjiang/milestones) · [一页接口草案](SPEC.md) · [如何提交改动](CONTRIBUTING.md)
 
-## 12 月 22 日联调准备
+## 12 月 23 日联调状态
+
+[PR #14](https://github.com/tristanluo224/zhifu-xiangjiang/pull/14) 已合入 A 模块。当前版本的共享文件存在导入错误，A 的 CLI 仍待修复。C 可独立运行，B 的工具与数据待交付。先看[验收报告](deliverables/TEST_REPORT.md)和[复测命令](tests/e2e/README.md)，暂缓功能冻结。
 
 按 V1.1 建议分工。点开自己的任务，在评论中确认认领，交付时附上复现方式。看板权限独立，打不开时可直接使用 Issues。
 

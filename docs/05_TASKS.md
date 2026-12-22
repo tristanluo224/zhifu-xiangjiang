@@ -44,6 +44,8 @@
 - [x] D 提前准备提案 PPT 初稿 v0.1（DRAFT；见 [deliverables/proposal_draft_v0.1.pptx](../deliverables/proposal_draft_v0.1.pptx)）；真实截图与测试数据待补。
 
 ### 2026-12-22 [MVP 联通并冻结](https://github.com/tristanluo224/zhifu-xiangjiang/issues/5)
+12/23 复核　联调受阻，保留原里程碑以便跟踪。A 的代码已合并，首轮验收未通过。B 未见交付。见[实测及复测条件](../deliverables/TEST_REPORT.md)。
+
 - [ ] 文字输入至风险结果端到端运行
 - [ ] Agent／编排器调用真实工具
 - [ ] 工具状态和证据显示正确
