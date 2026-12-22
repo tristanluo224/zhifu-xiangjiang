@@ -1,0 +1,243 @@
+"""
+智赋香江｜A 模块单元测试（对应 docs/10_TEST_PLAN.md）
+
+运行方式（任选其一，无需额外安装第三方测试框架）：
+  python3 -m unittest discover -s tests -p "test_*.py" -v
+  pytest -q tests/test_agent.py
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from agent.orchestrator import analyze_message
+from agent.provider import ModelConfig, ProviderResponse
+from privacy import (
+    is_valid_hkid_checksum,
+    is_valid_luhn,
+    redact_sensitive_text,
+)
+
+try:
+    from schemas import (
+        AnalysisResult,
+        RiskLevel,
+        ToolResult,
+        build_mock_sample,
+    )
+except ImportError:
+    from Schemas import (
+        AnalysisResult,
+        RiskLevel,
+        ToolResult,
+        build_mock_sample,
+    )
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+class TestPrivacyRedaction(unittest.TestCase):
+    """脱敏单测：HKID/证件/银行卡/OTP/FPS/电话/邮箱、算法防误伤、公开热线白名单及熔断。"""
+
+    def test_redacts_core_and_extended_fields_without_breaking_url(self) -> None:
+        raw = (
+            "虚构测试：HKID A123456(3) 和 K654321（0），回乡证 H12345678，护照 EA1234567，"
+            "卡号 4111-1111-1111-1111，验证码：482910，FPS ID 16892345，"
+            "电话 +852 9123 4567、6123-4567、+86 138-1234-5678，邮箱 fake@example.invalid，"
+            "网址 https://hkpost-demo.invalid/pay"
+        )
+        res = redact_sensitive_text(raw)
+        self.assertTrue(res.ok)
+        self.assertEqual(
+            res.matched_types,
+            ["hkid", "travel_doc", "bank_card", "otp", "fps_id", "phone", "email"],
+        )
+        for leaked in (
+            "A123456(3)",
+            "K654321（0）",
+            "H12345678",
+            "EA1234567",
+            "4111-1111-1111-1111",
+            "482910",
+            "16892345",
+            "9123 4567",
+            "6123-4567",
+            "138-1234-5678",
+            "fake@example.invalid",
+        ):
+            self.assertNotIn(leaked, res.redacted_text)
+        # 确认上下文关键词与 URL 被保留
+        self.assertIn("验证码：[OTP]", res.redacted_text)
+        self.assertIn("FPS ID [FPS_ID]", res.redacted_text)
+        self.assertIn("https://hkpost-demo.invalid/pay", res.redacted_text)
+
+    def test_checksum_guards_reduce_false_positives(self) -> None:
+        # 1. 无括号 HKID 校验位正确 -> 脱敏；错误（如物流单号 SF1234567）-> 保留
+        self.assertTrue(is_valid_hkid_checksum("A1234563"))
+        self.assertFalse(is_valid_hkid_checksum("SF1234567"))
+
+        # 2. Luhn 合法卡号 -> 脱敏；非 Luhn 的 16 位订单号 -> 保留
+        self.assertTrue(is_valid_luhn("4111111111111111"))
+        self.assertFalse(is_valid_luhn("2026122200012345"))
+
+        raw = "虚构包裹运单 SF1234567，订单号 2026122200012345，无括号证件 A1234563"
+        res = redact_sensitive_text(raw)
+        self.assertTrue(res.ok)
+        self.assertIn("SF1234567", res.redacted_text)
+        self.assertIn("2026122200012345", res.redacted_text)
+        self.assertNotIn("A1234563", res.redacted_text)
+        self.assertEqual(res.matched_types, ["hkid"])
+
+    def test_public_hotline_whitelist_preserves_official_numbers(self) -> None:
+        raw = (
+            "可致电香港邮政 2921 2222、入境处 +852 2824-6111 或防骗易 18222 核实，"
+            "切勿回拨陌生号码 +852 9123 4567。"
+        )
+        res = redact_sensitive_text(raw)
+        self.assertTrue(res.ok)
+        self.assertIn("2921 2222", res.redacted_text)
+        self.assertIn("+852 2824-6111", res.redacted_text)
+        self.assertIn("18222", res.redacted_text)
+        self.assertNotIn("9123 4567", res.redacted_text)
+        self.assertEqual(res.matched_types, ["phone"])
+
+    def test_invalid_input_fails_closed(self) -> None:
+        res = redact_sensitive_text(None)  # type: ignore[arg-type]
+        self.assertFalse(res.ok)
+        self.assertEqual(res.redacted_text, "")
+        self.assertEqual(res.error_code, "INVALID_INPUT_TYPE")
+
+
+class TestSchemasValidation(unittest.TestCase):
+    """Schema 契约单测：9 字段一致性、禁止绝对安全措辞、守护人触发边界。"""
+
+    def test_mock_sample_has_exact_9_fields(self) -> None:
+        data = build_mock_sample().to_dict()
+        self.assertEqual(
+            set(data.keys()),
+            {
+                "risk_level",
+                "summary",
+                "evidence",
+                "recommendations",
+                "voice_text",
+                "guardian_alert",
+                "limitations",
+                "tool_status",
+                "is_mock",
+            },
+        )
+
+    def test_rejects_extra_fields(self) -> None:
+        data = build_mock_sample().to_dict()
+        data["extra_field"] = "not_allowed"
+        with self.assertRaises(ValueError):
+            AnalysisResult.from_dict(data)
+
+    def test_rejects_forbidden_absolute_safety_phrase(self) -> None:
+        data = build_mock_sample().to_dict()
+        data["risk_level"] = RiskLevel.NO_OBVIOUS_RISK.value
+        data["guardian_alert"] = False
+        data["summary"] = "这条消息百分百安全，请放心点击。"
+        with self.assertRaises(ValueError):
+            AnalysisResult.from_dict(data)
+
+    def test_rejects_guardian_alert_for_non_high_risk(self) -> None:
+        data = build_mock_sample().to_dict()
+        data["risk_level"] = RiskLevel.CHECK.value
+        data["guardian_alert"] = True
+        with self.assertRaises(ValueError):
+            AnalysisResult.from_dict(data)
+
+
+class TestMockAndOrchestrator(unittest.TestCase):
+    """编排与降级单测：Mock 三档 + UNKNOWN、工具失败/超时、API 不可用降级。"""
+
+    def test_mock_covers_all_four_risk_levels(self) -> None:
+        high = analyze_message("【虚构】包裹未缴费请点击链接并输入验证码", config=ModelConfig(provider="mock"))
+        check = analyze_message("【虚构】请尽快查看 https://unknown-demo.invalid 核实", config=ModelConfig(provider="mock"))
+        normal = analyze_message("【虚构】妈妈，今晚七点半回家一起吃饭。", config=ModelConfig(provider="mock"))
+        unknown = analyze_message("嗯", config=ModelConfig(provider="mock"))
+
+        self.assertEqual(high.risk_level, RiskLevel.HIGH.value)
+        self.assertTrue(high.guardian_alert)
+        self.assertTrue(high.is_mock)
+
+        self.assertEqual(check.risk_level, RiskLevel.CHECK.value)
+        self.assertFalse(check.guardian_alert)
+
+        self.assertEqual(normal.risk_level, RiskLevel.NO_OBVIOUS_RISK.value)
+        self.assertFalse(normal.guardian_alert)
+
+        self.assertEqual(unknown.risk_level, RiskLevel.UNKNOWN.value)
+        self.assertFalse(unknown.guardian_alert)
+
+    def test_real_mode_records_tool_failure_and_falls_back_on_api_error(self) -> None:
+        def ok_url_check(_text: str) -> ToolResult:
+            return ToolResult(
+                ok=True,
+                tool="url_check",
+                data={"domains": ["hkpost-demo.invalid"]},
+                sources=[],
+                error=None,
+            )
+
+        def failing_scam_db(_text: str, k: int = 3) -> ToolResult:
+            raise RuntimeError("disk corrupted")
+
+        def slow_lookup(_domain: str) -> ToolResult:
+            time.sleep(0.5)
+            return ToolResult(ok=True, tool="lookup_official", data={"matches": []}, sources=[], error=None)
+
+        fake_cfg = ModelConfig(
+            provider="openai_compatible",
+            api_key="dummy-key",
+            base_url="https://api.example.invalid/v1",
+            model_name="demo-model",
+        )
+        with patch("agent.orchestrator.ModelProviderAdapter.chat_json") as mock_chat:
+            mock_chat.return_value = ProviderResponse(ok=False, error_code="MODEL_TIMEOUT")
+            res = analyze_message(
+                "【虚构】请访问 https://hkpost-demo.invalid/pay",
+                config=fake_cfg,
+                tools={
+                    "url_check": ok_url_check,
+                    "search_scam_db": failing_scam_db,
+                    "lookup_official": slow_lookup,
+                    "evil_shell_tool": lambda *_a: "should_never_run",
+                },
+                tool_timeout_seconds=0.05,
+            )
+
+        self.assertEqual(res.risk_level, RiskLevel.UNKNOWN.value)
+        self.assertFalse(res.is_mock)
+        self.assertEqual(res.tool_status.url_check, "success")
+        self.assertEqual(res.tool_status.search_scam_db, "failed")
+        self.assertEqual(res.tool_status.lookup_official, "failed")
+
+    def test_cli_outputs_valid_json_without_api_key(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, "-m", "agent.cli", "--sample"],
+            cwd=str(PROJECT_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+        payload = json.loads(proc.stdout)
+        validated = AnalysisResult.from_dict(payload)
+        self.assertTrue(validated.is_mock)
+        self.assertEqual(validated.risk_level, RiskLevel.HIGH.value)
+        # 确认原始敏感字段未泄露在 JSON 输出中
+        self.assertNotIn("A123456(7)", proc.stdout)
+        self.assertNotIn("9123 4567", proc.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
