@@ -11,6 +11,26 @@
 3. 隐私与溯源底线：禁止在脱敏结果/错误码中回显原始敏感信息，强制区分工具客观证据与模型推测。
 """
 
+
+"""
+12/22后续改进说明：
+ToolResult.data 为宽泛 Dict[str, Any], 12/19 尚未与 B 模块锁死每个工具内部的子字段名
+与 B 对齐后，可细化为 UrlCheckData、ScamDbData、OfficialLookupData 三个强类型子类，连工具内部字段也做强校验
+
+ToolResult.sources 暂接收 List[Dict], 方便 B 模块初期直接返回从 JSON/CSV 读取的字典
+联调稳定后可收紧为 List[SourceReference]，强制拦截缺少 organization/url/checked_date 的脏数据
+
+基于标准库 dataclasses 而非 pydantic, 避免在团队确认依赖前擅改 requirements.txt
+引入 pydantic 后可无缝切换为 BaseModel，并直接调用 .model_json_schema() 生成 JSON Schema 喂给大模型的 Structured Outputs / Function Calling
+
+DEFAULT_RISK_SUMMARIES 与禁词表内联在常量里, 先按 SPEC.md 草案占位
+待 D 定稿正式三档文案（含繁/简体与粤语短句）后，可抽成独立配置文件或由 D 统一维护
+
+输入形态与 P1 字段未写死, P0 仅处理纯文字
+P1 接入截图 OCR 或语音输入时，可平滑增加 InputPayload（区分 text/ocr_text）及对应的脱敏前置状态
+
+"""
+
 from __future__ import annotations
 
 import json
