@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import List, Optional
 
 try:
@@ -45,6 +46,45 @@ _CHECK_CUES = (
     "http://", "https://", "www.", "bit.ly", "tinyurl", "核实", "核實",
     "尽快", "盡快", "紧急", "緊急", "账号", "賬號", "借钱", "借錢", "急用",
 )
+# 明确表示资料残缺/信息不足的线索词
+_INSUFFICIENT_INFO_CUES = (
+    "信息不足", "资料不足", "資料不足", "内容不完整", "內容不完整",
+    "残缺", "殘缺", "看不清", "模糊", "无法辨认", "無法辨認",
+    "只有半句", "缺少上下文", "没有写明", "沒有寫明", "未说明", "未說明",
+    "截断", "截斷", "乱码", "亂碼", "不确定是谁", "不確定是誰",
+)
+# 缺少主语/上下文的极短模糊表达（配合长度阈值判定为信息不足）
+_VAGUE_SHORT_CUES = (
+    "在吗", "在嗎", "帮我看看", "幫我看看", "有事找你", "回我",
+    "联系我", "聯絡我", "这个", "這個", "那个", "那個",
+    "处理一下", "處理一下", "收到请回", "收到請回",
+)
+
+_DEMO_PREFIX_RE = re.compile(r"^[【\[]\s*(?:虚构|虛構|测试|測試|演示|样例|樣例)[^】\]]*[】\]]\s*")
+_PLACEHOLDER_RE = re.compile(r"\[(?:HKID|TRAVEL_DOC|BANK_CARD|OTP|FPS_ID|PHONE|EMAIL)\]")
+_NON_MEANINGFUL_RE = re.compile(r"[\s\W_]+", re.UNICODE)
+
+
+def _extract_meaningful_text(text: str) -> str:
+    """去除演示标签、脱敏占位符和标点空白，提取用于评估信息完整度的核心字符。"""
+    stripped = _DEMO_PREFIX_RE.sub("", text.strip())
+    stripped = _PLACEHOLDER_RE.sub("", stripped)
+    return _NON_MEANINGFUL_RE.sub("", stripped)
+
+
+def _is_insufficient_info(cleaned: str) -> bool:
+    """判断输入是否属于信息不足/残缺/缺乏上下文而无法下结论的边界样本。"""
+    if not cleaned:
+        return True
+    if any(cue in cleaned for cue in _INSUFFICIENT_INFO_CUES):
+        return True
+
+    meaningful = _extract_meaningful_text(cleaned)
+    if len(meaningful) < 8 or meaningful.isdigit():
+        return True
+    if len(meaningful) < 12 and any(cue in cleaned for cue in _VAGUE_SHORT_CUES):
+        return True
+    return False
 
 
 def run_mock_analysis(
@@ -55,9 +95,9 @@ def run_mock_analysis(
     基于脱敏后的文本生成合法的 9 字段 Mock 风险 JSON。
     """
     cleaned = redacted_text.strip()
-    if len(cleaned) < 4:
+    if not cleaned:
         return build_unknown_fallback(
-            reason="演示模式：输入内容过短或信息不完整，暂时无法判断。",
+            reason="演示模式：输入为空，暂时无法判断。",
             tool_status=ToolStatusMap(),
             is_mock=True,
         )
@@ -65,6 +105,7 @@ def run_mock_analysis(
     lowered = cleaned.lower()
     matched_high = [kw for kw in _HIGH_RISK_CUES if kw in lowered]
     matched_check = [kw for kw in _CHECK_CUES if kw in lowered]
+    explicit_insufficient = any(cue in cleaned for cue in _INSUFFICIENT_INFO_CUES)
 
     limitations: List[str] = [
         "当前为无密钥演示模式（Mock），未执行真实大模型推理或离线工具查询。",
@@ -75,8 +116,8 @@ def run_mock_analysis(
             f"分析前已在本地对以下格式字段完成脱敏：{', '.join(redacted_types)}。"
         )
 
-    # 1. 高风险演示分支
-    if matched_high:
+    # 1. 高风险演示分支（若无明确信息不足标记，优先识别高危话术）
+    if matched_high and not explicit_insufficient:
         result = AnalysisResult(
             risk_level=RiskLevel.HIGH.value,
             summary="这条消息有明显可疑之处，请先不要点击链接、付款或提供验证码。",
@@ -104,7 +145,7 @@ def run_mock_analysis(
         return result
 
     # 2. 需要进一步核实分支
-    if matched_check:
+    if matched_check and not explicit_insufficient:
         result = AnalysisResult(
             risk_level=RiskLevel.CHECK.value,
             summary=DEFAULT_RISK_SUMMARIES[RiskLevel.CHECK.value],
@@ -130,7 +171,15 @@ def run_mock_analysis(
         result.validate()
         return result
 
-    # 3. 暂未发现明显风险分支（严禁宣称“绝对安全”）
+    # 3. 信息不足 / 残缺 / 缺乏上下文分支（必须在 NO_OBVIOUS_RISK 之前拦截，避免误判为无明显风险）
+    if _is_insufficient_info(cleaned):
+        return build_unknown_fallback(
+            reason="演示模式：输入内容残缺、过短或缺少上下文，信息不足，暂时无法判断。",
+            tool_status=ToolStatusMap(),
+            is_mock=True,
+        )
+
+    # 4. 暂未发现明显风险分支（严禁宣称“绝对安全”）
     result = AnalysisResult(
         risk_level=RiskLevel.NO_OBVIOUS_RISK.value,
         summary=DEFAULT_RISK_SUMMARIES[RiskLevel.NO_OBVIOUS_RISK.value],
