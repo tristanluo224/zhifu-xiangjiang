@@ -178,7 +178,25 @@ class TestMockAndOrchestrator(unittest.TestCase):
         self.assertEqual(unknown.risk_level, RiskLevel.UNKNOWN.value)
         self.assertFalse(unknown.guardian_alert)
 
-    def test_real_mode_records_tool_failure_and_falls_back_on_api_error(self) -> None:
+    def test_mock_insufficient_info_returns_unknown_instead_of_no_obvious_risk(self) -> None:
+        insufficient_samples = (
+            "你好，在吗？",
+            "刚才那个事你帮我看看",
+            "【虚构】信息不足，只有半句，看不清发件人",
+            "+852 9123 4567",
+            "请看这个...",
+        )
+        for sample in insufficient_samples:
+            res = analyze_message(sample, config=ModelConfig(provider="mock"))
+            self.assertEqual(
+                res.risk_level,
+                RiskLevel.UNKNOWN.value,
+                msg=f"信息不足样例应返回 UNKNOWN，但实际返回 {res.risk_level}: {sample}",
+            )
+            self.assertFalse(res.guardian_alert)
+            self.assertTrue(res.is_mock)
+
+    def test_real_mode_records_tool_failure_and_does_not_block_on_timeout(self) -> None:
         def ok_url_check(_text: str) -> ToolResult:
             return ToolResult(
                 ok=True,
@@ -201,6 +219,7 @@ class TestMockAndOrchestrator(unittest.TestCase):
             base_url="https://api.example.invalid/v1",
             model_name="demo-model",
         )
+        t0 = time.monotonic()
         with patch("agent.orchestrator.ModelProviderAdapter.chat_json") as mock_chat:
             mock_chat.return_value = ProviderResponse(ok=False, error_code="MODEL_TIMEOUT")
             res = analyze_message(
@@ -214,7 +233,9 @@ class TestMockAndOrchestrator(unittest.TestCase):
                 },
                 tool_timeout_seconds=0.05,
             )
+        elapsed = time.monotonic() - t0
 
+        self.assertLess(elapsed, 0.25, msg=f"超时工具不应阻塞调用方，实际耗时 {elapsed:.3f}s")
         self.assertEqual(res.risk_level, RiskLevel.UNKNOWN.value)
         self.assertFalse(res.is_mock)
         self.assertEqual(res.tool_status.url_check, "success")
