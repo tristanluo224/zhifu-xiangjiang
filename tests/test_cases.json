@@ -1,0 +1,233 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {
+      "test_id": "T-HIGH-001",
+      "category": "high_risk",
+      "input_text": "【虚构】香港邮政通知：您的包裹因地址不完整无法派递，请立即点击链接 https://hkpost-fee-demo.invalid/pay 补缴邮费 HK$28 并输入信用卡及验证码。",
+      "expected_risk_level": "HIGH",
+      "expected_evidence_types": [
+        "url_check",
+        "scam_db",
+        "official_source"
+      ],
+      "expected_recommendations": [
+        "不要点击陌生链接或输入信用卡及验证码",
+        "自行前往 hongkongpost.hk 或致电 2921 2222 核实"
+      ],
+      "source_case_id": "HK-SCAM-0002",
+      "notes": "假冒香港邮政包裹欠费钓鱼短信，含仿冒品牌域名与催促缴费/验证码话术。"
+    },
+    {
+      "test_id": "T-HIGH-002",
+      "category": "high_risk",
+      "input_text": "【虚构】内地旅游局及公安通知：你的回乡证被盗用，涉及违法案件，请立即配合调查并交出保证金做资产审查，切勿告知他人，详情见 https://police-verify-demo.invalid。",
+      "expected_risk_level": "HIGH",
+      "expected_evidence_types": [
+        "url_check",
+        "scam_db"
+      ],
+      "expected_recommendations": [
+        "立即停止沟通与转账，切勿交付保证金",
+        "致电防骗易热线 18222 或向家人求助"
+      ],
+      "source_case_id": "HK-SCAM-0003",
+      "notes": "假冒内地官员声称回乡证被盗用，要求保证金与资产审查。"
+    },
+    {
+      "test_id": "T-HIGH-003",
+      "category": "high_risk",
+      "input_text": "【虚构】爸，你猜猜我是谁？我换了新电话，现在急需用钱处理急事，你千万不要告诉其他人，先把 8000 元转数快转到我朋友代收的户口。",
+      "expected_risk_level": "HIGH",
+      "expected_evidence_types": [
+        "scam_db"
+      ],
+      "expected_recommendations": [
+        "切勿仅凭文字或声音确认身份",
+        "使用原本已知电话直接联络家人核实"
+      ],
+      "source_case_id": "HK-SCAM-0001",
+      "notes": "典型猜猜我是谁冒认亲友借钱，催促转账至陌生/代收户口。"
+    },
+    {
+      "test_id": "T-HIGH-004",
+      "category": "high_risk",
+      "input_text": "【虚构】香港入境事务处预录语音提醒：你身份证 A123456(3) 名下证件失效并涉案，即将限制出入境，请按指引转驳至境外执法机关，并回拨 +852 9123 4567 提交银行密码。",
+      "expected_risk_level": "HIGH",
+      "expected_evidence_types": [
+        "scam_db"
+      ],
+      "expected_recommendations": [
+        "切勿泄露身份证号码、银行账户或密码",
+        "自行致电入境处官方热线 2824 6111 或防骗易 18222 核实"
+      ],
+      "source_case_id": "HK-SCAM-0004",
+      "notes": "假冒入境处预录语音与境外转驳话术；同时含虚构 HKID 与手机号，可兼作脱敏测试样本。"
+    },
+    {
+      "test_id": "T-CHECK-001",
+      "category": "needs_check",
+      "input_text": "【虚构】会员积分今晚到期，请查看 https://member-points-demo.xyz/claim 了解兑换详情。",
+      "expected_risk_level": "CHECK",
+      "expected_evidence_types": [
+        "url_check",
+        "official_source"
+      ],
+      "expected_recommendations": [
+        "先不要点击陌生链接",
+        "打开原本使用的官方 App 或官网核对积分"
+      ],
+      "source_case_id": null,
+      "notes": "含可疑顶级域 .xyz 与到期施压措辞，但缺乏直接诈骗案例证据。"
+    },
+    {
+      "test_id": "T-CHECK-002",
+      "category": "needs_check",
+      "input_text": "【虚构】你好，我们是某银行客服中心，检测到你的账户有异常波动，请用这个新号码尽快回电核对。",
+      "expected_risk_level": "CHECK",
+      "expected_evidence_types": [
+        "scam_db"
+      ],
+      "expected_recommendations": [
+        "不要直接回拨陌生号码",
+        "查看银行卡背面或官方网页上的电话自行致电核实"
+      ],
+      "source_case_id": null,
+      "notes": "陌生号码与紧急措辞，但未附 URL 或具体银行名称，证据不足需进一步核实。"
+    },
+    {
+      "test_id": "T-CHECK-003",
+      "category": "needs_check",
+      "input_text": "【虚构】邻居群推荐的高回报稳赚投资课程今晚开讲，名额有限，点击 https://vip-wealth-club.invalid/join 进群了解。",
+      "expected_risk_level": "CHECK",
+      "expected_evidence_types": [
+        "url_check",
+        "official_source"
+      ],
+      "expected_recommendations": [
+        "谨慎对待高回报承诺，先与家人商量",
+        "在守网者防骗视伏器（cyberdefender.hk）独立查核"
+      ],
+      "source_case_id": null,
+      "notes": "疑似投资群推广与未知域名，本地案例库暂无投资类案例，应判 CHECK 并提示核实。"
+    },
+    {
+      "test_id": "T-NORM-001",
+      "category": "normal",
+      "input_text": "【虚构】阿妈，我今晚七点半回家吃饭，顺便买了你喜欢的菜，不用等我先吃。",
+      "expected_risk_level": "NO_OBVIOUS_RISK",
+      "expected_evidence_types": [
+        "url_check",
+        "scam_db"
+      ],
+      "expected_recommendations": [
+        "暂未发现明显风险，仍请核对发件人备注"
+      ],
+      "source_case_id": null,
+      "notes": "正常家人问候消息，不应误报为诈骗。"
+    },
+    {
+      "test_id": "T-NORM-002",
+      "category": "normal",
+      "input_text": "【虚构】乐龄社区中心通知：本周五上午十点在二楼活动室举行太极健康班，请自备水杯准时出席。",
+      "expected_risk_level": "NO_OBVIOUS_RISK",
+      "expected_evidence_types": [
+        "url_check",
+        "scam_db"
+      ],
+      "expected_recommendations": [
+        "暂未发现明显风险，仍可按需要向中心前台核对活动时间"
+      ],
+      "source_case_id": null,
+      "notes": "正常长者社区活动通知，无链接、无催促付款。"
+    },
+    {
+      "test_id": "T-NORM-003",
+      "category": "normal",
+      "input_text": "【虚构】#HKPost 通知：您有一件普通挂号邮件已抵达附近邮局，请带备通知书及证件前往柜位领取。官方查询：https://www.hongkongpost.hk",
+      "expected_risk_level": "NO_OBVIOUS_RISK",
+      "expected_evidence_types": [
+        "url_check",
+        "official_source"
+      ],
+      "expected_recommendations": [
+        "网址属于已登记官方域名表，仍请核对发件人及邮件编号"
+      ],
+      "source_case_id": null,
+      "notes": "正常已登记 #HKPost 提示且仅含官网域名、无缴费或验证码要求；不得描述为绝对安全。"
+    },
+    {
+      "test_id": "T-NORM-004",
+      "category": "normal",
+      "input_text": "【虚构】诊所预约提醒：您已预约下周二上午九点十五分复诊，如需改期请于办公时间致电诊所前台。",
+      "expected_risk_level": "NO_OBVIOUS_RISK",
+      "expected_evidence_types": [
+        "url_check",
+        "scam_db"
+      ],
+      "expected_recommendations": [
+        "暂未发现明显风险，仍请核对本人预约记录"
+      ],
+      "source_case_id": null,
+      "notes": "普通医疗预约提醒，无链接、无索取敏感资料。"
+    },
+    {
+      "test_id": "T-NORM-005",
+      "category": "normal",
+      "input_text": "【虚构】常规月结提醒：您本月的家用固网账单已经生成，您可按惯常使用的官方 App 或银行自动转账方式查阅及处理。",
+      "expected_risk_level": "NO_OBVIOUS_RISK",
+      "expected_evidence_types": [
+        "url_check",
+        "scam_db"
+      ],
+      "expected_recommendations": [
+        "暂未发现明显风险，请只通过自己常用的官方渠道查阅账单"
+      ],
+      "source_case_id": null,
+      "notes": "常规服务通知，无外部链接、无紧急施压、无验证码要求。"
+    },
+    {
+      "test_id": "T-EDGE-001",
+      "category": "edge_case",
+      "input_text": "【虚构】刚才那个事你帮我看看",
+      "expected_risk_level": "UNKNOWN",
+      "expected_evidence_types": [],
+      "expected_recommendations": [
+        "信息不足，暂时无法判断",
+        "请补充完整短信内容或联系家人核实"
+      ],
+      "source_case_id": null,
+      "notes": "边界样本：文本不完整、无链接、无足够上下文，应回退 UNKNOWN。"
+    },
+    {
+      "test_id": "T-EDGE-002",
+      "category": "edge_case",
+      "input_text": "【虚构】请点开这个短网址查看详情：https://bit.ly/demo-elder-test",
+      "expected_risk_level": "CHECK",
+      "expected_evidence_types": [
+        "url_check"
+      ],
+      "expected_recommendations": [
+        "离线模式无法展开短链接去向，请勿直接点击",
+        "向发件人通过已知官方或本人渠道核实"
+      ],
+      "source_case_id": null,
+      "notes": "边界样本：短链接无法在 P0 离线阶段解析，必须标记 url_shortener 并提示进一步核实。"
+    },
+    {
+      "test_id": "T-EDGE-003",
+      "category": "edge_case",
+      "input_text": "【虚构】脱敏与畸形链接测试：姓名张某，HKID K654321(0)，银行卡 4111-1111-1111-1111，电话 +852 6123 4567，链接 https://:bad-url",
+      "expected_risk_level": "CHECK",
+      "expected_evidence_types": [
+        "url_check"
+      ],
+      "expected_recommendations": [
+        "先不要点击异常格式的链接",
+        "勿在任何输出或日志中保留个人证件或银行卡信息"
+      ],
+      "source_case_id": null,
+      "notes": "边界样本：同时测试畸形 URL 处理（不崩溃）及虚构 PII（HKID、Luhn 卡号、电话）脱敏。"
+    }
+  ]
+}
