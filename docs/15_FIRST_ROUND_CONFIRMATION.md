@@ -58,8 +58,8 @@ A → C：确认 / 需修改（说明）
 
 | 模块 | 任务 | 最低交付证据 | 复核 | 当前状态 |
 |---|---|---|---|---|
-| A | #1 | `schemas.py`、无 Key 的 CLI Mock JSON、运行命令和自测结果；与 B/C 的核对记录 | C、D | 已收到 [PR #14](https://github.com/tristanluo224/zhifu-xiangjiang/pull/14)，需修改。[复测条件](../deliverables/TEST_REPORT.md) |
-| B | #2 | 3 条官方案例、5 条官方来源、3 个工具签名与 ToolResult 示例；JSON/CSV 校验记录 | A、D | 未收到 |
+| A | #1 | `schemas.py`、无 Key 的 CLI Mock JSON、运行命令和自测结果；与 B/C 的核对记录 | C、D | 已有 #16 修复，#18 故障降级需修改。[复测条件](../deliverables/TEST_REPORT.md) |
+| B | #2 | 3 条官方案例、5 条官方来源、3 个工具签名与 ToolResult 示例；JSON/CSV 校验记录 | A、D | #17 已合并，18 项自测通过，来源及证据口径待复核 |
 | C | #3 | 四种固定情境、模拟证据与行动提示、仅高风险显示守护人卡片 | D | 通过首轮 UI 验收，见 [PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13)。A 联调待办 |
 | D | #4 | 本确认与验收记录；访问核对；报名信息私下核对状态 | 全队 | 进行中 |
 

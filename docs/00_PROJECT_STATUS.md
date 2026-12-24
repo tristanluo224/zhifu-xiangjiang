@@ -1,8 +1,8 @@
 # 项目当前状态
 
-**更新日期**　2026-12-23（香港时间）
+**更新日期**　2026-12-25（香港时间）
 
-**当前进度**　[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13) 已合并，C 固定示例通过 E2E-03。[PR #14](https://github.com/tristanluo224/zhifu-xiangjiang/pull/14) 已合并，但 A 模块无法导入。B 的离线工具待交付，12/22 联调未通过。[查看阻塞项](../deliverables/TEST_REPORT.md)。
+**当前进度**　主线已合入 #16 和 #17，A 的三个旧问题复测通过。无密钥调用 B 的离线工具已在 [PR #18](https://github.com/tristanluo224/zhifu-xiangjiang/pull/18) 验证，工具故障时仍有漏报。C 仍使用固定样例，暂缓冻结。见[验收报告](../deliverables/TEST_REPORT.md)。
 
 ## 本地迁移与基础配置（2026-12-15）
 
@@ -21,7 +21,7 @@
 - [x] D 已准备 E2E 验收计划与最终提交清单初稿：[tests/e2e/README.md](../tests/e2e/README.md) · [deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)。
 - [x] D 已准备系统架构与信任边界说明、Demo 脚本初稿：[docs/16_ARCHITECTURE.md](16_ARCHITECTURE.md) · [deliverables/DEMO_SCRIPT.md](../deliverables/DEMO_SCRIPT.md)；均为设计 / 计划，不代表功能已实现。
 - [x] D 提前准备提案 PPT 初稿 v0.1：[PPTX](../deliverables/proposal_draft_v0.1.pptx) · [PDF 预览](../deliverables/proposal_draft_v0.1.pdf)；真实截图、测试数据、正式姓名与账号信息待补，不能直接提交。
-- [ ] A 已提交待修复，B 尚待交付，团队仍需确认三条接口。
+- [ ] A、B 已交付首版，接口冻结仍待团队确认。
 - [x] C 的首轮验收见[实测报告](../deliverables/TEST_REPORT.md)。
 - [ ] 报名信息私下核对待报名联系人完成；仓库不上传原件。
 
@@ -44,7 +44,7 @@
 - [ ] 其他成员是否拥有可用模型 API。
 - [ ] 模型供应商、型号、部署区域和付费方式。
 - [ ] PRD、SPEC 是否经四人确认并冻结。
-- [ ] scam_db.json 是否已建立并填入可追溯案例。
+- [ ] scam_db.json 已入库，案例出处仍需逐条复核。
 - [ ] 后端工具、Agent 与 UI 的真实联调尚未完成。
 - [ ] 本地脱敏是否已通过测试。
 - [x] D 已完成[工程预检和基线报告](../deliverables/TEST_REPORT.md)，补充[文案与提案审校](17_COPY_REVIEW.md)、[贡献记录](../deliverables/RESOURCES.md)与[提交邮件草稿](../deliverables/SUBMISSION_EMAIL.md)。

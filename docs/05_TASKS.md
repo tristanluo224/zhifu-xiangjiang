@@ -44,6 +44,8 @@
 - [x] D 提前准备提案 PPT 初稿 v0.1（DRAFT；见 [deliverables/proposal_draft_v0.1.pptx](../deliverables/proposal_draft_v0.1.pptx)）；真实截图与测试数据待补。
 
 ### 2026-12-22 [MVP 联通并冻结](https://github.com/tristanluo224/zhifu-xiangjiang/issues/5)
+12/25 复核　主线已合入 #16 和 #17，A 的三个旧问题复测通过。无密钥调用 B 的离线工具已在 [PR #18](https://github.com/tristanluo224/zhifu-xiangjiang/pull/18) 验证，工具故障时仍有漏报。C 仍使用固定样例，暂缓冻结。
+
 12/23 复核　联调受阻，保留原里程碑以便跟踪。A 的代码已合并，首轮验收未通过。B 未见交付。见[实测及复测条件](../deliverables/TEST_REPORT.md)。
 
 - [ ] 文字输入至风险结果端到端运行
@@ -54,8 +56,8 @@
 - [ ] MVP 功能冻结
 
 ### 2026-12-25 [真实场景测试](https://github.com/tristanluo224/zhifu-xiangjiang/issues/6)
-- [ ] 高风险、需核实、正常、边界样本测试完成
-- [ ] 误报／漏报记录完成
+- [x] 高风险、需核实、正常、边界样本首轮离线测试完成（15 条虚构样本）
+- [x] [首轮误报／漏报记录](../deliverables/TEST_REPORT.md)完成
 - [ ] 隐私脱敏测试完成
 - [ ] 回归测试完成
 - [ ] 关键 Bug 修复

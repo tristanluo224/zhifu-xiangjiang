@@ -62,6 +62,19 @@ class Integration(unittest.TestCase):
                 self.assertEqual(formats.guardian_should_show(row), name == "high")
                 self.assertEqual([r["status"] for r in formats.tool_rows(row)], ["not_run"] * 3)
 
+    def test_high_example_when_tools_fail(self):
+        from agent.orchestrator import analyze_message
+        from agent.provider import ModelConfig
+        from ui.mock_data import DEMO_SCENARIOS
+
+        def unavailable(*args, **kwargs):
+            raise OSError("simulated offline failure")
+
+        tools = {k: unavailable for k in ("url_check", "search_scam_db", "lookup_official")}
+        row = analyze_message(DEMO_SCENARIOS["high"].input_text, tools=tools,
+                              config=ModelConfig(provider="mock")).to_dict()
+        self.assertIn(row["risk_level"], {"HIGH", "CHECK", "UNKNOWN"})
+
     def test_timeout_returns_before_worker_finishes(self):
         from agent.orchestrator import _run_tool_safely
 

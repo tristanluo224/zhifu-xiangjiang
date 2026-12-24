@@ -35,3 +35,7 @@
 ## 2026-12-23　D 复核 A 模块
 
 D 使用 Codex 编写[跨模块检查](../tests/e2e/check_agent_ui.py)，独立复现 `7e06091` 的两处编译错误。临时副本仅调整导入位置后发现超时等待和信息不足误判，详见[实测记录](../deliverables/TEST_REPORT.md)。验收未通过，未变更 A、B、C 文件。
+
+## 2026-12-25　D 离线回归（Codex 辅助）
+
+主线已合入 #16 和 #17，A 的三个旧问题复测通过。无密钥调用 B 的离线工具已在 [PR #18](https://github.com/tristanluo224/zhifu-xiangjiang/pull/18) 验证，工具故障时仍有漏报。C 仍使用固定样例，暂缓冻结。[复现与结果](../deliverables/TEST_REPORT.md)。
