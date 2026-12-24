@@ -247,22 +247,31 @@ def analyze_message(
             is_mock=adapter.is_mock,
         )
 
-    # 第二步：无密钥 Mock 模式直接返回可演示结果
-    if adapter.is_mock:
-        return run_mock_analysis(
-            redacted_text=redaction.redacted_text,
-            redacted_types=redaction.matched_types,
-        )
-
-    # 第三步：真实模型模式（仅白名单工具 + 固定编排保底）
+    # 第二步：收集白名单内的真实离线工具（Mock 与真实模型模式共用同一条离线取证流水线）
     active_tools = tools if tools is not None else _discover_default_tools()
     filtered_tools = {k: v for k, v in active_tools.items() if k in ALLOWED_TOOLS}
+
+    if not redaction.redacted_text.strip():
+        return build_unknown_fallback(
+            reason="输入内容为空，暂时无法判断。",
+            tool_status=ToolStatusMap(),
+            is_mock=adapter.is_mock,
+        )
 
     tool_outputs, status_map, _audit_log = _run_fixed_tool_pipeline(
         redacted_text=redaction.redacted_text,
         tools=filtered_tools,
         tool_timeout_seconds=tool_timeout_seconds,
     )
+
+    # 第三步：无密钥 Mock 模式基于真实离线工具结果生成可演示 JSON
+    if adapter.is_mock:
+        return run_mock_analysis(
+            redacted_text=redaction.redacted_text,
+            redacted_types=redaction.matched_types,
+            tool_outputs=tool_outputs,
+            tool_status=status_map,
+        )
 
     user_payload = {
         "redacted_message": redaction.redacted_text,

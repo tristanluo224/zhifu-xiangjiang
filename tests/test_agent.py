@@ -258,6 +258,28 @@ class TestMockAndOrchestrator(unittest.TestCase):
         # 确认原始敏感字段未泄露在 JSON 输出中
         self.assertNotIn("A123456(7)", proc.stdout)
         self.assertNotIn("9123 4567", proc.stdout)
+        # 若 B 模块已存在，确认无密钥模式下实际执行了真实离线工具
+        if (PROJECT_ROOT / "tools" / "url_check.py").is_file():
+            self.assertEqual(validated.tool_status.url_check, "success")
+            self.assertEqual(validated.tool_status.search_scam_db, "success")
+            self.assertEqual(validated.tool_status.lookup_official, "success")
+
+    def test_mock_mode_runs_real_b_tools_on_all_regression_cases(self) -> None:
+        cases_path = PROJECT_ROOT / "tests" / "test_cases.json"
+        if not cases_path.is_file() or not (PROJECT_ROOT / "tools" / "url_check.py").is_file():
+            self.skipTest("模块 B 工具或回归测试集尚未就绪")
+
+        payload = json.loads(cases_path.read_text(encoding="utf-8"))
+        for case in payload["cases"]:
+            res = analyze_message(case["input_text"], config=ModelConfig(provider="mock"))
+            self.assertTrue(res.is_mock)
+            self.assertEqual(res.tool_status.url_check, "success", msg=case["test_id"])
+            self.assertEqual(res.tool_status.search_scam_db, "success", msg=case["test_id"])
+            self.assertEqual(
+                res.risk_level,
+                case["expected_risk_level"],
+                msg=f"{case['test_id']} 预期 {case['expected_risk_level']}，实际 {res.risk_level}",
+            )
 
 
 if __name__ == "__main__":
