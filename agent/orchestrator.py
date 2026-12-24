@@ -18,9 +18,9 @@
 
 from __future__ import annotations
 
-import concurrent.futures
 import json
 import re
+import threading
 import time
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
@@ -111,9 +111,30 @@ def _run_tool_safely(
         return res, ToolAuditRecord(tool=tool_name, status="failed", duration_ms=elapsed, error_code="TOOL_NOT_ALLOWED")
 
     try:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-            future = pool.submit(tool_fn, *args, **kwargs)
-            raw_res = future.result(timeout=timeout_seconds)
+        # 使用守护线程 + Event.wait 实现真正非阻塞超时：
+        # 超时后立刻返回 TOOL_TIMEOUT，避免 ThreadPoolExecutor.__exit__ 默认 shutdown(wait=True)
+        # 导致调用方继续干等已超时工具线程结束。
+        result_holder: Dict[str, Any] = {}
+        done_event = threading.Event()
+
+        def _worker() -> None:
+            try:
+                result_holder["value"] = tool_fn(*args, **kwargs)
+            except Exception as exc:  # noqa: BLE001
+                result_holder["error"] = exc
+            finally:
+                done_event.set()
+
+        worker = threading.Thread(target=_worker, daemon=True)
+        worker.start()
+        if not done_event.wait(timeout=timeout_seconds):
+            elapsed = int((time.monotonic() - start) * 1000)
+            err = ToolResult(ok=False, tool=tool_name, data={}, sources=[], error="TOOL_TIMEOUT")
+            return err, ToolAuditRecord(tool=tool_name, status="failed", duration_ms=elapsed, error_code="TOOL_TIMEOUT")
+
+        if "error" in result_holder:
+            raise result_holder["error"]
+        raw_res = result_holder.get("value")
 
         elapsed = int((time.monotonic() - start) * 1000)
         if isinstance(raw_res, ToolResult):
@@ -135,10 +156,6 @@ def _run_tool_safely(
         err = ToolResult(ok=False, tool=tool_name, data={}, sources=[], error="INVALID_TOOL_RETURN_TYPE")
         return err, ToolAuditRecord(tool=tool_name, status="failed", duration_ms=elapsed, error_code="INVALID_TOOL_RETURN_TYPE")
 
-    except concurrent.futures.TimeoutError:
-        elapsed = int((time.monotonic() - start) * 1000)
-        err = ToolResult(ok=False, tool=tool_name, data={}, sources=[], error="TOOL_TIMEOUT")
-        return err, ToolAuditRecord(tool=tool_name, status="failed", duration_ms=elapsed, error_code="TOOL_TIMEOUT")
     except Exception:
         elapsed = int((time.monotonic() - start) * 1000)
         err = ToolResult(ok=False, tool=tool_name, data={}, sources=[], error="TOOL_EXECUTION_ERROR")
