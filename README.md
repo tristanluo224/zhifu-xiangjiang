@@ -8,6 +8,10 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 
 [协作看板](https://github.com/users/tristanluo224/projects/1) · [全部任务](https://github.com/tristanluo224/zhifu-xiangjiang/issues) · [里程碑](https://github.com/tristanluo224/zhifu-xiangjiang/milestones) · [一页接口草案](SPEC.md) · [如何提交改动](CONTRIBUTING.md)
 
+## 12 月 25 日排练材料
+
+[提案](deliverables/proposal_draft_v0.2.pptx) · [预览](deliverables/proposal_draft_v0.2.pdf) · [架构图](deliverables/architecture_v0.2.png) · [录屏脚本](deliverables/DEMO_SCRIPT.md) · [字幕](deliverables/demo_zh-HK.srt) · [答辩速查](deliverables/DEFENSE.md)
+
 ## 12 月 25 日联调状态
 
 主线已合入 #16 和 #17，A 的三个旧问题复测通过。无密钥调用 B 的离线工具已在 [PR #18](https://github.com/tristanluo224/zhifu-xiangjiang/pull/18) 验证，工具故障时仍有漏报。C 仍使用固定样例，暂缓冻结。见[验收报告](deliverables/TEST_REPORT.md)。

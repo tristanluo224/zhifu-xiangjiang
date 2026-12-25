@@ -39,3 +39,7 @@ D 使用 Codex 编写[跨模块检查](../tests/e2e/check_agent_ui.py)，独立�
 ## 2026-12-25　D 离线回归（Codex 辅助）
 
 主线已合入 #16 和 #17，A 的三个旧问题复测通过。无密钥调用 B 的离线工具已在 [PR #18](https://github.com/tristanluo224/zhifu-xiangjiang/pull/18) 验证，工具故障时仍有漏报。C 仍使用固定样例，暂缓冻结。[复现与结果](../deliverables/TEST_REPORT.md)。
+
+## 2026-12-25　D 提案与排练材料
+
+发布排练版 v0.2，保留旧版。第 5 页分开呈现两条路径。已从本机候选版本复现三项离线查询。字幕按 150 秒预排，尚未录音、剪辑或提交。

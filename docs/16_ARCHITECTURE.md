@@ -1,7 +1,12 @@
 # 系统架构与信任边界（D）
 
-**日期：2026-12-19**  
-**状态**　C 已实现固定示例。下方数据流为联调设计。
+**更新日期　2026-12-25**
+**状态**　C 已实现固定示例。候选版 040d843 可独立运行离线工具。下方第一张图为实测路径，后续设计图包含未接入的组件。
+
+![界面示例和候选后端的独立运行路径](../deliverables/architecture_v0.2.png)
+
+[可编辑架构图位于第 5 页](../deliverables/proposal_draft_v0.2.pptx)。候选版在工具异常时仍可能漏报，详见[故障测试](../deliverables/TEST_REPORT.md)。
+
 **关联：**[接口草案](../SPEC.md) · [技术规格](03_TECH_SPEC_DRAFT.md) · [隐私与安全](09_PRIVACY_AND_SAFETY.md) · [E2E 验收](../tests/e2e/README.md) · [#5](https://github.com/tristanluo224/zhifu-xiangjiang/issues/5)
 
 ## 1. 范围与原则

@@ -63,10 +63,10 @@
 - [ ] 关键 Bug 修复
 
 ### 2026-12-28 [展示材料初稿](https://github.com/tristanluo224/zhifu-xiangjiang/issues/7)
-- [ ] Demo 故事线完成
+- [x] [Demo 故事线与预排字幕](../deliverables/DEMO_SCRIPT.md)完成
 - [ ] 2–3 分钟 Demo 可重复录制
-- [ ] PPT 初稿完成
-- [ ] 架构图、来源页和测试摘要完成
+- [x] [PPT 排练稿 v0.2](../deliverables/proposal_draft_v0.2.pptx)完成
+- [x] 架构图、来源与测试摘要已编入提案第 5–10 页和讲者备注
 
 ### 2026-12-29 至 2027-01-01：版本冻结
 - [ ] 依赖和模型配置锁定
