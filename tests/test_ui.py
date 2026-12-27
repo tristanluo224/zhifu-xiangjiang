@@ -29,6 +29,7 @@ from ui.texts import (  # noqa: E402
     TOOL_NOT_RUN,
     TOOL_DONE,
     TOOL_FAILED,
+    VOICE_NOTE,
     VOICE_UNAVAILABLE,
 )
 from voice.tts import TTSUnavailable, synthesize_cantonese  # noqa: E402
@@ -62,6 +63,7 @@ class HelperTests(unittest.TestCase):
         self.assertIsNone(formats.validate_input("x" * MAX_INPUT_CHARS))
 
     def test_mock_fixtures_cover_all_levels_and_honest_states(self):
+        # Shape/level fixtures for D's empty-tool checks, not current defaults.
         self.assertEqual(
             {s.result["risk_level"] for s in DEMO_SCENARIOS.values()},
             {"HIGH", "CHECK", "NO_OBVIOUS_RISK", "UNKNOWN"},
@@ -85,6 +87,14 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(set(result), set(DEMO_SCENARIOS["high"].result))
         self.assertTrue(formats.is_mock_result(result))
         self.assertEqual(result["risk_level"], "HIGH")
+        self.assertEqual(result["tool_status"], {
+            "url_check": "success",
+            "search_scam_db": "success",
+            "lookup_official": "success",
+        })
+        source_types = {item["source_type"] for item in result["evidence"]}
+        self.assertTrue({"scam_db", "url_check", "official_source"} <= source_types)
+        self.assertTrue(any("HK-SCAM-0002" in item["label"] for item in result["evidence"]))
         self.assertEqual({row["key"] for row in formats.tool_rows(result)}, {
             "url_check", "search_scam_db", "lookup_official",
         })
@@ -139,14 +149,18 @@ class AppTests(unittest.TestCase):
         self.assertEqual(at.text_area[0].value, HIGH_TEXT)
         self.assertNotIn("證據與來源", all_markdown(at))
         at.text_area[0].set_value("").run()
-        at.button[0].click().run()
+        with patch("ui.render.analyze_text") as backend:
+            at.button[0].click().run()
+        backend.assert_not_called()
         self.assertTrue(any(EMPTY_INPUT_MESSAGE in item.value for item in at.warning))
         self.assertNotIn("高度可疑", all_markdown(at))
 
     def test_too_long_input(self):
         at = self._app()
         at.text_area[0].set_value("x" * (MAX_INPUT_CHARS + 1)).run()
-        at.button[0].click().run()
+        with patch("ui.render.analyze_text") as backend:
+            at.button[0].click().run()
+        backend.assert_not_called()
         self.assertTrue(any(TOO_LONG_MESSAGE in item.value for item in at.warning))
 
     def test_high_risk_flow_uses_backend_result(self):
@@ -161,6 +175,10 @@ class AppTests(unittest.TestCase):
             self.assertIn("演示模式", rendered)
         for row in formats.tool_rows(expected):
             self.assertIn(row["status_label"], rendered)
+        self.assertEqual(
+            {row["status"] for row in formats.tool_rows(expected)}, {"success"}
+        )
+        self.assertIn(TOOL_DONE, rendered)
         if formats.guardian_should_show(expected):
             self.assertIn("模擬守護人提示", rendered)
         self.assertNotIn("只支援固定示例", rendered)
@@ -178,6 +196,8 @@ class AppTests(unittest.TestCase):
                 self.assertIn(formats.risk_copy(expected["risk_level"]), rendered)
                 for row in formats.tool_rows(expected):
                     self.assertIn(row["status_label"], rendered)
+                    if row["note"]:
+                        self.assertIn(row["note"], rendered)
                 self.assertEqual(
                     "模擬守護人提示" in rendered,
                     formats.guardian_should_show(expected),
@@ -249,6 +269,7 @@ class AppTests(unittest.TestCase):
         with patch("ui.render.synthesize_cantonese", side_effect=TTSUnavailable("offline")):
             at.button(key="c_play_voice").click().run()
         self.assertTrue(any(VOICE_UNAVAILABLE in item.value for item in at.warning))
+        self.assertTrue(any(VOICE_NOTE in item.value for item in at.caption))
         self.assertIn(expected["voice_text"], all_markdown(at))
         self.assertIn("證據與來源", all_markdown(at))
 

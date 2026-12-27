@@ -70,6 +70,18 @@ class MockHome(unittest.TestCase):
                 self._assert_result(self.page(), expected)
         self.tts.assert_not_called()
 
+    def test_high_example_shows_real_offline_tool_evidence(self):
+        expected = self._expected(DEMO_SCENARIOS["high"].input_text)
+        self.assertEqual(set(expected["tool_status"].values()), {"success"})
+        self.assertTrue({
+            "scam_db", "url_check", "official_source"
+        } <= {item["source_type"] for item in expected["evidence"]})
+        self.app.button[0].click().run()
+        html = self.page()
+        for label in ("本地案例庫", "網址檢查", "官方來源", "已完成", "HK-SCAM-0002"):
+            self.assertIn(label, html)
+        self.assertNotIn("未執行", html)
+
     def test_custom_input_is_analysed_and_edit_hides_stale_result(self):
         self.assertNotIn("證據與來源", self.page())
         expected = self._expected(CUSTOM_TEXT)

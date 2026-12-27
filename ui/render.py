@@ -34,6 +34,7 @@ from .texts import (
     SECTION_VOICE,
     TOOL_FAILED,
     TOOL_UNKNOWN,
+    VOICE_NOTE,
     VOICE_UNAVAILABLE,
 )
 
@@ -79,7 +80,7 @@ html, body, [class*="css"] {
 }
 h1 { color: var(--teal); font-size: 2.12rem; line-height: 1.32; letter-spacing: 0.01em; margin-bottom: 0.2rem; }
 .hero-eyebrow {
-  color: #9A6A16; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.12em;
+  color: #7F5A12; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.12em;
   margin-bottom: 0.22rem;
 }
 .hero-subtitle { color: var(--muted); font-size: 1.05rem; line-height: 1.65; margin: 0.2rem 0 0.4rem; }
@@ -121,7 +122,7 @@ div[data-testid="stLayoutWrapper"]:has(.stTextArea) {
 .risk-normal { background: #EEF7F2; border-left-color: var(--green); }
 .risk-unknown { background: #F1F4F5; border-left-color: #6B7A80; }
 .risk-copy { font-size: 1.55rem; font-weight: 800; line-height: 1.5; color: #25323A; }
-.risk-summary-label { color: #7A8A90; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; margin-top: 0.55rem; }
+.risk-summary-label { color: #5F6E75; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; margin-top: 0.55rem; }
 .risk-summary { color: #4C5C63; font-size: 1rem; line-height: 1.65; margin-top: 0.15rem; }
 .section-title {
   display: flex; align-items: center; gap: 0.45rem;
@@ -143,7 +144,7 @@ div[data-testid="stLayoutWrapper"]:has(.stTextArea) {
 }
 .evidence-title { font-weight: 700; color: #25323A; }
 .evidence-detail { color: #46545B; font-size: 0.98rem; }
-.evidence-meta { color: #6B7A80; font-size: 0.86rem; margin-top: 0.2rem; }
+.evidence-meta { color: #5A6C73; font-size: 0.9rem; margin-top: 0.2rem; }
 .action-list, .limitation-list { padding-left: 1.25rem; line-height: 1.65; }
 .action-list { font-size: 1.08rem; color: #25323A; }
 .limitation-list { font-size: 0.97rem; color: #5F6E75; }
@@ -188,7 +189,11 @@ div[data-testid="stLayoutWrapper"]:has(.stTextArea) {
 .stButton > button[kind="secondary"] { background-color: #FFFFFF; border-color: var(--teal); color: var(--teal); }
 .stButton > button[kind="secondary"]:hover { background-color: #F3F8F7; border-color: var(--teal); }
 .stAlert { font-size: 1rem; border-radius: 12px; }
-.footer-note { text-align: center; color: #7A8A90; font-size: 0.82rem; line-height: 1.6; margin-top: 1.6rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.footer-note { text-align: center; color: #53656D; font-size: 0.86rem; line-height: 1.6; margin-top: 1.6rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+[data-testid="stCaptionContainer"] p { color: #53656D; font-size: 0.9rem; }
+.risk-summary, .evidence-title, .evidence-detail, .evidence-meta, .tool-note,
+.action-list, .limitation-list, .voice-card, .guardian-card, .footer-note { overflow-wrap: anywhere; }
+.stButton > button:focus-visible, .stTextArea textarea:focus-visible { outline: 3px solid #D19A33; outline-offset: 2px; }
 @media (max-width: 720px) {
   .block-container { padding-top: 1rem; }
   .tool-grid { grid-template-columns: 1fr; }
@@ -334,6 +339,7 @@ def _voice(result: dict[str, Any]) -> None:
             st.warning(VOICE_UNAVAILABLE)
         else:
             st.audio(audio, format="audio/mp3")
+    st.caption(VOICE_NOTE)
 
 
 def _guardian(result: dict[str, Any]) -> None:
@@ -392,6 +398,11 @@ def render_app() -> None:
         st.session_state["c_last_result"] = None
         st.session_state["c_last_input_hash"] = None
 
+    def _on_input_change() -> None:
+        # Clear immediately on an edit; the hash guard also hides stale output.
+        st.session_state["c_last_result"] = None
+        st.session_state["c_last_input_hash"] = None
+
     st.markdown(
         f'<div class="hero-eyebrow">{_esc(HERO_EYEBROW)}</div>',
         unsafe_allow_html=True,
@@ -416,6 +427,7 @@ def render_app() -> None:
             key="c_input_text",
             height=170,
             placeholder="請貼上訊息…",
+            on_change=_on_input_change,
         )
         st.caption(f"最多 {MAX_INPUT_CHARS} 字。")
         clicked = st.button("開始檢查", type="primary", use_container_width=True)

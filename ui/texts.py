@@ -24,6 +24,7 @@ DEMO_DETAIL = "結果由演示模式產生；工具狀態會如實標示是否�
 GUARDIAN_NOTICE = "模擬守護人提示，未有發送通知"
 GUARDIAN_DETAIL = "此為介面模擬，沒有向任何人發送訊息。"
 VOICE_UNAVAILABLE = "暫時未能播放，請看文字提示"
+VOICE_NOTE = "只會讀出上方短提示；播放需要聯網及外部語音服務。"
 
 NO_CASE_MATCH = "本地資料未有相符記錄"
 NO_URL_MATCH = "本地清單未匹配"

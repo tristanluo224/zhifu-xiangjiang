@@ -2,9 +2,11 @@
 
 The UI uses each scenario's input_text only to prefill the text area. Every
 visible result is produced by A's analyze_message(); these result dictionaries
-are retained as expected fixtures for regression checks and documentation.
+are retained as shape/level fixtures for empty-tool checks and legacy tests.
 They use the nine-field draft in docs/03_TECH_SPEC_DRAFT.md and are never
-presented as real tool output.
+presented as real tool output. The merged A backend runs B's offline tools by
+default, so its default results can contain real tool evidence instead of the
+fixture's all-not-run mock shape.
 """
 from __future__ import annotations
 
