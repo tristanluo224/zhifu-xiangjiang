@@ -12,7 +12,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-- 預設填入郵政示例；可以改選「示例訊息」或直接貼上自己的文字，按「開始檢查」。
+- 預設填入郵政示例；示例選單收在表單下方的「想試用虛構示例？」，也可直接貼上自己的文字後按「開始檢查」。
 - `ui/backend.py` 只在按鈕後才 `from agent import analyze_message`；A 出錯時顯示「今次未能完成檢查」，不打印異常內容或原文。
 - 每次按檢查都把目前輸入送到 A。修改輸入後舊結果會隱藏，避免把上一條訊息的結論留給新內容。
 - `MODEL_PROVIDER=mock`（預設）時 A 返回 `is_mock=true`，結果上方顯示「演示模式，以下為模擬結果」；若日後配置真實 provider 且返回 `is_mock=false`，該橫幅不會出現。
@@ -26,6 +26,7 @@ python -m venv .venv
 - 主線的 mock 分支目前只做 A 的本地規則分析，`tool_status` 全部為 `not_run`；B 的離線工具可在 A 的非 mock／PR #18 路徑中調用。C 已按頁面顯示 A 實際回傳的 `tool_status` 和證據，PR #18 修正並合併後不需再改 UI。
 - A 返回的 `summary` 與證據文字目前部分是簡體；D 的 `docs/17_COPY_REVIEW.md` 繁體文案對齊仍待 A/D 處理。C 的大字標題已使用 D 的審校版繁體文案。
 - 固定樣本的期望結果仍保存在 `DEMO_SCENARIOS[...].result`，供 D 的跨模組檢查／回歸測試和本模組測試使用；介面不會直接渲染這些固定結果。
+- 結果版面把 A 的 `summary` 收進大字風險卡，避免同一結論重複出現；以下才展開證據、建議、限制、工具狀態、語音和守護人提示。
 
 ## 語音
 

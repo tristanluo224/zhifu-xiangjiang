@@ -6,6 +6,13 @@ Keep product-facing wording in Traditional Chinese for Hong Kong elders.
 
 MAX_INPUT_CHARS = 2000
 
+HERO_EYEBROW = "香港長者防騙"
+HERO_SUBTITLE = "幫你睇清楚可疑訊息，同你講下一步可以點做。"
+META_CHIPS = ("本地優先", "不會發送守護人通知")
+EXAMPLE_EXPANDER_LABEL = "想試用虛構示例？（可選）"
+EXAMPLE_HELP = "選擇示例會預填虛構文字；按「開始檢查」後由分析引擎判斷。"
+FOOTER_NOTE = "本工具只提供風險提示，不會代你轉帳、付款或發送通知。"
+
 INPUT_PRIVACY_NOTICE = (
     "請先刪走姓名、電話、證件號碼、銀行資料同驗證碼。"
     "系統未必認得所有個人資料。"

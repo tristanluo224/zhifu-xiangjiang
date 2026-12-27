@@ -15,10 +15,16 @@ from .mock_data import DEFAULT_SCENARIO_KEY, DEMO_SCENARIOS
 from .texts import (
     DEMO_DETAIL,
     DEMO_NOTICE,
+    EXAMPLE_EXPANDER_LABEL,
+    EXAMPLE_HELP,
+    FOOTER_NOTE,
     GUARDIAN_DETAIL,
     GUARDIAN_NOTICE,
+    HERO_EYEBROW,
+    HERO_SUBTITLE,
     INPUT_PRIVACY_NOTICE,
     MAX_INPUT_CHARS,
+    META_CHIPS,
     RISK_COPY,
     SECTION_ACTIONS,
     SECTION_EVIDENCE,
@@ -38,47 +44,102 @@ RISK_CLASS = {
     "UNKNOWN": "risk-unknown",
 }
 
+RISK_SYMBOLS = {
+    "HIGH": "⚠️",
+    "CHECK": "🔍",
+    "NO_OBVIOUS_RISK": "ℹ️",
+    "UNKNOWN": "❔",
+}
+
 CSS = """
 <style>
-.stApp { background: #F7FAF9; }
+:root {
+  --ink: #17333A;
+  --muted: #5F7178;
+  --line: #D5E5E0;
+  --teal: #0E4C4F;
+  --teal-soft: #E7F2EF;
+  --amber: #C48A25;
+  --amber-soft: #FBF1D9;
+  --red: #B23A48;
+  --green: #2E7D5B;
+}
+.stApp {
+  background:
+    radial-gradient(circle at 16% -8%, rgba(30,111,106,0.15), transparent 34%),
+    radial-gradient(circle at 94% 0%, rgba(196,138,37,0.11), transparent 28%),
+    #F5FAF8;
+}
 [data-testid="stToolbar"], [data-testid="stHeader"], [data-testid="stBaseButton-header"], .stAppDeployButton, footer { display: none !important; }
-.block-container { max-width: 940px; padding-top: 1.1rem; padding-bottom: 2.5rem; }
+.block-container { max-width: 920px; padding-top: 1.35rem; padding-bottom: 2.8rem; }
 html, body, [class*="css"] {
   font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang HK", sans-serif;
   font-size: 18px;
+  color: var(--ink);
 }
-h1 { color: #0E4C4F; font-size: 2.15rem; line-height: 1.35; letter-spacing: 0.01em; }
+h1 { color: var(--teal); font-size: 2.12rem; line-height: 1.32; letter-spacing: 0.01em; margin-bottom: 0.2rem; }
+.hero-eyebrow {
+  color: #9A6A16; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.12em;
+  margin-bottom: 0.22rem;
+}
+.hero-subtitle { color: var(--muted); font-size: 1.05rem; line-height: 1.65; margin: 0.2rem 0 0.4rem; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.25rem 0 0.2rem; }
+.meta-chip {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  background: var(--teal-soft); color: var(--teal); border: 1px solid #CFE1DC;
+  border-radius: 999px; padding: 0.22rem 0.65rem; font-size: 0.84rem; font-weight: 700;
+}
+div[data-testid="stLayoutWrapper"]:has(.stTextArea) {
+  background: rgba(255,255,255,0.88);
+  border: 1px solid var(--line) !important;
+  border-radius: 20px !important;
+  padding: 1rem 1.05rem 1.1rem !important;
+  box-shadow: 0 14px 36px rgba(14,76,79,0.06);
+}
 .demo-banner {
-  background: #FBF1D9; border: 1px solid #E4C681; border-left: 8px solid #C48A25;
-  border-radius: 14px; color: #5A4218; font-size: 1.1rem; font-weight: 700;
-  padding: 0.8rem 1rem; margin: 0.5rem 0 0.3rem 0;
+  background: var(--amber-soft); border: 1px solid #E4C681; border-left: 8px solid var(--amber);
+  border-radius: 14px; color: #5A4218; font-size: 1.02rem; font-weight: 700;
+  padding: 0.72rem 0.9rem; margin: 0.5rem 0 0.3rem 0;
 }
+.demo-banner::before { content: "ℹ"; margin-right: 0.45rem; font-weight: 900; }
 .privacy-note {
-  background: #F3F8F7; border: 1px solid #D9E6E3; border-left: 6px solid #1E6F6A;
+  background: #F3F8F7; border: 1px solid var(--line); border-left: 6px solid #1E6F6A;
   border-radius: 12px; color: #294046; font-size: 1rem; line-height: 1.6;
-  padding: 0.75rem 0.9rem; margin: 0.4rem 0 0.6rem 0;
+  padding: 0.75rem 0.9rem; margin: 0.1rem 0 0.6rem 0;
 }
+.privacy-note::before { content: "🛡"; margin-right: 0.35rem; }
 .risk-card {
-  border-radius: 18px; padding: 1.15rem 1.25rem; margin: 0.8rem 0 0.6rem 0;
-  border-left-width: 10px; border-left-style: solid;
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  border: 1px solid rgba(14,76,79,0.08); border-left-width: 10px; border-left-style: solid;
+  border-radius: 18px; padding: 1.05rem 1.15rem; margin: 0.55rem 0 0.6rem 0;
+  box-shadow: 0 8px 24px rgba(14,76,79,0.06);
 }
-.risk-high { background: #FDF0F0; border-left-color: #B23A48; }
+.risk-symbol { font-size: 1.55rem; line-height: 1.25; flex: 0 0 auto; }
+.risk-body { flex: 1; min-width: 0; }
+.risk-high { background: #FDF0F0; border-left-color: var(--red); }
 .risk-check { background: #FFF6E6; border-left-color: #B97A12; }
-.risk-normal { background: #EEF7F2; border-left-color: #2E7D5B; }
+.risk-normal { background: #EEF7F2; border-left-color: var(--green); }
 .risk-unknown { background: #F1F4F5; border-left-color: #6B7A80; }
-.risk-copy { font-size: 1.55rem; font-weight: 800; line-height: 1.55; color: #25323A; }
+.risk-copy { font-size: 1.55rem; font-weight: 800; line-height: 1.5; color: #25323A; }
+.risk-summary-label { color: #7A8A90; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; margin-top: 0.55rem; }
+.risk-summary { color: #4C5C63; font-size: 1rem; line-height: 1.65; margin-top: 0.15rem; }
 .section-title {
-  color: #0E4C4F; font-size: 1.15rem; font-weight: 800;
-  margin: 1.05rem 0 0.45rem 0;
+  display: flex; align-items: center; gap: 0.45rem;
+  color: var(--teal); font-size: 1.15rem; font-weight: 800; margin: 1.05rem 0 0.45rem 0;
+}
+.section-title::before {
+  content: ""; flex: 0 0 auto; width: 0.52rem; height: 0.52rem; border-radius: 50%;
+  background: #D19A33; box-shadow: 0 0 0 3px rgba(209,154,51,0.14);
 }
 .evidence-card {
-  background: #FFFFFF; border: 1px solid #D9E6E3; border-radius: 12px;
-  padding: 0.7rem 0.85rem; margin: 0.45rem 0; line-height: 1.55;
+  background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px;
+  padding: 0.75rem 0.85rem; margin: 0.45rem 0; line-height: 1.55;
+  box-shadow: 0 4px 14px rgba(14,76,79,0.035);
 }
-.evidence-head { margin-bottom: 0.2rem; }
+.evidence-head { margin-bottom: 0.25rem; }
 .badge {
-  display: inline-block; background: #DFEEEB; color: #0E4C4F; border-radius: 999px;
-  font-size: 0.83rem; font-weight: 700; padding: 0.15rem 0.55rem; margin-right: 0.45rem;
+  display: inline-block; background: #DFEEEB; color: var(--teal); border-radius: 999px;
+  font-size: 0.82rem; font-weight: 700; padding: 0.15rem 0.55rem; margin-right: 0.45rem;
 }
 .evidence-title { font-weight: 700; color: #25323A; }
 .evidence-detail { color: #46545B; font-size: 0.98rem; }
@@ -88,46 +149,54 @@ h1 { color: #0E4C4F; font-size: 2.15rem; line-height: 1.35; letter-spacing: 0.01
 .limitation-list { font-size: 0.97rem; color: #5F6E75; }
 .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .tool-card {
-  background: #FFFFFF; border: 1px solid #D9E6E3; border-radius: 12px;
+  background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px;
   padding: 0.6rem 0.7rem; min-height: 5.2rem;
+  box-shadow: 0 4px 14px rgba(14,76,79,0.035);
 }
 .tool-name { color: #5F6E75; font-size: 0.85rem; }
-.tool-status { font-size: 1.08rem; font-weight: 800; margin-top: 0.2rem; }
-.status-success { color: #1E6F6A; }
-.status-failed { color: #B23A48; }
-.status-not-run { color: #6B7A80; }
-.tool-note { color: #B97A12; font-size: 0.82rem; margin-top: 0.2rem; line-height: 1.35; }
+.tool-status {
+  display: inline-block; border-radius: 999px; padding: 0.08rem 0.55rem;
+  font-size: 0.98rem; font-weight: 800; margin-top: 0.25rem;
+}
+.status-success { color: #155E57; background: #E3F1EC; }
+.status-failed { color: #922F3C; background: #FBE7E9; }
+.status-not-run { color: #5C6B71; background: #EEF2F3; }
+.tool-note { color: #B97A12; font-size: 0.82rem; margin-top: 0.25rem; line-height: 1.35; }
 .voice-card {
   background: #F3F8F7; border-left: 6px solid #D19A33; border-radius: 12px;
   padding: 0.75rem 0.9rem; font-size: 1.12rem; line-height: 1.6; color: #25323A;
+  box-shadow: 0 4px 14px rgba(14,76,79,0.035);
 }
+.voice-card::before { content: "🔊"; margin-right: 0.35rem; }
 .guardian-card {
-  background: #FFF6E6; border: 1px solid #E4C681; border-left: 8px solid #C48A25;
+  display: flex; gap: 0.6rem; align-items: flex-start;
+  background: var(--amber-soft); border: 1px solid #E4C681; border-left: 8px solid var(--amber);
   border-radius: 14px; padding: 0.85rem 1rem; margin-top: 1rem;
+  box-shadow: 0 6px 20px rgba(196,138,37,0.08);
 }
+.guardian-icon { font-size: 1.25rem; line-height: 1.4; flex: 0 0 auto; }
 .guardian-title { font-weight: 800; color: #6A4A12; }
 .guardian-detail { color: #6A5A3E; font-size: 0.92rem; margin-top: 0.15rem; }
-.stTextArea textarea { font-size: 1.18rem; line-height: 1.6; }
-.stButton > button {
-  min-height: 3.1rem; font-size: 1.1rem; font-weight: 700; border-radius: 12px;
-}
+.stTextArea label p, .stSelectbox label p { font-weight: 700; color: #34484F; }
+.stTextArea textarea { font-size: 1.18rem; line-height: 1.6; background: #FBFDFC; }
+.stButton > button { min-height: 3.1rem; font-size: 1.1rem; font-weight: 700; border-radius: 12px; }
 .stButton > button[kind="primary"] {
-  background-color: #0E4C4F; border-color: #0E4C4F; color: #FFFFFF;
+  background-color: var(--teal); border-color: var(--teal); color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(14,76,79,0.16);
 }
-.stButton > button[kind="primary"]:hover {
-  background-color: #1E6F6A; border-color: #1E6F6A;
-}
-.stButton > button[kind="secondary"] {
-  background-color: #FFFFFF; border-color: #0E4C4F; color: #0E4C4F;
-}
-.stButton > button[kind="secondary"]:hover {
-  background-color: #F3F8F7; border-color: #0E4C4F;
-}
-.stAlert { font-size: 1rem; }
+.stButton > button[kind="primary"]:hover { background-color: #1E6F6A; border-color: #1E6F6A; }
+.stButton > button[kind="secondary"] { background-color: #FFFFFF; border-color: var(--teal); color: var(--teal); }
+.stButton > button[kind="secondary"]:hover { background-color: #F3F8F7; border-color: var(--teal); }
+.stAlert { font-size: 1rem; border-radius: 12px; }
+.footer-note { text-align: center; color: #7A8A90; font-size: 0.82rem; line-height: 1.6; margin-top: 1.6rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
 @media (max-width: 720px) {
+  .block-container { padding-top: 1rem; }
   .tool-grid { grid-template-columns: 1fr; }
-  .risk-copy { font-size: 1.32rem; }
-  h1 { font-size: 1.75rem; }
+  .risk-card { gap: 0.5rem; padding: 0.95rem 1rem; }
+  .risk-symbol { font-size: 1.3rem; }
+  .risk-copy { font-size: 1.28rem; }
+  h1 { font-size: 1.72rem; }
+  .hero-subtitle { font-size: 0.98rem; }
 }
 </style>
 """
@@ -162,9 +231,20 @@ def _risk_card(result: dict[str, Any]) -> None:
     level = formats.normalize_risk_level(result.get("risk_level"))
     css_class = RISK_CLASS[level]
     copy = RISK_COPY[level]
+    summary = formats.summary_text(result)
+    summary_html = ""
+    if summary:
+        summary_html = (
+            f'<div class="risk-summary-label">{_esc(SECTION_SUMMARY)}</div>'
+            f'<div class="risk-summary">{_esc(summary)}</div>'
+        )
     st.markdown(
         f'<div class="risk-card {css_class}">'
+        f'<div class="risk-symbol" aria-hidden="true">{_esc(RISK_SYMBOLS[level])}</div>'
+        f'<div class="risk-body">'
         f'<div class="risk-copy">{_esc(copy)}</div>'
+        f"{summary_html}"
+        f"</div>"
         f"</div>",
         unsafe_allow_html=True,
     )
@@ -261,8 +341,11 @@ def _guardian(result: dict[str, Any]) -> None:
         return
     st.markdown(
         '<div class="guardian-card">'
+        '<div class="guardian-icon" aria-hidden="true">🔔</div>'
+        '<div class="guardian-body">'
         f'<div class="guardian-title">{_esc(GUARDIAN_NOTICE)}</div>'
         f'<div class="guardian-detail">{_esc(GUARDIAN_DETAIL)}</div>'
+        "</div>"
         "</div>",
         unsafe_allow_html=True,
     )
@@ -272,10 +355,6 @@ def render_result(result: dict[str, Any]) -> None:
     if formats.is_mock_result(result):
         _demo_banner()
     _risk_card(result)
-    summary = formats.summary_text(result)
-    if summary:
-        _section_title(SECTION_SUMMARY)
-        st.write(summary)
     _evidence(result)
     _recommendations(result)
     _limitations(result)
@@ -313,32 +392,34 @@ def render_app() -> None:
         st.session_state["c_last_result"] = None
         st.session_state["c_last_input_hash"] = None
 
-    st.title("智賦香江｜長者反詐 AI 助手")
-    st.caption("幫你睇清楚可疑訊息，同你講下一步可以點做。")
-    st.caption("本地優先 · 分析結果會標明是否為演示模式。")
-
-    st.selectbox(
-        "示例訊息（可選）",
-        options=list(DEMO_SCENARIOS),
-        format_func=lambda key: DEMO_SCENARIOS[key].label,
-        key="c_scenario",
-        on_change=_on_scenario_change,
-    )
-    st.caption("可選虛構示例快速試用；也可以直接貼上自己收到的訊息。")
-
     st.markdown(
-        f'<div class="privacy-note">{_esc(INPUT_PRIVACY_NOTICE)}</div>',
+        f'<div class="hero-eyebrow">{_esc(HERO_EYEBROW)}</div>',
         unsafe_allow_html=True,
     )
-    st.text_area(
-        "請貼上你收到的可疑訊息",
-        key="c_input_text",
-        height=170,
-        placeholder="請貼上訊息…",
+    st.title("智賦香江｜長者反詐 AI 助手")
+    st.markdown(
+        f'<div class="hero-subtitle">{_esc(HERO_SUBTITLE)}</div>',
+        unsafe_allow_html=True,
     )
-    st.caption(f"最多 {MAX_INPUT_CHARS} 字。")
+    chips = "".join(
+        f'<span class="meta-chip">{_esc(chip)}</span>' for chip in META_CHIPS
+    )
+    st.markdown(f'<div class="meta-row">{chips}</div>', unsafe_allow_html=True)
 
-    clicked = st.button("開始檢查", type="primary", use_container_width=True)
+    with st.container(border=True):
+        st.markdown(
+            f'<div class="privacy-note">{_esc(INPUT_PRIVACY_NOTICE)}</div>',
+            unsafe_allow_html=True,
+        )
+        st.text_area(
+            "請貼上你收到的可疑訊息",
+            key="c_input_text",
+            height=170,
+            placeholder="請貼上訊息…",
+        )
+        st.caption(f"最多 {MAX_INPUT_CHARS} 字。")
+        clicked = st.button("開始檢查", type="primary", use_container_width=True)
+
     if clicked:
         value = st.session_state.get("c_input_text", "")
         error = formats.validate_input(value)
@@ -358,6 +439,16 @@ def render_app() -> None:
                 st.session_state["c_last_result"] = result
                 st.session_state["c_last_input_hash"] = _input_hash(value)
 
+    with st.expander(EXAMPLE_EXPANDER_LABEL):
+        st.selectbox(
+            "示例訊息（可選）",
+            options=list(DEMO_SCENARIOS),
+            format_func=lambda key: DEMO_SCENARIOS[key].label,
+            key="c_scenario",
+            on_change=_on_scenario_change,
+        )
+        st.caption(EXAMPLE_HELP)
+
     current_text = st.session_state.get("c_input_text", "")
     last_result = st.session_state.get("c_last_result")
     if (
@@ -366,4 +457,8 @@ def render_app() -> None:
     ):
         st.divider()
         render_result(last_result)
-    st.caption("C 模組 · 已接入分析引擎 · 不會向任何人發送守護人通知")
+
+    st.markdown(
+        f'<div class="footer-note">{_esc(FOOTER_NOTE)}</div>',
+        unsafe_allow_html=True,
+    )

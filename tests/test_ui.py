@@ -155,6 +155,7 @@ class AppTests(unittest.TestCase):
         at.button[0].click().run()
         rendered = all_markdown(at)
         self.assertIn(formats.risk_copy(expected["risk_level"]), rendered)
+        self.assertIn(expected["summary"], rendered)
         self.assertIn(DEMO_NOTICE, rendered)
         if formats.is_mock_result(expected):
             self.assertIn("演示模式", rendered)

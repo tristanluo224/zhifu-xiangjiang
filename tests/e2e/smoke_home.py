@@ -42,6 +42,7 @@ class MockHome(unittest.TestCase):
 
     def _assert_result(self, html, expected):
         self.assertIn(formats.risk_copy(expected["risk_level"]), html)
+        self.assertIn(expected["summary"], html)
         self.assertIn("證據與來源", html)
         self.assertIn("你可以咁做", html)
         self.assertIn("需要留意", html)
