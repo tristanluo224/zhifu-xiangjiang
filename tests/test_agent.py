@@ -258,6 +258,66 @@ class TestMockAndOrchestrator(unittest.TestCase):
         # 确认原始敏感字段未泄露在 JSON 输出中
         self.assertNotIn("A123456(7)", proc.stdout)
         self.assertNotIn("9123 4567", proc.stdout)
+        # 若 B 模块已存在，确认无密钥模式下实际执行了真实离线工具
+        if (PROJECT_ROOT / "tools" / "url_check.py").is_file():
+            self.assertEqual(validated.tool_status.url_check, "success")
+            self.assertEqual(validated.tool_status.search_scam_db, "success")
+            self.assertEqual(validated.tool_status.lookup_official, "success")
+
+    def test_mock_mode_runs_real_b_tools_on_all_regression_cases(self) -> None:
+        cases_path = PROJECT_ROOT / "tests" / "test_cases.json"
+        if not cases_path.is_file() or not (PROJECT_ROOT / "tools" / "url_check.py").is_file():
+            self.skipTest("模块 B 工具或回归测试集尚未就绪")
+
+        payload = json.loads(cases_path.read_text(encoding="utf-8"))
+        for case in payload["cases"]:
+            res = analyze_message(case["input_text"], config=ModelConfig(provider="mock"))
+            self.assertTrue(res.is_mock)
+            self.assertEqual(res.tool_status.url_check, "success", msg=case["test_id"])
+            self.assertEqual(res.tool_status.search_scam_db, "success", msg=case["test_id"])
+            self.assertEqual(
+                res.risk_level,
+                case["expected_risk_level"],
+                msg=f"{case['test_id']} 预期 {case['expected_risk_level']}，实际 {res.risk_level}",
+            )
+
+
+    def test_mock_mode_handles_empty_or_failing_tools_without_false_negative(self) -> None:
+        high_sample = (
+            "【香港郵政】你的包裹因地址錯誤未能派送，"
+            "請於24小時內點擊 hkpost-delivery.example 更新資料，否則退回。"
+        )
+        normal_sample = "【示例長者中心】各位會員，明天上午十時有健康講座，請帶會員證出席。"
+
+        # 1. 空工具集下，高风险样例仍能被本地规则识别为 HIGH
+        res_empty = analyze_message(high_sample, config=ModelConfig(provider="mock"), tools={})
+        self.assertEqual(res_empty.risk_level, RiskLevel.HIGH.value)
+        self.assertTrue(res_empty.guardian_alert)
+        self.assertEqual(res_empty.tool_status.url_check, "not_run")
+        self.assertEqual(res_empty.tool_status.search_scam_db, "not_run")
+        self.assertEqual(res_empty.tool_status.lookup_official, "not_run")
+
+        # 2. 所有工具抛 OSError 时，高风险样例仍识别为 HIGH，且普通消息也不会给出 NO_OBVIOUS_RISK
+        def boom(*_args, **_kwargs):
+            raise OSError("simulated io error")
+
+        failing_tools = {
+            "url_check": boom,
+            "search_scam_db": boom,
+            "lookup_official": boom,
+        }
+        res_high_fail = analyze_message(high_sample, config=ModelConfig(provider="mock"), tools=failing_tools)
+        self.assertEqual(res_high_fail.risk_level, RiskLevel.HIGH.value)
+        self.assertTrue(res_high_fail.guardian_alert)
+        self.assertEqual(res_high_fail.tool_status.url_check, "failed")
+        self.assertEqual(res_high_fail.tool_status.search_scam_db, "failed")
+        self.assertEqual(res_high_fail.tool_status.lookup_official, "not_run")
+
+        res_norm_fail = analyze_message(normal_sample, config=ModelConfig(provider="mock"), tools=failing_tools)
+        self.assertEqual(res_norm_fail.risk_level, RiskLevel.CHECK.value)
+        self.assertFalse(res_norm_fail.guardian_alert)
+        self.assertEqual(res_norm_fail.tool_status.url_check, "failed")
+        self.assertEqual(res_norm_fail.tool_status.search_scam_db, "failed")
 
 
 if __name__ == "__main__":
