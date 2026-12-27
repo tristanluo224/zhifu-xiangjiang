@@ -282,5 +282,43 @@ class TestMockAndOrchestrator(unittest.TestCase):
             )
 
 
+    def test_mock_mode_handles_empty_or_failing_tools_without_false_negative(self) -> None:
+        high_sample = (
+            "【香港郵政】你的包裹因地址錯誤未能派送，"
+            "請於24小時內點擊 hkpost-delivery.example 更新資料，否則退回。"
+        )
+        normal_sample = "【示例長者中心】各位會員，明天上午十時有健康講座，請帶會員證出席。"
+
+        # 1. 空工具集下，高风险样例仍能被本地规则识别为 HIGH
+        res_empty = analyze_message(high_sample, config=ModelConfig(provider="mock"), tools={})
+        self.assertEqual(res_empty.risk_level, RiskLevel.HIGH.value)
+        self.assertTrue(res_empty.guardian_alert)
+        self.assertEqual(res_empty.tool_status.url_check, "not_run")
+        self.assertEqual(res_empty.tool_status.search_scam_db, "not_run")
+        self.assertEqual(res_empty.tool_status.lookup_official, "not_run")
+
+        # 2. 所有工具抛 OSError 时，高风险样例仍识别为 HIGH，且普通消息也不会给出 NO_OBVIOUS_RISK
+        def boom(*_args, **_kwargs):
+            raise OSError("simulated io error")
+
+        failing_tools = {
+            "url_check": boom,
+            "search_scam_db": boom,
+            "lookup_official": boom,
+        }
+        res_high_fail = analyze_message(high_sample, config=ModelConfig(provider="mock"), tools=failing_tools)
+        self.assertEqual(res_high_fail.risk_level, RiskLevel.HIGH.value)
+        self.assertTrue(res_high_fail.guardian_alert)
+        self.assertEqual(res_high_fail.tool_status.url_check, "failed")
+        self.assertEqual(res_high_fail.tool_status.search_scam_db, "failed")
+        self.assertEqual(res_high_fail.tool_status.lookup_official, "not_run")
+
+        res_norm_fail = analyze_message(normal_sample, config=ModelConfig(provider="mock"), tools=failing_tools)
+        self.assertEqual(res_norm_fail.risk_level, RiskLevel.CHECK.value)
+        self.assertFalse(res_norm_fail.guardian_alert)
+        self.assertEqual(res_norm_fail.tool_status.url_check, "failed")
+        self.assertEqual(res_norm_fail.tool_status.search_scam_db, "failed")
+
+
 if __name__ == "__main__":
     unittest.main()

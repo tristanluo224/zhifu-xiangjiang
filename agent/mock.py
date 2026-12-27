@@ -42,12 +42,14 @@ _HIGH_RISK_CUES = (
     "验证码", "驗證碼", "缴费", "繳費", "补缴", "補繳", "补交", "補交",
     "冻结", "凍結", "涉案", "点击链接", "點擊連結", "保证金", "保證金",
     "资产审查", "資產審查", "银行密码", "銀行密碼", "猜猜我是谁", "猜猜我是誰",
+    "更新资料", "更新資料", "未能派送", "无法派送", "無法派送",
+    "地址错误", "地址錯誤", "否则退回", "否則退回",
 )
 # 需进一步核实话术线索（不含纯 URL 前缀，URL 统一交由 B 模块 url_check / lookup_official 判断）
 _CHECK_CUES = (
     "核实", "核實", "核对", "核對", "尽快", "盡快", "紧急", "緊急",
     "异常波动", "異常波動", "回电", "回電", "借钱", "借錢", "急用",
-    "高回报", "高回報", "稳赚", "穩賺", "到期",
+    "高回报", "高回報", "稳赚", "穩賺", "到期", "点击", "點擊",
 )
 # 明确表示资料残缺/信息不足的线索词
 _INSUFFICIENT_INFO_CUES = (
@@ -59,7 +61,7 @@ _INSUFFICIENT_INFO_CUES = (
 # 缺少主语/上下文的极短模糊表达（配合长度阈值判定为信息不足）
 _VAGUE_SHORT_CUES = (
     "在吗", "在嗎", "帮我看看", "幫我看看", "有事找你", "回我",
-    "联系我", "聯絡我", "这个", "這個", "那个", "那個",
+    "联系我", "聯絡我", "联系我们", "聯絡我們", "这个", "這個", "那个", "那個",
     "处理一下", "處理一下", "收到请回", "收到請回",
 )
 
@@ -316,8 +318,23 @@ def run_mock_analysis(
     matched_check = [kw for kw in _CHECK_CUES if kw in lowered]
     explicit_insufficient = any(cue in cleaned for cue in _INSUFFICIENT_INFO_CUES)
 
+    failed_tools = [
+        name
+        for name, status in (
+            ("url_check", effective_status.url_check),
+            ("search_scam_db", effective_status.search_scam_db),
+            ("lookup_official", effective_status.lookup_official),
+        )
+        if status == "failed"
+    ]
+    has_tool_failure = bool(failed_tools)
+
     limitations: List[str] = []
-    if ran_real_tools:
+    if has_tool_failure:
+        limitations.append(
+            f"部分离线取证工具执行失败（{', '.join(failed_tools)}），当前结论证据不完整，请务必自行核实。"
+        )
+    elif ran_real_tools:
         limitations.append("当前为无密钥演示模式（Mock），已运行本地离线取证工具，但未调用外部大模型。")
     else:
         limitations.append("当前为无密钥演示模式（Mock），未执行外部大模型推理或离线工具查询。")
@@ -335,7 +352,7 @@ def run_mock_analysis(
                 EvidenceItem(
                     source_type=EvidenceSourceType.MOCK.value,
                     label=f"演示规则命中高风险催促/敏感操作特征（如：{matched_high[0]}）",
-                    detail="本地规则提示：常见诈骗会冒充机构或以紧急缴费、验证码施压。",
+                    detail="本地规则提示：常见诈骗会冒充机构或以紧急缴费、更新资料或验证码施压。",
                     source_url=None,
                     confidence=ConfidenceLevel.MEDIUM.value,
                 )
@@ -362,23 +379,35 @@ def run_mock_analysis(
         result.validate()
         return result
 
-    # 2. 需要进一步核实分支：可疑链接（短链/高滥用后缀/畸形链接）/ 未知非官方域名 / 催促核实话术
+    # 2. 需要进一步核实分支：可疑链接 / 未知非官方域名 / 催促核实话术 / 离线工具报错导致证据不足
     if not explicit_insufficient and (
         has_suspicious_url
         or has_unverified_url
         or (matched_check and not all_urls_official)
+        or has_tool_failure
     ):
         evidence = list(tool_evidence)
         if not evidence:
-            evidence.append(
-                EvidenceItem(
-                    source_type=EvidenceSourceType.MOCK.value,
-                    label=f"演示规则命中需核实线索（如：{matched_check[0]}）",
-                    detail="仅凭当前内容不足以确认真伪，建议通过独立官方渠道核实。",
-                    source_url=None,
-                    confidence=ConfidenceLevel.LOW.value,
+            if has_tool_failure:
+                evidence.append(
+                    EvidenceItem(
+                        source_type=EvidenceSourceType.MOCK.value,
+                        label="离线取证工具执行异常，无法确认消息安全",
+                        detail=f"以下工具执行失败：{', '.join(failed_tools)}。为避免漏报，建议先通过官方渠道核实。",
+                        source_url=None,
+                        confidence=ConfidenceLevel.LOW.value,
+                    )
                 )
-            )
+            else:
+                evidence.append(
+                    EvidenceItem(
+                        source_type=EvidenceSourceType.MOCK.value,
+                        label=f"演示规则命中需核实线索（如：{matched_check[0]}）",
+                        detail="仅凭当前内容不足以确认真伪，建议通过独立官方渠道核实。",
+                        source_url=None,
+                        confidence=ConfidenceLevel.LOW.value,
+                    )
+                )
         recs = _dedupe_keep_order(
             tool_recs
             + [
