@@ -13,11 +13,7 @@ INPUT_PRIVACY_NOTICE = (
 EMPTY_INPUT_MESSAGE = "請先貼上訊息"
 TOO_LONG_MESSAGE = "訊息太長，請分段檢查"
 DEMO_NOTICE = "演示模式，以下為模擬結果"
-DEMO_DETAIL = "所有結果均為虛構示例，尚未調用真實工具或模型。"
-CUSTOM_INPUT_MESSAGE = (
-    "目前是離線示範，尚未接入分析引擎；只支援固定示例。"
-    "請重新選擇上方示範情境。"
-)
+DEMO_DETAIL = "結果由演示模式產生；工具狀態會如實標示是否已執行。"
 GUARDIAN_NOTICE = "模擬守護人提示，未有發送通知"
 GUARDIAN_DETAIL = "此為介面模擬，沒有向任何人發送訊息。"
 VOICE_UNAVAILABLE = "暫時未能播放，請看文字提示"

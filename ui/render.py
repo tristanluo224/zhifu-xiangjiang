@@ -1,6 +1,7 @@
-"""Streamlit rendering for the C module (elder-facing mock flow)."""
+"""Streamlit rendering for the C module (elder-facing flow backed by A)."""
 from __future__ import annotations
 
+import hashlib
 import html
 from typing import Any
 
@@ -9,9 +10,9 @@ import streamlit as st
 from voice.tts import TTSUnavailable, synthesize_cantonese
 
 from . import formats
+from .backend import analyze_text
 from .mock_data import DEFAULT_SCENARIO_KEY, DEMO_SCENARIOS
 from .texts import (
-    CUSTOM_INPUT_MESSAGE,
     DEMO_DETAIL,
     DEMO_NOTICE,
     GUARDIAN_DETAIL,
@@ -25,6 +26,7 @@ from .texts import (
     SECTION_SUMMARY,
     SECTION_TOOLS,
     SECTION_VOICE,
+    TOOL_FAILED,
     TOOL_UNKNOWN,
     VOICE_UNAVAILABLE,
 )
@@ -133,6 +135,11 @@ h1 { color: #0E4C4F; font-size: 2.15rem; line-height: 1.35; letter-spacing: 0.01
 
 def _esc(value: Any) -> str:
     return html.escape("" if value is None else str(value), quote=True)
+
+
+def _input_hash(value: str) -> str:
+    """Fingerprint used to hide a stale result while the user edits the input."""
+    return hashlib.sha256(value.strip().encode("utf-8")).hexdigest()
 
 
 def inject_css() -> None:
@@ -262,6 +269,8 @@ def _guardian(result: dict[str, Any]) -> None:
 
 
 def render_result(result: dict[str, Any]) -> None:
+    if formats.is_mock_result(result):
+        _demo_banner()
     _risk_card(result)
     summary = formats.summary_text(result)
     if summary:
@@ -292,30 +301,30 @@ def render_app() -> None:
         st.session_state["c_input_text"] = DEMO_SCENARIOS[
             st.session_state["c_scenario"]
         ].input_text
-    if "c_show_result" not in st.session_state:
-        st.session_state["c_show_result"] = False
-    if "c_result_scenario" not in st.session_state:
-        st.session_state["c_result_scenario"] = None
+    if "c_last_result" not in st.session_state:
+        st.session_state["c_last_result"] = None
+    if "c_last_input_hash" not in st.session_state:
+        st.session_state["c_last_input_hash"] = None
 
     def _on_scenario_change() -> None:
         key = st.session_state.get("c_scenario", DEFAULT_SCENARIO_KEY)
         scenario = DEMO_SCENARIOS.get(key, DEMO_SCENARIOS[DEFAULT_SCENARIO_KEY])
         st.session_state["c_input_text"] = scenario.input_text
-        st.session_state["c_show_result"] = False
-        st.session_state["c_result_scenario"] = None
+        st.session_state["c_last_result"] = None
+        st.session_state["c_last_input_hash"] = None
 
     st.title("智賦香江｜長者反詐 AI 助手")
     st.caption("幫你睇清楚可疑訊息，同你講下一步可以點做。")
-    _demo_banner()
+    st.caption("本地優先 · 分析結果會標明是否為演示模式。")
 
     st.selectbox(
-        "示範情境（只供測試）",
+        "示例訊息（可選）",
         options=list(DEMO_SCENARIOS),
         format_func=lambda key: DEMO_SCENARIOS[key].label,
         key="c_scenario",
         on_change=_on_scenario_change,
     )
-    st.caption("正式版本不會顯示此選單；以下只為離線介面示範。")
+    st.caption("可選虛構示例快速試用；也可以直接貼上自己收到的訊息。")
 
     st.markdown(
         f'<div class="privacy-note">{_esc(INPUT_PRIVACY_NOTICE)}</div>',
@@ -330,26 +339,31 @@ def render_app() -> None:
     st.caption(f"最多 {MAX_INPUT_CHARS} 字。")
 
     clicked = st.button("開始檢查", type="primary", use_container_width=True)
-    current = DEMO_SCENARIOS[st.session_state["c_scenario"]]
     if clicked:
         value = st.session_state.get("c_input_text", "")
         error = formats.validate_input(value)
         if error:
+            st.session_state["c_last_result"] = None
+            st.session_state["c_last_input_hash"] = None
             st.warning(error)
-            st.session_state["c_show_result"] = False
-        elif value.strip() != current.input_text.strip():
-            st.info(CUSTOM_INPUT_MESSAGE)
-            st.session_state["c_show_result"] = False
         else:
-            st.session_state["c_show_result"] = True
-            st.session_state["c_result_scenario"] = current.key
+            try:
+                with st.spinner("正在檢查…"):
+                    result = analyze_text(value)
+            except Exception:
+                st.session_state["c_last_result"] = None
+                st.session_state["c_last_input_hash"] = None
+                st.warning(TOOL_FAILED)
+            else:
+                st.session_state["c_last_result"] = result
+                st.session_state["c_last_input_hash"] = _input_hash(value)
 
-    current_text = st.session_state.get("c_input_text", "").strip()
+    current_text = st.session_state.get("c_input_text", "")
+    last_result = st.session_state.get("c_last_result")
     if (
-        st.session_state.get("c_show_result")
-        and st.session_state.get("c_result_scenario") == current.key
-        and current_text == current.input_text.strip()
+        last_result is not None
+        and st.session_state.get("c_last_input_hash") == _input_hash(current_text)
     ):
         st.divider()
-        render_result(current.result)
-    st.caption("C 模組離線示範 · 未接入真實分析 · 不向任何人發送通知")
+        render_result(last_result)
+    st.caption("C 模組 · 已接入分析引擎 · 不會向任何人發送守護人通知")
