@@ -68,8 +68,14 @@ class Preflight(unittest.TestCase):
         self.assertTrue(config.get("MODEL_PROVIDER") == "mock")
         self.assertTrue(config.get("MODEL_API_KEY") == "")
 
+    def proposal(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        links = re.findall(r"\[提案\]\((deliverables/proposal_draft_v[\d.]+\.pptx)\)", readme)
+        self.assertEqual(len(links), 1, "README must point to one rehearsal deck")
+        return ROOT / links[0]
+
     def test_proposal_draft_structure(self):
-        path = ROOT / "deliverables/proposal_draft_v0.1.pptx"
+        path = self.proposal()
         self.assertLessEqual(path.stat().st_size, 10_000_000)
         with ZipFile(path) as deck:
             self.assertIsNone(deck.testzip())
@@ -80,6 +86,37 @@ class Preflight(unittest.TestCase):
             self.assertEqual(count, len(files))
             for slide in files:
                 ElementTree.fromstring(deck.read(slide))
+
+    def test_rehearsal_assets(self):
+        deck = self.proposal()
+        image = deck.with_name(deck.stem.replace("proposal_draft", "architecture") + ".png")
+        self.assertTrue(deck.with_suffix(".pdf").read_bytes().startswith(b"%PDF-"))
+        self.assertTrue(image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+        with ZipFile(deck) as archive:
+            cover = "".join(ElementTree.fromstring(archive.read("ppt/slides/slide1.xml")).itertext())
+            for label in ("CLYM", "OC-SS-1095"):
+                self.assertIn(label, cover)
+
+    def test_subtitles_match_script(self):
+        folder = ROOT / "deliverables"
+        script = (folder / "DEMO_SCRIPT.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| (\d\d:\d\d)–(\d\d:\d\d) \| [^|]+ \| (.+?) \|$", script, re.M)
+        self.assertTrue(rows)
+        data = (folder / "demo_zh-HK.srt").read_text(encoding="utf-8-sig")
+        previous = "00:00:00,000"
+        narration = []
+        for index, block in enumerate(data.strip().split("\n\n"), 1):
+            number, timing, *lines = block.splitlines()
+            self.assertEqual(number, str(index))
+            start, end = timing.split(" --> ")
+            self.assertRegex(end, r"^00:[0-5]\d:[0-5]\d,\d{3}$")
+            self.assertLessEqual(previous, start)
+            self.assertLess(start, end)
+            previous = end
+            self.assertTrue("".join(lines).strip())
+            narration.extend(lines)
+        self.assertEqual(previous, "00:" + rows[-1][1] + ",000")
+        self.assertEqual("".join(narration), "".join(row[2] for row in rows))
 
     def test_local_references(self):
         docs = [ROOT / "README.md", ROOT / "SPEC.md", Path(__file__).with_name("README.md")]
