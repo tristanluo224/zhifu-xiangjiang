@@ -79,20 +79,22 @@ class ConfidenceLevel(str, Enum):
     LOW = "low"
 
 
-# D 模块在 SPEC.md 中提供的默认给长者提示文案草案（供降级或默认兜底使用）
+# D 模組在 docs/17_COPY_REVIEW.md 定稿的繁體長者提示口徑（與 C 模組 ui/texts.py 一致）
 DEFAULT_RISK_SUMMARIES: Dict[str, str] = {
-    RiskLevel.HIGH.value: "高度可疑。请先停止操作，不要付款或提供验证码。",
-    RiskLevel.CHECK.value: "需要进一步核实。请通过自己查到的官方渠道确认。",
-    RiskLevel.NO_OBVIOUS_RISK.value: "暂未发现明显风险，仍请核对发件人和内容。",
-    RiskLevel.UNKNOWN.value: "资料不足，暂时无法判断。请先暂停操作。",
+    RiskLevel.HIGH.value: "高度可疑。請先停手，不要按連結、轉帳或提供驗證碼。",
+    RiskLevel.CHECK.value: "需要核實。請用自己找到的官方電話查詢。",
+    RiskLevel.NO_OBVIOUS_RISK.value: "暫未發現明顯風險。仍請核對發訊人和內容。",
+    RiskLevel.UNKNOWN.value: "暫時無法判斷。請先暫停操作，找可信任的人幫忙核實。",
 }
 
-# PRD 禁止出现的绝对化安全表述（用于输出合规校验）
+# PRD 禁止出現的絕對化安全表述（繁簡兼顧，用於輸出合規校驗）
 FORBIDDEN_ABSOLUTE_PHRASES: tuple[str, ...] = (
     "百分百安全",
     "100%安全",
     "绝对安全",
+    "絕對安全",
     "绝对不是诈骗",
+    "絕對不是詐騙",
     "完全安全",
 )
 
@@ -389,20 +391,22 @@ def build_unknown_fallback(
     reason: str,
     tool_status: Optional[ToolStatusMap] = None,
     is_mock: bool = False,
+    summary: Optional[str] = None,
+    recommendations: Optional[List[str]] = None,
 ) -> AnalysisResult:
     """
-    当脱敏失败、模型超时或关键工具全部不可用时，生成合法的 UNKNOWN 回退结果，
-    保证系统优雅降级且前端不会无限等待或崩溃。
+    當脫敏失敗、輸入超長、模型逾時或關鍵工具不可用時，生成合法的 UNKNOWN 回退結果，
+    對齊 docs/17_COPY_REVIEW.md 繁體口徑，確保系統優雅降級。
     """
     result = AnalysisResult(
         risk_level=RiskLevel.UNKNOWN.value,
-        summary=DEFAULT_RISK_SUMMARIES[RiskLevel.UNKNOWN.value],
+        summary=summary or DEFAULT_RISK_SUMMARIES[RiskLevel.UNKNOWN.value],
         evidence=[],
-        recommendations=[
-            "请先暂停点击链接、转账或提供验证码",
-            "可稍后重试，或直接向家人及官方机构独立核实",
+        recommendations=recommendations or [
+            "請先暫停操作，不要按連結、轉帳或提供驗證碼",
+            "找可信任的人或用自己找到的官方電話幫忙核實",
         ],
-        voice_text="資料不足，暫時無法判斷，請先暫停操作。",
+        voice_text="暫時判斷唔到，停一停，搵信得過嘅人幫手。",
         guardian_alert=False,
         limitations=[reason],
         tool_status=tool_status or ToolStatusMap(),
@@ -414,27 +418,27 @@ def build_unknown_fallback(
 
 def build_mock_sample() -> AnalysisResult:
     """
-    返回与 docs/03_TECH_SPEC_DRAFT.md 一致的演示样例（无密钥即可运行验证）。
+    返回對齊 docs/17_COPY_REVIEW.md 的繁體演示樣例（無密鑰即可運行驗證）。
     """
     result = AnalysisResult(
         risk_level=RiskLevel.HIGH.value,
-        summary="这条消息有明显可疑之处，请先不要点击链接。",
+        summary=DEFAULT_RISK_SUMMARIES[RiskLevel.HIGH.value],
         evidence=[
             EvidenceItem(
                 source_type=EvidenceSourceType.MOCK.value,
-                label="演示样例中对方催促立即缴费",
-                detail="模拟情景，未执行真实查询",
+                label="演示樣例中對方催促立即繳費",
+                detail="演示模式，以下為模擬結果；未執行真實工具查詢。",
                 source_url=None,
                 confidence=ConfidenceLevel.MEDIUM.value,
             )
         ],
         recommendations=[
-            "不要点击链接或输入个人资料",
-            "通过机构官网自行查找联络方式核实",
+            "不要按連結、轉帳或提供驗證碼",
+            "用自己找到的官方電話或網站核實",
         ],
-        voice_text="呢條訊息有可疑地方，請先唔好撳入面條連結。",
+        voice_text="呢個訊息好可疑，唔好撳連結，唔好過數。",
         guardian_alert=True,
-        limitations=["本次未能确认该号码是否已被官方列入诈骗名单"],
+        limitations=["演示模式，以下為模擬結果；本次未能確認發訊號碼是否已被官方列入詐騙名單。"],
         tool_status=ToolStatusMap(),
         is_mock=True,
     )

@@ -1,6 +1,6 @@
-# C 模組：長者互動與語音（離線 Mock 首輪）
+# C 模組：長者互動與語音（已接入 A）
 
-**首輪範圍：** `app.py`、`ui/`、`voice/`、`tests/test_ui.py`。目前只展示固定虛構示例，尚未接入 A 的真實分析、B 的工具結果或 OCR；不需要 API Key。
+**範圍：** `app.py`、`ui/`、`voice/`、`tests/test_ui.py`。本輪把 Streamlit 頁面接到 A 的 `agent.analyze_message(text)`，不再用固定結果；`ui/mock_data.py` 只用於預填虛構示例和保存形狀／等級夾具。沒有 Key 時由 A 的 Mock provider 跑通九字段結果；A 的 PR #18 合併後，mock 路徑亦會執行 B 的離線工具。
 
 ## 啟動
 
@@ -12,50 +12,46 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-- 預設顯示「高風險：假冒香港郵政」固定示例；頁面頂部一直標示**演示模式，以下為模擬結果**。
-- 用「示範情境（只供測試）」可切換高風險、需核實、暫未發現明顯風險、無法判斷四種狀態。
-- 只有用戶按「開始檢查」且輸入仍是目前示例原文時，才會顯示結果；自行改寫或貼上其他內容會提示尚未接入分析，避免把固定示例說成對用戶訊息的檢測。
-- 空輸入顯示「請先貼上訊息」，超過 **2000 字**顯示「訊息太長，請分段檢查」。此上限暫定；A 模組接入時必須用同一上限，否則由 A/C 對齊後同步修改 `ui/texts.py`。
-- 本頁不含 OCR、真實連結存取、真實守護人通知或自動攔截。
+- 預設填入郵政示例；示例選單收在表單下方的「想試用虛構示例？」，也可直接貼上自己的文字後按「開始檢查」。
+- `ui/backend.py` 只在按鈕後才 `from agent import analyze_message`；A 出錯時顯示「今次未能完成檢查」，不打印異常內容或原文。
+- 每次按檢查都把目前輸入送到 A。修改輸入後舊結果會隱藏，避免把上一條訊息的結論留給新內容。
+- `MODEL_PROVIDER=mock`（預設）時 A 返回 `is_mock=true`，結果上方顯示「演示模式，以下為模擬結果」；若日後配置真實 provider 且返回 `is_mock=false`，該橫幅不會出現。mock 路徑現在會跑 B 的離線工具，頁面會如實顯示 `success`／`failed`／`not_run` 和工具證據。
+- 工具以 A 返回的 `tool_status` 顯示：`success` 顯示「已完成」，`failed` 顯示「今次未能完成檢查」，`not_run` 顯示「未執行」。成功但沒有對應證據時顯示「本地資料未有相符記錄 / 本地清單未匹配」，不當成安全。
+- 只有 `risk_level=HIGH` 且 `guardian_alert=true` 才顯示模擬守護人卡片；不會發送通知。
+- 空輸入顯示「請先貼上訊息」，超過 **2000 字**顯示「訊息太長，請分段檢查」。A 的 `analyze_message` 目前沒有相同上限；這是 A/C 待對齊的差異。頁面不含 OCR、真實連結存取或自動攔截。
 
-## 固定示範資料
+## 後端接入現況
 
-`ui/mock_data.py` 提供四個示範情境，全部 `is_mock=true`、`tool_status` 全部 `not_run`、`evidence.source_type=mock`；`guardian_alert` 只在 HIGH 為 true。示範結果使用九個介面欄位：
+- `ui/backend.py::analyze_text()` 調用 A 的 `agent.analyze_message(text)` 並取其 `to_dict()`；C 不自行新增風險等級或九字段以外的介面欄位。
+- A 的 PR #18 已合併到主線：在 mock／無 Key 下，`analyze_message` 會調用 B 的三個離線工具。高風險示例的 `tool_status` 為三個 `success`，並帶有 `scam_db`、`url_check`、`official_source` 證據和來源鏈接；C 頁面按 A 實際回傳顯示，沒有硬編「已完成」。
+- A 返回的 `summary`、`recommendations`、`limitations` 等文字仍有簡體；D 的 `docs/17_COPY_REVIEW.md` 繁體文案對齊仍待 A/D 處理。B 的案例證據和部分建議已是繁體，C 的大字標題使用 D 的審校版繁體文案。
+- `DEMO_SCENARIOS[...].result` 是空工具集／舊回歸用的形狀與等級夾具，不是目前預設後端的實際輸出；介面不會直接渲染這些固定結果。預設後端的結果由 `analyze_message` 生成，包含真實工具證據。
+- 結果版面把 A 的 `summary` 收進大字風險卡，避免同一結論重複出現；以下才展開證據、建議、限制、工具狀態、語音和守護人提示。語音區會顯示「只會讀出上方短提示；播放需要聯網及外部語音服務」。
 
-`risk_level`、`summary`、`evidence`、`recommendations`、`voice_text`、`guardian_alert`、`limitations`、`tool_status`、`is_mock`。
+## 語音
 
-風險提示與語音文字採用 `docs/17_COPY_REVIEW.md` 的審校版；工具未調用時顯示「未執行」，不顯示成功。若後續 A 的真實結果標記 `is_mock=false`，應移除頁面頂部演示提示，這一部分需在接入 PR 中共同修改。
-
-## 語音（後續接續）
-
-- 頁面目前顯示 `voice_text` 文字提示，並提供「播放粵語提示」按鈕。
-- 語音由 `voice/tts.py` 使用 `edge-tts` 合成（只讀取短提示，不讀原始訊息）；失敗時顯示「暫時未能播放，請看文字提示」。
-- 本機已用 `edge-tts` 7.4.2 對高風險短提示完成一次合成（約 16 秒、27,792 bytes）；[voice/sample_high.mp3](../voice/sample_high.mp3) 為該次合成樣本，可供離線示範或備份，內容只含審校版脫敏短提示。
-- 根目錄 `requirements.txt` 由 D 管理，尚未加入 `edge-tts`。安裝 `voice/requirements.txt` 後語音方可正常播放；請在接入評審時由 D 決定是否合併此依賴。
-- 合成設有 30 秒逾時；尚未進行實機錄音與 Demo 剪輯；演示腳本見 `deliverables/DEMO_SCRIPT.md`。
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r voice/requirements.txt
-```
+- 結果會顯示 A 返回的 `voice_text`，並提供「播放粵語提示」按鈕。
+- 語音由 `voice/tts.py` 使用可選的 `edge-tts` 合成，只讀取短提示，不讀原始訊息；失敗時顯示「暫時未能播放，請看文字提示」。
+- 根目錄 `requirements.txt` 由 D 管理，尚未加入 `edge-tts`；如需語音：
+  ```powershell
+  .\.venv\Scripts\python.exe -m pip install -r voice/requirements.txt
+  ```
+- 本機已用 `edge-tts` 7.4.2 合成目前 A 的高風險 `voice_text`（約 3.7 秒，45,792 bytes）；[voice/sample_high.mp3](../voice/sample_high.mp3) 對應這句短提示，供離線示範備份；頁面按鈕仍會即時合成。
+- 合成設有 30 秒逾時；尚未進行實機錄音與 Demo 剪輯。
 
 ## 截圖
 
-- [ui/screenshots/mock_high.png](screenshots/mock_high.png)：高風險固定示例（含證據、工具未執行、粵語短提示和模擬守護人卡片）。
-- [ui/screenshots/mock_normal.png](screenshots/mock_normal.png)：暫未發現明顯風險固定示例，不顯示守護人卡片。
+- [ui/screenshots/mock_high.png](screenshots/mock_high.png)：接入 A、PR #18 後的高風險示例（三項離線工具均已完成，包含本地案例、網址檢查、官方來源證據、演示模式、粵語短提示和模擬守護人卡片）。
+- [ui/screenshots/mock_normal.png](screenshots/mock_normal.png)：接入 A、PR #18 後的正常訊息示例（工具成功但未命中時顯示提示，不當成安全）。
 
-截圖由離線 Mock 頁面擷取，所有資料均為虛構。
+截圖由離線 Mock 環境擷取，輸入均為虛構；後端文字仍由 A 提供。
 
 ## 自測
 
 ```powershell
-.\.venv\Scripts\python.exe -B tests/test_ui.py -v
+.\.venv\Scripts\python.exe -X utf8 -B tests/test_ui.py -v
+.\.venv\Scripts\python.exe -X utf8 -B tests/e2e/smoke_home.py -v
 ```
 
-測試不需要 Key、模型或網絡：驗證空輸入 / 超長輸入、四個風險狀態、守護人只在高風險出現、Mock 工具狀態不會顯示成功，以及自訂輸入不會被當成分析結果。測試使用 Streamlit `AppTest` 與純函數檢查。本輪實測 10 項全部通過；`tests/e2e/test_preflight.py` 6 項亦通過。`tests/e2e/smoke_home.py` 仍針對舊環境頁，需由 D 更新後才能重跑。
-
-## 交接給 A / D
-
-- A 的 `analyze_message(text)` 接入時，保持九個欄位；C 只消費結果，不自行新增風險等級或欄位。`UNKNOWN` 同樣顯示「暫時無法判斷」。
-- `tool_status` 可以是 `success` / `failed` / `not_run`。成功但沒有對應證據時，介面顯示「本地資料未有相符記錄」或「本地清單未匹配」，不能當成安全。
-- 本模組的檔案邊界為 `app.py`、`ui/`、`voice/`、`tests/test_ui.py`；D 的 `tests/e2e/smoke_home.py` 仍在檢查舊環境頁，C 更換入口後需由 D 更新。
-- 截圖與 Demo 必須只用虛構資料；目前未提交任何真實個資、報名郵件或證件。
+本輪實測：C 模組 **14 項**、D 首頁檢查 **5 項**、D 預檢 **6 項**、A 單元 **14 項**、B 單元 **18 項**全部通過（Python 3.13、Streamlit 1.68、無 Key、未使用真實個資）。`tests/e2e/smoke_home.py` 已由固定示例檢查改為經 A 的 backend 檢查；D 的四示例行為仍覆蓋，並新增任意輸入、結果清除、空／超長、語音失敗回退及高風險真實離線工具證據／成功狀態檢查。
+另在 D 的驗收分支（PR #15）用 `check_agent_ui.py` 復測，7 項通過；`run_regression.py` 仍有 B 樣本 `expected_evidence_types` 5 項差異，屬 B/D 的測試預期對齊，C 頁面會如實顯示未命中提示。

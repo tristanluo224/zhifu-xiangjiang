@@ -48,18 +48,21 @@ except ImportError:
         build_unknown_fallback,
     )
 
-# 允许调用的工具白名单（禁止 shell、任意 Python 执行、任意 URL fetch）
+# 允許調用的工具白名單（禁止 shell、任意 Python 執行、任意 URL fetch）
 ALLOWED_TOOLS = frozenset(t.value for t in ToolName)
 MAX_TOOL_ROUNDS = 4
 DEFAULT_TOOL_TIMEOUT_SECONDS = 5.0
+# 與 C 模組 ui/texts.py（MAX_INPUT_CHARS = 2000）對齊的輸入字數上限
+MAX_INPUT_CHARS = 2000
 
 _SYSTEM_PROMPT = (
-    "你是香港长者反诈 AI 助手。请严格根据脱敏后的消息和离线工具返回的客观证据，"
-    "输出符合 9 字段契约的 JSON（risk_level 只能为 HIGH/CHECK/NO_OBVIOUS_RISK/UNKNOWN）。"
-    "规则：1) 不得编造未执行的工具证据，不得伪装成官方或警方通报；"
-    "2) 禁止出现“百分百安全”“绝对不是诈骗”等绝对化表述；"
-    "3) 仅当 risk_level 为 HIGH 时 guardian_alert 才可为 true；"
-    "4) voice_text 须为简短、无个人资料的粤语提醒。"
+    "你是香港長者防騙 AI 助手。請嚴格根據本地脫敏後的訊息與離線工具返回的客觀證據，"
+    "以繁體中文輸出符合 9 字段契約的 JSON（risk_level 只能為 HIGH/CHECK/NO_OBVIOUS_RISK/UNKNOWN）。"
+    "規則：1) summary、evidence、recommendations、limitations 須使用繁體中文，並對齊香港長者提示口徑；"
+    "2) 不得編造未執行的工具證據，不得偽裝成官方或警方通報，未命中不得寫成安全證據；"
+    "3) 禁止出現「百分百安全」「絕對安全」「絕對不是詐騙」等絕對化表述；"
+    "4) 僅當 risk_level 為 HIGH 時 guardian_alert 才可為 true；"
+    "5) voice_text 須為簡短、不含個人資料的香港粵語提醒。"
 )
 
 
@@ -233,28 +236,42 @@ def analyze_message(
     tool_timeout_seconds: float = DEFAULT_TOOL_TIMEOUT_SECONDS,
 ) -> AnalysisResult:
     """
-    A 模块对外唯一主函数：接收长者端文字输入，返回经 schemas.py 校验的 9 字段 AnalysisResult。
+    A 模組對外唯一主函數：接收長者端文字輸入，返回經 schemas.py 校驗的 9 字段 AnalysisResult。
     """
     effective_config = config or load_model_config()
     adapter = ModelProviderAdapter(effective_config)
 
-    # 第一步：强制本地脱敏；失败即熔断，绝不外发
+    # 第零步：輸入長度守衛（與 C 模組 MAX_INPUT_CHARS = 2000 及 docs/17 繁體口徑一致）
+    if isinstance(text, str) and len(text) > MAX_INPUT_CHARS:
+        return build_unknown_fallback(
+            reason=f"訊息太長，請分段檢查（最多支援 {MAX_INPUT_CHARS} 字）。",
+            tool_status=ToolStatusMap(),
+            is_mock=adapter.is_mock,
+            summary="訊息太長，請分段檢查。",
+            recommendations=[
+                f"請將訊息分成 {MAX_INPUT_CHARS} 字以內的段落再逐段檢查",
+                "切勿急於按連結、轉帳或提供驗證碼",
+            ],
+        )
+
+    # 第一步：強制本地脫敏；失敗即熔斷，絕不外發
     redaction = redact_sensitive_text(text)
     if not redaction.ok:
         return build_unknown_fallback(
-            reason=f"本地隐私脱敏失败（{redaction.error_code}），为保护个人资料已中止分析。",
+            reason=f"本地個人資料脫敏失敗（{redaction.error_code}），已停止外發並暫停分析。",
             tool_status=ToolStatusMap(),
             is_mock=adapter.is_mock,
         )
 
-    # 第二步：无密钥 Mock 模式直接返回可演示结果
-    if adapter.is_mock:
-        return run_mock_analysis(
-            redacted_text=redaction.redacted_text,
-            redacted_types=redaction.matched_types,
+    if not redaction.redacted_text.strip():
+        return build_unknown_fallback(
+            reason="請先貼上訊息，目前輸入為空，暫時無法判斷。",
+            tool_status=ToolStatusMap(),
+            is_mock=adapter.is_mock,
+            summary="請先貼上訊息。",
         )
 
-    # 第三步：真实模型模式（仅白名单工具 + 固定编排保底）
+    # 第二步：收集白名單內的真實離線工具（Mock 與真實模型模式共用同一條離線取證流水線）
     active_tools = tools if tools is not None else _discover_default_tools()
     filtered_tools = {k: v for k, v in active_tools.items() if k in ALLOWED_TOOLS}
 
@@ -263,6 +280,15 @@ def analyze_message(
         tools=filtered_tools,
         tool_timeout_seconds=tool_timeout_seconds,
     )
+
+    # 第三步：無密鑰 Mock 模式基於真實離線工具結果生成繁體可演示 JSON
+    if adapter.is_mock:
+        return run_mock_analysis(
+            redacted_text=redaction.redacted_text,
+            redacted_types=redaction.matched_types,
+            tool_outputs=tool_outputs,
+            tool_status=status_map,
+        )
 
     user_payload = {
         "redacted_message": redaction.redacted_text,
@@ -284,14 +310,14 @@ def analyze_message(
 
     if not resp.ok or not resp.content:
         return build_unknown_fallback(
-            reason=f"模型服务暂时不可用（{resp.error_code}），已触发安全降级。",
+            reason=f"今次未能完成檢查：模型服務暫時不可用（{resp.error_code}），已安全降級。",
             tool_status=status_map,
             is_mock=False,
         )
 
     try:
         parsed_json = json.loads(resp.content)
-        # 强制用真实工具执行状态覆盖模型输出，防止模型虚报工具状态
+        # 強制用真實工具執行狀態覆蓋模型輸出，防止模型虛報工具狀態
         parsed_json["tool_status"] = {
             "url_check": status_map.url_check,
             "search_scam_db": status_map.search_scam_db,
@@ -301,7 +327,7 @@ def analyze_message(
         return AnalysisResult.from_dict(parsed_json)
     except (json.JSONDecodeError, ValueError, TypeError, KeyError):
         return build_unknown_fallback(
-            reason="模型输出格式不符合安全契约，已触发安全降级。",
+            reason="今次未能完成檢查：模型輸出格式不符合安全契約，已安全降級。",
             tool_status=status_map,
             is_mock=False,
         )
