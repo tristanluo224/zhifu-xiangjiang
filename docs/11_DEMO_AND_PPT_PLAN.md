@@ -1,8 +1,10 @@
 # Demo 与比赛计划书结构
 
-最终提交材料、提交前检查和待确认事项见 [deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)。具体录制脚本见 [deliverables/DEMO_SCRIPT.md](../deliverables/DEMO_SCRIPT.md)。提案初稿见 [deliverables/proposal_draft_v0.1.pptx](../deliverables/proposal_draft_v0.1.pptx) / [PDF 预览](../deliverables/proposal_draft_v0.1.pdf)。
+最终提交材料、提交前检查和待确认事项见 [deliverables/SUBMISSION_CHECKLIST.md](../deliverables/SUBMISSION_CHECKLIST.md)。具体录制脚本见 [deliverables/DEMO_SCRIPT.md](../deliverables/DEMO_SCRIPT.md)。当前排练版见 [PPT v0.3](../deliverables/proposal_draft_v0.3.pptx)、[PDF](../deliverables/proposal_draft_v0.3.pdf)、[字幕](../deliverables/demo_zh-HK.srt)及[答辩速查](../deliverables/DEFENSE.md)。旧版归档见 [deliverables/proposal_draft_v0.1.pptx](../deliverables/proposal_draft_v0.1.pptx) / [PDF 预览](../deliverables/proposal_draft_v0.1.pdf)。
 
-## 1. 2–3 分钟 Demo 故事线（团队建议）
+## 1. 联调后的目标故事线
+
+12 月 28 日已完成离线联调。按[新版分镜](../deliverables/DEMO_SCRIPT.md)录制，下方为早期设计，联网语音仍待验证。
 
 用户提供的赛事简报第 8 页表示可提供在线视频链接，且无时间限制。以下时长是团队内部建议。
 
