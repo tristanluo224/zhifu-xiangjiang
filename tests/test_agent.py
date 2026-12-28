@@ -319,6 +319,42 @@ class TestMockAndOrchestrator(unittest.TestCase):
         self.assertEqual(res_norm_fail.tool_status.url_check, "failed")
         self.assertEqual(res_norm_fail.tool_status.search_scam_db, "failed")
 
+    def test_input_length_limit_matches_ui_2000_chars(self) -> None:
+        from agent.orchestrator import MAX_INPUT_CHARS
+
+        self.assertEqual(MAX_INPUT_CHARS, 2000)
+
+        # 2000 字剛好允許分析
+        ok_text = ("這是一則正常長者中心活動通知，明天上午十時舉行健康講座。" + "請帶水杯。" * 400)[:2000]
+        self.assertEqual(len(ok_text), 2000)
+        res_ok = analyze_message(ok_text, config=ModelConfig(provider="mock"))
+        self.assertNotEqual(res_ok.risk_level, RiskLevel.UNKNOWN.value)
+
+        # 2001 字必須攔截並返回 UNKNOWN（工具不執行）
+        too_long = "測" * 2001
+        res_long = analyze_message(too_long, config=ModelConfig(provider="mock"))
+        self.assertEqual(res_long.risk_level, RiskLevel.UNKNOWN.value)
+        self.assertFalse(res_long.guardian_alert)
+        self.assertIn("訊息太長，請分段檢查", res_long.summary)
+        self.assertTrue(any("2000" in lim for lim in res_long.limitations))
+        self.assertEqual(res_long.tool_status.url_check, "not_run")
+        self.assertEqual(res_long.tool_status.search_scam_db, "not_run")
+        self.assertEqual(res_long.tool_status.lookup_official, "not_run")
+
+    def test_traditional_chinese_copy_aligned_with_docs_17(self) -> None:
+        from ui.texts import RISK_COPY
+
+        samples = {
+            "HIGH": "【香港郵政】你的包裹因地址錯誤未能派送，請於24小時內點擊 hkpost-delivery.example 更新資料，否則退回。",
+            "CHECK": "【通知】你嘅帳戶有異常，請盡快回覆處理。",
+            "NO_OBVIOUS_RISK": "【示例長者中心】各位會員，明天上午十時有健康講座，請帶會員證出席。",
+            "UNKNOWN": "【通知】詳情請聯絡我們。",
+        }
+        for expected_level, text in samples.items():
+            res = analyze_message(text, config=ModelConfig(provider="mock"))
+            self.assertEqual(res.risk_level, expected_level)
+            self.assertEqual(res.summary, RISK_COPY[expected_level])
+
 
 if __name__ == "__main__":
     unittest.main()
