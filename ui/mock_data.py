@@ -1,9 +1,12 @@
-"""Fixed, fictitious demonstration scenarios for the C module.
+"""Fixed, fictitious sample inputs for the C module.
 
-These fixtures use the nine-field AnalysisResult draft in
-docs/03_TECH_SPEC_DRAFT.md. They are intentionally marked is_mock=True and
-all tool_status values are "not_run"; the UI must never present them as real
-tool output or as an analysis of arbitrary user-provided text.
+The UI uses each scenario's input_text only to prefill the text area. Every
+visible result is produced by A's analyze_message(); these result dictionaries
+are retained as shape/level fixtures for empty-tool checks and legacy tests.
+They use the nine-field draft in docs/03_TECH_SPEC_DRAFT.md and are never
+presented as real tool output. The merged A backend runs B's offline tools by
+default, so its default results can contain real tool evidence instead of the
+fixture's all-not-run mock shape.
 """
 from __future__ import annotations
 
@@ -37,7 +40,7 @@ UNKNOWN_INPUT = "【通知】詳情請聯絡我們。"
 DEMO_SCENARIOS: dict[str, DemoScenario] = {
     "high": DemoScenario(
         key="high",
-        label="高風險：假冒香港郵政",
+        label="示例 1：郵政派遞通知",
         input_text=HIGH_INPUT,
         result={
             "risk_level": "HIGH",
@@ -67,7 +70,7 @@ DEMO_SCENARIOS: dict[str, DemoScenario] = {
     ),
     "check": DemoScenario(
         key="check",
-        label="需進一步核實：陌生帳戶通知",
+        label="示例 2：陌生帳戶通知",
         input_text=CHECK_INPUT,
         result={
             "risk_level": "CHECK",
@@ -97,7 +100,7 @@ DEMO_SCENARIOS: dict[str, DemoScenario] = {
     ),
     "normal": DemoScenario(
         key="normal",
-        label="暫未發現明顯風險：長者中心活動",
+        label="示例 3：長者中心活動",
         input_text=NORMAL_INPUT,
         result={
             "risk_level": "NO_OBVIOUS_RISK",
@@ -127,7 +130,7 @@ DEMO_SCENARIOS: dict[str, DemoScenario] = {
     ),
     "unknown": DemoScenario(
         key="unknown",
-        label="無法判斷：資料不足",
+        label="示例 4：資料不足通知",
         input_text=UNKNOWN_INPUT,
         result={
             "risk_level": "UNKNOWN",

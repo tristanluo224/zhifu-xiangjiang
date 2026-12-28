@@ -6,6 +6,13 @@ Keep product-facing wording in Traditional Chinese for Hong Kong elders.
 
 MAX_INPUT_CHARS = 2000
 
+HERO_EYEBROW = "香港長者防騙"
+HERO_SUBTITLE = "幫你睇清楚可疑訊息，同你講下一步可以點做。"
+META_CHIPS = ("本地優先", "不會發送守護人通知")
+EXAMPLE_EXPANDER_LABEL = "想試用虛構示例？（可選）"
+EXAMPLE_HELP = "選擇示例會預填虛構文字；按「開始檢查」後由分析引擎判斷。"
+FOOTER_NOTE = "本工具只提供風險提示，不會代你轉帳、付款或發送通知。"
+
 INPUT_PRIVACY_NOTICE = (
     "請先刪走姓名、電話、證件號碼、銀行資料同驗證碼。"
     "系統未必認得所有個人資料。"
@@ -13,14 +20,11 @@ INPUT_PRIVACY_NOTICE = (
 EMPTY_INPUT_MESSAGE = "請先貼上訊息"
 TOO_LONG_MESSAGE = "訊息太長，請分段檢查"
 DEMO_NOTICE = "演示模式，以下為模擬結果"
-DEMO_DETAIL = "所有結果均為虛構示例，尚未調用真實工具或模型。"
-CUSTOM_INPUT_MESSAGE = (
-    "目前是離線示範，尚未接入分析引擎；只支援固定示例。"
-    "請重新選擇上方示範情境。"
-)
+DEMO_DETAIL = "結果由演示模式產生；工具狀態會如實標示是否已執行。"
 GUARDIAN_NOTICE = "模擬守護人提示，未有發送通知"
 GUARDIAN_DETAIL = "此為介面模擬，沒有向任何人發送訊息。"
 VOICE_UNAVAILABLE = "暫時未能播放，請看文字提示"
+VOICE_NOTE = "只會讀出上方短提示；播放需要聯網及外部語音服務。"
 
 NO_CASE_MATCH = "本地資料未有相符記錄"
 NO_URL_MATCH = "本地清單未匹配"
