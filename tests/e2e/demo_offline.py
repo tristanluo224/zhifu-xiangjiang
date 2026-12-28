@@ -1,52 +1,61 @@
-"""Rehearse the pinned, synthetic UI example against the PR #18 backend."""
-import io
+"""D rehearsal: check the actual Streamlit submission path with synthetic inputs."""
+import os
 from pathlib import Path
-import re
-import subprocess
+import socket
 import sys
-from tempfile import TemporaryDirectory
+import unittest
 from unittest.mock import patch
-from zipfile import ZipFile
 
-REV = "040d843cf314f1c4755b64dcc7dd7140edc3bc7b"
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
 
-def main():
-    snapshot = subprocess.check_output(
-        ["git", "archive", "--format=zip", REV, "agent", "privacy.py", "schemas.py",
-         "ui", "tools", "data"], cwd=ROOT, timeout=15)
-    with TemporaryDirectory() as tmp, ZipFile(io.BytesIO(snapshot)) as archive:
-        archive.extractall(tmp)
-        sys.path.insert(0, tmp)
-        try:
-            from agent.orchestrator import analyze_message
-            from agent.provider import ModelConfig
-            from ui.mock_data import DEMO_SCENARIOS
+class Demo(unittest.TestCase):
+    def test_offline_page(self):
+        self.assertFalse((ROOT / ".env").exists(), "Use a clean checkout without .env")
+        with patch.dict(os.environ, MODEL_PROVIDER="mock", MODEL_NAME="",
+                        MODEL_API_KEY="", MODEL_BASE_URL=""):
+            import agent
+            from streamlit.testing.v1 import AppTest
 
-            with patch("socket.socket.connect", side_effect=RuntimeError) as network, \
+            # Windows asyncio uses a local socket pair for the event loop.
+            connect = socket.socket.connect
+            external = []
+
+            def local_only(sock, address):
+                if address[0] in ("127.0.0.1", "::1"):
+                    return connect(sock, address)
+                external.append(True)
+                raise RuntimeError("External connection blocked")
+
+            with patch.object(agent, "analyze_message", wraps=agent.analyze_message) as calls, \
+                    patch("socket.socket.connect", local_only), \
                     patch("agent.orchestrator.ModelProviderAdapter.chat_json",
                           side_effect=RuntimeError) as model:
-                row = analyze_message(DEMO_SCENARIOS["high"].input_text,
-                                      config=ModelConfig(provider="mock")).to_dict()
-            if network.called or model.called or not row["is_mock"]:
-                return 1
-            print("獨立後端測試    Mock    " + REV[:7])
-            for key, label in [("url_check", "網址檢查"), ("search_scam_db", "案例檢索"),
-                               ("lookup_official", "官方清單")]:
-                print(label, row["tool_status"][key])
-            cases = sorted({ref for item in row["evidence"]
-                            for ref in re.findall(r"HK-SCAM-\d+", item["label"])})
-            print("案例編號", " ".join(cases) or "未找到")
-            print("風險等級", row["risk_level"])
-            return int(row["risk_level"] != "HIGH" or "HK-SCAM-0002" not in cases
-                       or any(v != "success" for v in row["tool_status"].values()))
-        finally:
-            sys.path.remove(tmp)
+                page = AppTest.from_file(str(ROOT / "app.py")).run(timeout=10)
+                cases = [
+                    (None, "HIGH", "success"),
+                    ("【虛構】中心聽日改到下午三點開會。", "NO_OBVIOUS_RISK", "not_run"),
+                    ("【虛構】請立即按 https://hkpost-fee-demo.invalid/pay 補繳郵費，輸入信用卡及驗證碼。",
+                     "HIGH", "success"),
+                ]
+                for i, (message, level, official) in enumerate(cases, 1):
+                    if message:
+                        page.text_area[0].input(message).run()
+                        self.assertIsNone(page.session_state["c_last_result"])
+                    next(b for b in page.button if b.label == "開始檢查").click().run()
+                    self.assertFalse(page.exception)
+                    self.assertEqual(calls.call_count, i)
+                    row = page.session_state["c_last_result"]
+                    self.assertTrue(row["is_mock"])
+                    self.assertEqual(row["risk_level"], level)
+                    self.assertEqual(row["tool_status"], dict(url_check="success",
+                                     search_scam_db="success", lookup_official=official))
+                    if i == 1:
+                        self.assertTrue(any("HK-SCAM-0002" in item.value for item in page.markdown))
+                    print(i, level, "official:", official)
+                self.assertFalse(external or model.called)
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except Exception:
-        sys.exit("未能載入離線示例。請檢查本機提交、工具及依賴。")
+    unittest.main()

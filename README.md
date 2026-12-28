@@ -4,17 +4,17 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 
 我们希望让香港长者收到可疑短信时，能看懂哪里可疑、依据是什么、下一步怎样核实。
 
-**当前进度**　长者端支持四条固定示例。可离线展示风险提示、证据、行动建议与模拟守护人卡片。请勿粘贴真实消息。当前没有接入 Agent、脱敏或真实查询。
+**当前进度**　主线 ec52071 已合入 #18、#20、#19。自定义文字可直接触发本地脱敏和离线工具，风险结论由 Mock 规则生成。邮政示例的故障漏报已修复。5 条证据预期待复核，暂未冻结。
 
 [协作看板](https://github.com/users/tristanluo224/projects/1) · [全部任务](https://github.com/tristanluo224/zhifu-xiangjiang/issues) · [里程碑](https://github.com/tristanluo224/zhifu-xiangjiang/milestones) · [一页接口草案](SPEC.md) · [如何提交改动](CONTRIBUTING.md)
 
-## 12 月 25 日排练材料
+## 12 月 28 日排练材料
 
-[提案](deliverables/proposal_draft_v0.2.pptx) · [预览](deliverables/proposal_draft_v0.2.pdf) · [架构图](deliverables/architecture_v0.2.png) · [录屏脚本](deliverables/DEMO_SCRIPT.md) · [字幕](deliverables/demo_zh-HK.srt) · [答辩速查](deliverables/DEFENSE.md)
+[提案](deliverables/proposal_draft_v0.3.pptx) · [预览](deliverables/proposal_draft_v0.3.pdf) · [架构图](deliverables/architecture_v0.3.png) · [录屏脚本](deliverables/DEMO_SCRIPT.md) · [字幕](deliverables/demo_zh-HK.srt) · [答辩速查](deliverables/DEFENSE.md)
 
-## 12 月 25 日联调状态
+## 12 月 28 日联调状态
 
-主线已合入 #16 和 #17，A 的三个旧问题复测通过。无密钥调用 B 的离线工具已在 [PR #18](https://github.com/tristanluo224/zhifu-xiangjiang/pull/18) 验证，工具故障时仍有漏报。C 仍使用固定样例，暂缓冻结。见[验收报告](deliverables/TEST_REPORT.md)。
+见[验收报告](deliverables/TEST_REPORT.md)。请只用虚构输入，勿提交真实资料。
 
 按 V1.1 建议分工。点开自己的任务，在评论中确认认领，交付时附上复现方式。看板权限独立，打不开时可直接使用 Issues。
 
@@ -22,7 +22,7 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 |---|---|---|
 | A · 风险推理与隐私 | 成景行 | [#1 无密钥从命令行输出合法的 Mock 风险 JSON](https://github.com/tristanluo224/zhifu-xiangjiang/issues/1) |
 | B · 案例与工具 | 尹子航 | [#2 三条案例、五条官方来源及三个工具示例](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2) |
-| C · 长者交互与语音 | 冒出男 | [#3 固定示例已验收，待接入 A 的结果](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) |
+| C · 长者交互与语音 | 冒出男 | [#3 已接入 A，支持自定义文字](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) |
 | D · 产品与交付 | 罗培铭 | [#4 组织接口确认，核对交付清单](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4) |
 
 [12/22 联调冻结](https://github.com/tristanluo224/zhifu-xiangjiang/issues/5) → [12/25 回归测试](https://github.com/tristanluo224/zhifu-xiangjiang/issues/6) → [12/28 PPT 和 Demo](https://github.com/tristanluo224/zhifu-xiangjiang/issues/7) → [1/2 内部提交目标](https://github.com/tristanluo224/zhifu-xiangjiang/issues/8)
@@ -43,22 +43,22 @@ cd zhifu-xiangjiang
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address=127.0.0.1
 ```
 
-在浏览器打开终端显示的本地地址，按 `Ctrl+C` 停止服务。Streamlit 默认只监听本机。
+在浏览器打开终端显示的本地地址，按 `Ctrl+C` 停止服务。录制前确认服务只绑定本机。
 
 ### 第一次演示
 
-1. 保留默认邮政示例，点击「開始檢查」。查看行动提示、模拟证据、三项「未執行」和模拟守护人卡片。
+1. 保留默认邮政示例，按「開始檢查」。确认高风险、案例 HK-SCAM-0002、三项工具完成与模拟提醒。
 2. 切换到正常通知，再点检查。卡片应消失。也可以选择需核实与无法判断两种场景。
-3. 改写示例后重试。页面只提示尚未接入分析引擎，不会给新消息套用原结论。
+3. 改写为虚构内容，确认旧结果消失，重新点检查。
 
 [高风险截图](ui/screenshots/mock_high.png) · [正常通知截图](ui/screenshots/mock_normal.png) · [验收与联调](tests/e2e/README.md)
 
 文字演示无需联网或密钥。根依赖不含 `edge-tts`。若另装 [语音依赖](voice/requirements.txt)，点击播放会向外部服务发送固定粤语短提示。纯离线演示保留文字提示，不启用联网语音。
 
-`.env.example` 记录预留的模型配置，当前页面不会读取这些配置，也没有接入任何模型。将来需要本地密钥时，可复制为 `.env` 并填写。`.env` 和虚拟环境已加入 `.gitignore`，不要将密钥写入示例文件或提交到 Git。
+页面通过后端读取模型配置。离线演示请使用无 .env 的干净副本，设置 MODEL_PROVIDER=mock。不要提交密钥。
 
 macOS / Linux 可用以下命令启动。
 

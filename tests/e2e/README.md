@@ -1,7 +1,6 @@
 # 端到端验收（D）
 
-**日期：2026-12-19**  
-**验收范围**　C 的固定样例使用 E2E-03。A、B 接入前，不能据此判定真实分析、脱敏、工具查询或网络语音通过。见[实测报告](../../deliverables/TEST_REPORT.md)。
+**2026-12-28**　执行 `python -X utf8 -B tests/e2e/demo_offline.py`。从页面先后提交默认邮政、正常自定义通知、仿冒短讯，要求每次只调用一次后端，结果依次为 HIGH、NO_OBVIOUS_RISK、HIGH。编辑应清空旧结论，无域名时官方查询应跳过。只允许 Mock 和本地工具，禁止外发。详见[实测报告](../../deliverables/TEST_REPORT.md)。
 **关联：**[#4](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4) · [首轮确认与验收表](../../docs/15_FIRST_ROUND_CONFIRMATION.md) · [测试计划](../../docs/10_TEST_PLAN.md) · [接口草案](../../SPEC.md)
 
 ## 1. 目的与边界

@@ -1,8 +1,8 @@
 # 项目当前状态
 
-**更新日期**　2026-12-25（香港时间）
+**更新日期**　2026-12-28（香港时间）
 
-**当前进度**　主线已合入 #16 和 #17，A 的三个旧问题复测通过。无密钥调用 B 的离线工具已在 [PR #18](https://github.com/tristanluo224/zhifu-xiangjiang/pull/18) 验证，工具故障时仍有漏报。C 仍使用固定样例，暂缓冻结。见[验收报告](../deliverables/TEST_REPORT.md)。
+**当前进度**　主线 ec52071 已合入 #18、#20、#19。自定义文字可直接触发本地脱敏和离线工具，风险结论由 Mock 规则生成。邮政示例的故障漏报已修复。5 条证据预期待复核，暂未冻结。见[报告](../deliverables/TEST_REPORT.md)及[提案](../deliverables/proposal_draft_v0.3.pptx)。
 
 ## 本地迁移与基础配置（2026-12-15）
 
@@ -45,7 +45,7 @@
 - [ ] 模型供应商、型号、部署区域和付费方式。
 - [ ] PRD、SPEC 是否经四人确认并冻结。
 - [ ] scam_db.json 已入库，案例出处仍需逐条复核。
-- [ ] 后端工具、Agent 与 UI 的真实联调尚未完成。
+- [x] 文字界面已接通离线工具，云模型未验证。
 - [ ] 本地脱敏是否已通过测试。
 - [x] D 已完成[工程预检和基线报告](../deliverables/TEST_REPORT.md)，补充[文案与提案审校](17_COPY_REVIEW.md)、[贡献记录](../deliverables/RESOURCES.md)与[提交邮件草稿](../deliverables/SUBMISSION_EMAIL.md)。
 - [ ] 实机 Demo、PPT 定稿和产品回归报告仍待模块交付。
