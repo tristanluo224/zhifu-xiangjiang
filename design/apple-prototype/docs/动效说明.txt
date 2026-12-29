@@ -31,7 +31,7 @@
 三、动效清单与参数
 1. **按压波纹（press ripple）**
    - 触发：`pointerdown`（主键/触摸/笔）；鼠标右键忽略；键盘操作不产生波纹，只保留焦点与状态变化。
-   - 范围：`primary-button`、`sample-button`、`size-button`、`voice-button`；文字链接、导航、Switch 不加波纹。
+   - 范围：`primary-button`、`handoff-button`、`sample-button`、`size-button`、`voice-button`；文字链接、导航、Switch 不加波纹。
    - 参数：从指针位置扩张；直径取按钮最长边 × 1.18；scale 0.2→1、opacity 0.34→0；520ms；`cubic-bezier(.22,1,.36,1)`；结束后移除节点。
    - 颜色：浅色主按钮白色 `rgba(255,255,255,.82)`；浅色表面深青 `rgba(12,76,80,.62)`；深色主按钮深色 `rgba(29,29,31,.58)`；深色表面浅色 `rgba(255,255,255,.7)`。
    - 无障碍：`aria-hidden="true"`；`pointer-events:none`；不抢焦点；`-webkit-tap-highlight-color: transparent`。
@@ -65,7 +65,7 @@
 - 一次只运行少量节点：波纹 1 个；入场 2–3 个；字号按钮 1 个；全部在 0.6s 内结束。
 - Motion 内联 82KB；Cksunandh 组件只用作动效参考/改装，不增加运行库；不新增网络请求；断网仍可用。
 - 不支持 Motion 时：按钮、字号、选中片、波纹、入场都能用；内容默认可见。
-- 测试：`tests/test_local_stack.py` 14 项，13 通过、1 项 Skip（B `url_check` 简体，已知缺口）；本机 Chrome 实测帧序列、降级、深色、键盘与 390px。
+- 测试：`tests/test_local_stack.py` 15 项，14 通过、1 项 Skip（B `url_check` 简体，已知缺口）；本机 Chrome/Edge 实测帧序列、降级、深色、键盘、家人守護卡预览/下载与 390px。
 
 五、实测记录（本机 Chrome，1280×900；Motion 12.23.26）
 - 选中片初始：标准 52px 宽，transform `translateX(4px)`；大 44px 宽，`translateX(64px)`；特大 64px 宽，`translateX(116px)`；选中按钮背景透明，由选中片承担。
@@ -83,4 +83,5 @@
 - 没有做 Demo 录制/剪辑，也没有把动效做成视频或 GIF；静态预览图只展示稳定态，动效以本说明与实测为准。
 - 没有改 C 主线 Streamlit 的动效；本说明只覆盖第三版静态设计稿（PR #22）。
 - 没有为动效增加依赖到根 requirements；Motion 已内联在静态 HTML；Cksunandh 仅作 MIT 动效参考/改装，不复制其完整组件。
+- 家人守護卡不是动效；它只新增下载按钮的波纹反馈（与 primary 同机制），不加入场/弹跳/自动发送/网络请求。
 - 没有把 Cksunandh 的 loader/tooltip/input/form 硬塞进字号控件；语义不合适，按“看着哪个合适就用哪个”只选 Toggle Switch。

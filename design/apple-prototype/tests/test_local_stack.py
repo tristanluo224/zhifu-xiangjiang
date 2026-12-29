@@ -257,6 +257,20 @@ class ServerCase(unittest.TestCase):
         self.assertIn("positionSegmentThumb", HTML)
         self.assertIn("Cksunandh", HTML)
 
+    def test_frontend_handoff_is_safe_and_user_initiated(self):
+        # The family card is a download the elder chooses; the browser check
+        # additionally verifies its content contains no input, link or evidence.
+        self.assertIn("家人守護卡", HTML)
+        self.assertIn("zfxj_guardian_card.txt", HTML)
+        self.assertIn("downloadHandoff", HTML)
+        self.assertIn("handoffText", HTML)
+        self.assertIn("HANDOFF.cautionActions", HTML)
+        self.assertIn("handoff-preview", HTML)
+        self.assertIn("不會自動發送", HTML)
+        self.assertIn("不能代替報警或專業意見", HTML)
+        self.assertIn("防騙易熱線 18222", HTML)
+        self.assertNotRegex(HTML, r"fetch\(['\"]/(?:handoff|share)")
+
     def test_startup_entry_is_present(self):
         cmd = ROOT / "启动智赋香江.cmd"
         self.assertTrue(cmd.exists())

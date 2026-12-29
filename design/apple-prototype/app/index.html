@@ -853,6 +853,57 @@ button:disabled { cursor: not-allowed; }
 .result-footer { margin-top: var(--space-8); display: flex; }
 .result-footer .primary-button { width: auto; min-width: 224px; max-width: 100%; }
 
+/* User-initiated family handoff. Only risk, next steps and hotline are shown
+   or downloaded; the preview is the exact text, so nothing is hidden. */
+.handoff-block {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+.handoff-note {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.65;
+}
+.handoff-preview {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: .9rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.handoff-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 54px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .98rem;
+  font-weight: 600;
+  transition: background-color .16s ease, border-color .16s ease, transform .1s ease-out;
+}
+.handoff-button:hover { background: var(--surface-2); border-color: var(--ink); }
+.handoff-button:active { transform: scale(.99); }
+.handoff-status {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.6;
+}
+.handoff-status:empty { display: none; }
+
 /* Guardian */
 .view-head {
   display: flex;
@@ -1009,16 +1060,16 @@ button:disabled { cursor: not-allowed; }
 /* Motion: press ripple, view entrance, and the readability bounce.
    Motion 12.23.26 (MIT) is vendored inline; the ripple is local, using CSS
    tokens so it adapts to light/dark and never introduces a new dependency. */
-.primary-button, .sample-button, .size-button, .voice-button {
+.primary-button, .handoff-button, .sample-button, .size-button, .voice-button {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
 }
 .primary-button { --ripple-color: rgba(255, 255, 255, .82); }
-.size-button, .sample-button, .voice-button { --ripple-color: rgba(12, 76, 80, .62); }
+.size-button, .sample-button, .voice-button, .handoff-button { --ripple-color: rgba(12, 76, 80, .62); }
 html.dark .primary-button { --ripple-color: rgba(29, 29, 31, .58); }
-html.dark .size-button, html.dark .sample-button, html.dark .voice-button { --ripple-color: rgba(255, 255, 255, .7); }
+html.dark .size-button, html.dark .sample-button, html.dark .voice-button, html.dark .handoff-button { --ripple-color: rgba(255, 255, 255, .7); }
 .press-ripple {
   position: absolute;
   z-index: 0;
@@ -1203,6 +1254,25 @@ const CAUTION_META = {
   voice: 'caution',
   icon: 'alert'
 };
+// User-initiated family handoff. It is built from reviewed labels and the
+// next-step list only: no input text, no evidence, no source URLs, no PII.
+// The elder chooses whether to download or share it; the tool never sends it.
+const HANDOFF = {
+  title: '家人守護卡',
+  button: '下載家人守護卡（.txt）',
+  fileName: 'zfxj_guardian_card.txt',
+  demo: '【演示模式】以下為模擬結果，並非真實分析。',
+  note: '只含風險提示、下一步和熱線，不含你貼上的原文或個人資料；由你決定是否下載或轉交，工具不會自動發送。',
+  footer: '此卡只供你與家人參考，不能代替報警或專業意見。',
+  hotline: '防騙易熱線 18222',
+  cautionTitle: '轉帳前請先核實',
+  cautionDetail: '訊息同時涉及轉帳和催促或換號。請先暫停轉帳，用原有電話號碼聯絡對方；唔好按訊息提供的新號碼回撥，亦唔好交出驗證碼。',
+  cautionNote: '系統原本判斷：暫未發現明顯風險。這是介面額外提醒；請先核實，再決定是否轉帳。如有疑問，可致電防騙易熱線 18222。',
+  cautionActions: [
+    '用原有通訊錄致電對方，確認身分及借款原因。',
+    '請勿按訊息提供的新號碼回撥，亦不要交出驗證碼。'
+  ]
+};
 const ICONS = {
   back: '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
   speaker: '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>',
@@ -1210,7 +1280,8 @@ const ICONS = {
   warning: '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
   alert: '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
   help: '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
-  search: '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
+  search: '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+  download: '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>'
 };
 const LOADING_VIEW = `
   <section class="loading-view" role="status" aria-live="polite">
@@ -1357,7 +1428,7 @@ function positionSegmentThumb() {
 document.addEventListener('pointerdown', (event) => {
   if (event.button !== 0 || motionReduce.matches) return;
   const target = event.target instanceof Element ? event.target : null;
-  const host = target?.closest('.primary-button, .sample-button, .size-button, .voice-button');
+  const host = target?.closest('.primary-button, .handoff-button, .sample-button, .size-button, .voice-button');
   if (!host || host.disabled) return;
   pressRipple(host, event);
 }, { passive: true });
@@ -1557,23 +1628,71 @@ function limitsMarkup(limits) {
   if (!limits.length) return '<p class="empty-note">沒有可展示的限制說明。</p>';
   return '<ul class="limit-list">' + limits.map((text) => `<li>${esc(text)}</li>`).join('') + '</ul>';
 }
+function resultContext(r) {
+  const meta = r.caution ? CAUTION_META : (RESULT_META[r.level] || RESULT_META.UNKNOWN);
+  let actions = (r.actions || []).filter((item) => (
+    item !== meta.action && item.replace(/[。，、]/g, '') !== meta.action.replace(/[。，、]/g, '')
+  ));
+  if (r.caution) actions = HANDOFF.cautionActions.slice();
+  if (!actions.length) actions = [meta.action];
+  return { meta, actions };
+}
+function handoffStep(value) {
+  // The card is shared with family: keep the reviewed step text, but never
+  // carry a URL or the original message into the download.
+  return String(value ?? '')
+    .replace(/https?:\/\/\S+|www\.\S+/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function handoffText(r) {
+  const { meta, actions } = resultContext(r);
+  const lines = ['智賦香江｜' + HANDOFF.title];
+  if (r.is_mock) lines.push(HANDOFF.demo);
+  lines.push('');
+  if (r.caution) {
+    lines.push('風險提示：' + HANDOFF.cautionTitle);
+    lines.push(HANDOFF.cautionDetail);
+    lines.push('', '下一步：');
+    HANDOFF.cautionActions.map(handoffStep).filter(Boolean)
+      .forEach((step, index) => lines.push((index + 1) + '. ' + step));
+    lines.push('', HANDOFF.cautionNote);
+  } else {
+    lines.push('風險提示：' + meta.title);
+    lines.push('', '下一步：');
+    actions.slice(0, 3).map(handoffStep).filter(Boolean)
+      .forEach((step, index) => lines.push((index + 1) + '. ' + step));
+    if (!actions.some((step) => /18222/.test(step))) lines.push('', HANDOFF.hotline);
+  }
+  lines.push('', HANDOFF.note, HANDOFF.footer);
+  return lines.join('\n');
+}
+function downloadHandoff() {
+  if (!lastResult) return;
+  const text = handoffText(lastResult);
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = HANDOFF.fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const status = $('handoff-status');
+  if (status) status.textContent = '已開始下載家人守護卡（.txt）。';
+}
 function result() {
   const r = lastResult;
   if (!r) return goHome();
-  const meta = r.caution ? CAUTION_META : (RESULT_META[r.level] || RESULT_META.UNKNOWN);
+  const { meta, actions } = resultContext(r);
   currentVoice = r.caution ? VOICE.caution : (r.voice_text || VOICE[meta.voice] || '');
   const demoNote = r.is_mock
     ? '<p class="demo-note" role="note" data-enter><span class="demo-dot" aria-hidden="true"></span>演示模式 · 以下為模擬結果</p>'
     : '';
   const action = meta.action;
-  let actions = (r.actions || []).filter((item) => (
-    item !== action && item.replace(/[。，、]/g, '') !== action.replace(/[。，、]/g, '')
-  ));
-  if (r.caution) {
-    actions = ['用原有通訊錄致電對方，確認身分及借款原因。', '請勿按訊息提供的新號碼回撥，亦不要交出驗證碼。'];
-  }
-  if (!actions.length) actions = [action];
   const steps = actions.map((item) => `<li>${esc(item)}</li>`).join('');
+  const handoffPreview = handoffText(r);
   const hasGuardian = r.guardian && r.level === 'HIGH' && !r.caution;
   const cautionNote = r.caution
     ? '<p class="caution-note">額外提示來自介面規則。訊息同時提及金錢和催促或換號等字眼，請先核實。後端原判為「暫未發現明顯風險」。</p>'
@@ -1616,6 +1735,13 @@ function result() {
             ${limits}
           </div>
         </details>
+        <section class="handoff-block" aria-labelledby="handoff-title">
+          <h2 class="section-title" id="handoff-title">家人守護卡</h2>
+          <p class="handoff-note" id="handoff-note">${esc(HANDOFF.note)}</p>
+          <pre class="handoff-preview" id="handoff-preview">${esc(handoffPreview)}</pre>
+          <button type="button" class="handoff-button" onclick="downloadHandoff()" aria-describedby="handoff-note">${ICONS.download} ${HANDOFF.button}</button>
+          <p class="handoff-status" id="handoff-status" role="status" aria-live="polite"></p>
+        </section>
         <div class="result-footer">
           <button type="button" class="primary-button" onclick="goHome()">再檢查一則訊息</button>
         </div>
