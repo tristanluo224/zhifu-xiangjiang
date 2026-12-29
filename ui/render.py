@@ -238,7 +238,10 @@ def _risk_card(result: dict[str, Any]) -> None:
     copy = RISK_COPY[level]
     summary = formats.summary_text(result)
     summary_html = ""
-    if summary:
+    # A's PR #20 aligned summary text with the reviewed risk copy. Show the
+    # "系統摘要" block only when it adds something beyond the heading; this
+    # keeps one clear conclusion in the risk card without hiding differences.
+    if summary and summary.strip().rstrip("。") != copy.strip().rstrip("。"):
         summary_html = (
             f'<div class="risk-summary-label">{_esc(SECTION_SUMMARY)}</div>'
             f'<div class="risk-summary">{_esc(summary)}</div>'

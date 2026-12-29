@@ -170,6 +170,12 @@ class AppTests(unittest.TestCase):
         rendered = all_markdown(at)
         self.assertIn(formats.risk_copy(expected["risk_level"]), rendered)
         self.assertIn(expected["summary"], rendered)
+        # A's aligned summary must not be shown twice when it matches the
+        # reviewed risk heading. If it differs, both remain visible.
+        aligned_summary = expected["summary"].strip().rstrip("。")
+        aligned_copy = formats.risk_copy(expected["risk_level"]).strip().rstrip("。")
+        if aligned_summary == aligned_copy:
+            self.assertEqual(rendered.count(expected["summary"]), 1)
         self.assertIn(DEMO_NOTICE, rendered)
         if formats.is_mock_result(expected):
             self.assertIn("演示模式", rendered)
