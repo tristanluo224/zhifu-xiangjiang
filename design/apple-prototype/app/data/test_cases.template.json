@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {
+      "test_id": "T-HIGH-001",
+      "category": "high_risk | needs_check | normal | edge_case",
+      "input_text": "仅使用虚构消息内容",
+      "expected_risk_level": "HIGH | CHECK | NO_OBVIOUS_RISK | UNKNOWN",
+      "expected_evidence_types": [
+        "url_check",
+        "scam_db",
+        "official_source"
+      ],
+      "expected_recommendations": [],
+      "source_case_id": null,
+      "notes": "记录预期判断依据，不要只标标签。"
+    }
+  ]
+}

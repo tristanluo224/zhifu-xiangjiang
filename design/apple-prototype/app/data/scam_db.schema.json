@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "description": "只允许录入有可追溯来源的诈骗案例；本文件是结构模板，不包含虚构案例。",
+  "cases": [
+    {
+      "case_id": "HK-SCAM-0001",
+      "title": "待录入：案例标题",
+      "scam_type": "impersonation | delivery | government | family_impersonation | investment | other",
+      "target_group": [
+        "elderly"
+      ],
+      "summary": "用团队自己的话概括，并明确标注为摘要。",
+      "common_tactics": [],
+      "indicators": [],
+      "recommended_actions": [],
+      "official_source": {
+        "organization": "官方机构名称",
+        "title": "来源标题",
+        "url": "https://example.invalid/replace-with-real-source",
+        "published_date": null,
+        "checked_date": "YYYY-MM-DD"
+      },
+      "evidence_type": "official_case | official_alert | official_advice",
+      "confidence": "high | medium | low",
+      "notes": "不要把推断写成官方事实。"
+    }
+  ]
+}

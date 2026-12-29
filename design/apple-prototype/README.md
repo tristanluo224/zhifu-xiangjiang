@@ -1,0 +1,67 @@
+# Apple 式静态原型（设计稿，非主线）
+
+**设计／实现：毛楚涵（C 模块，GitHub：MaoChuhanJerry）**  
+**日期：2026-12-29** ｜ **分支：`feature/c-apple-prototype`** ｜ **状态：设计档案，未并入 Streamlit 主线**
+
+## 这是什么
+
+这是「智赋香江」长者端的一套**独立静态设计原型**：单文件 `app/index.html`（内嵌 CSS / JS / ZFXJ Sans 字体）+ 本地 `app/serve.py`，用同一套离线 `agent/`、`ui/`、`tools/`、`data/` 快照运行。它的目标是探索更接近 Apple Support 的克制、清晰、大字长者界面，并验证 caution 安全网与家人守護卡等交互。
+
+**它不替代主线**：比赛主线仍是仓库根目录的 Streamlit `app.py` + `ui/`（C 模块 PR #21）。本目录不改 root 的 `app.py`、`ui/`、`voice/`、`tests/`、`requirements.txt` 或提案，也不影响主线的验收路径。
+
+## 为什么放在 repo
+
+- 保留 C 模块除主線 Streamlit 之外的前端设计成果，便于团队、评审与后续迭代查看，而不是只存在本机或微信压缩包。
+- 12 张预览图 + 设计/测试/审计文档可支持提案中的长者体验与安全设计说明。
+- 仍需 D / 团队决定是否用于 Demo、提案截图或后续迁移；本 PR 只做归档，不擅自替换主线。
+
+## 运行
+
+Windows、已安装 Python（3.11+）即可；不需要联网或 API Key：
+
+```powershell
+# 在本目录（design/apple-prototype）执行
+python -X utf8 -B app\serve.py
+```
+
+或双击 `启动智赋香江.cmd`。浏览器会自动打开启动日志里的 `127.0.0.1` 地址。**不要直接打开 `app/index.html`**（它会请求本地 `/check`）。
+
+- 只绑定 `127.0.0.1`；不上传原文；不带真实 API Key。
+- 当前是 Mock 后端；结果页会显示「演示模式 · 以下為模擬結果」。
+- 已实现：四示例、自填、三档字号、深色、加载/取消/失败恢复、风险/证据/工具状态、转帐 caution、模拟守护人、家人守護卡下载、说明限制。
+- 语音只读 A 的 `voice_text`，使用浏览器本地粤语声；没有粤语声时回退文字。
+
+## 自测
+
+```powershell
+python -X utf8 -B tests\test_local_stack.py
+```
+
+本地黑盒测试 **13 项：12 通过、1 项 Skip**（B 的 `url_check` 摘要仍为简体，已知缺口）。覆盖：本地绑定、CSP/安全头、Host/Origin/Content-Type、2000/2001 字、四等级、`is_mock`/`voice_text`、caution、XSS/PII 不回显、演示披露、隐私、字号记忆、启动入口等。浏览器另做过 390/320/760/1280、深色、特大字、语音回退、下载与无外部请求检查，详见 `docs/功能检查与测试报告.txt`。
+
+## 已知边界（不夸大）
+
+- **P0 根因仍在 A**：「换号＋急用＋转帐＋唔好打」被 A 的 mock 判 `NO_OBVIOUS_RISK`；本原型的 caution 是介面二審，不新增/改写 A 风险等级，也不触发守护人。
+- B 的 `url_check` / `official_lookup` 摘要仍有简体（截图可见）；B/D 的 5 条证据预期仍待对齐。
+- 家人守護卡由使用者下载/转交，不会自动发送；本原型不做真实家庭通知。
+- 未做 OCR、语音输入、真实模型或真实防骗准确率验证；所有示例为虚构。
+- 本原型**未接入** root 的提案、Demo 脚本与 C 主線测试；是否采用由 D / 团队决定。
+
+## 目录
+
+- `app/`：静态前端（`index.html`）、本地服务（`serve.py`）、离线后端快照、字体与数据
+- `previews/`：12 张 1280/390/320 预览图（首页、特大字、深色、风险、正常、守护人、手机、320 等）
+- `docs/`：改版说明、设计规范对照、去 AI 味 18 点对照、组件来源与测试、使用说明、第三方许可、功能检查与测试报告、前端突围巧思、C 模块 round 2 待办
+- `tests/test_local_stack.py`：本地全栈黑盒测试
+- `启动智赋香江.cmd` / `运行测试.cmd`：启动与测试入口
+
+## 与主线的关系
+
+| | 主线（C 模块） | 本目录 |
+|---|---|---|
+| 入口 | 根目录 `app.py`（Streamlit） | `app/serve.py`（本地静态） |
+| 代码 | `ui/`、`voice/`、`tests/test_ui.py` | `app/`、`tests/test_local_stack.py` |
+| 验收 | D 的 5/8/7 项 + C 18 项 | 本地 13 项（12 通过/1 Skip） |
+| 状态 | PR #21 待 D review / merge | 设计档案，待决定是否采用 |
+
+字体：Noto Sans HK（SIL OFL 1.1）子集，重命名 ZFXJ Sans，内嵌于 `index.html`；许可与版权见 `docs/第三方许可.txt`。
