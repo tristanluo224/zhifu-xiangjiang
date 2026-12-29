@@ -25,4 +25,4 @@
 - [PR #21](https://github.com/tristanluo224/zhifu-xiangjiang/pull/21)（`e6075dc`）由毛楚涵（`MaoChuhanJerry`）提交：转帐 caution 安全网、家人守护卡、18 项 C 测试、三张截图与 README。caution 为界面二審，A 的 P0 根因仍未修。
 - 语音：`voice/sample_high.mp3` 由 C 使用 `edge-tts==7.4.2` 生成，内容为固定短提示「呢個訊息好可疑，唔好撳連結，唔好過數。」，不含原始短訊；live TTS 亦只读 A 的 `voice_text`，需联网且为可选依赖，离线演示不启用。未使用付费模型或 API Key。
 - 姓名：毛楚涵本人于 2026-12-29 确认写法；仓库文本、三版提案 PPTX/PDF 及新增材料中的旧误写姓名已全部更正为 `毛楚涵`。GitHub handle `MaoChuhanJerry` 保留。
-- 材料：一页 PPT 素材 `deliverables/C_模块一页素材_毛楚涵.pptx/.pdf` 与个人职责 PDF 已完成；Apple 式静态原型与设计/审查文档归档于 `design/apple-prototype/`（PR #22，设计稿，非主线；含 Noto Sans HK 子集 OFL 1.1 与 Motion 12.23.26 MIT；许可见目录内 `docs/第三方许可.txt`；动效仅按圧波纹/错峰进入/字号弹动，详见 `docs/动效说明.txt`）；Demo 录制/剪辑未开始，素材授权与隐私检查待录屏版本完成后再登记。
+- 材料：一页 PPT 素材 `deliverables/C_模块一页素材_毛楚涵.pptx/.pdf` 与个人职责 PDF 已完成；Apple 式静态原型与设计/审查文档归档于 `design/apple-prototype/`（PR #22，设计稿，非主线；含 Noto Sans HK 子集 OFL 1.1 与 Motion 12.23.26 MIT；许可见目录内 `docs/第三方许可.txt`；动效仅按压波纹/错峰进入/字号弹动，详见 `docs/动效说明.txt`）；Demo 录制/剪辑未开始，素材授权与隐私检查待录屏版本完成后再登记。
