@@ -23,13 +23,13 @@
 
 三、落地改动
 - `app/index.html`：新增家人守護卡预览与下载；`HANDOFF` 安全文案常量；`handoffText()` 只读风险/行动/热线并剔除 URL；`downloadHandoff()` 由用户点击触发 Blob 下载；新增 `download` 图标；下载按钮接入波纹但不动效化；新增 `aria-describedby` 与下载状态区。
-- `tests/test_local_stack.py`：新增 `test_frontend_handoff_is_safe_and_user_initiated`；本地测试从 14 增至 **15 项（14 通过、1 项 B 文案已知缺口 Skip）**。
+- `tests/test_local_stack.py`：新增 `test_frontend_handoff_is_safe_and_user_initiated`（当轮由 14 增至 15 项）；Round 3 再增至 **21 项（20 通过、1 项 B 文案已知缺口 Skip）**。
 - 浏览器实测（Chrome 159 + Edge 159）：
   - 高风险卡 608 B；caution 卡 841 B；正常卡 525 B；文件名均为 `zfxj_guardian_card.txt`；预览与下载字节一致；`aria-live` 状态出现；18222 只出现一次。
   - 三态均无原文片段、无 `http(s)` URL、无证据/工具/限制；无自动网络请求；无 console/pageerror；下载后无外部请求。
-  - 320/390 无横向溢出；320 特大结果页 320×3249，390 手机高风险结果 390×1999。
-- 预览图重新拍摄（12 张）；页面高度：首页 1280×1013（特大 1108，深色 1013）；高风险 1280×1732（深色 1280×1732）；正常 1280×1661；手机 390×1999；320 特大高风险 320×3249；守护页 900 锚底。结果页变高来自家人守護卡的完整预览与下载，不是装饰。
-- 文档：README/README 设计档案、使用说明、改版说明、组件来源与测试、设计规范、功能报告、先读我、C README/RESOURCES/日志、PR #21/#22 说明均同步“静态版已有家人守護卡、测试 15 项、Cksunandh 选中片、Taste 审计结果”；C PDF/一页素材与个人职责 PDF 里的 C 主线数字不变（14 项交付、C 18/18、合计 72），不混写静态测试数。
+  - 320/390 无横向溢出；320 特大结果页 320×3293，390 手机高风险结果 390×2039。
+- 预览图重新拍摄（Round 3 起 13 张）；页面高度：首页 1280×1266（特大 1434，深色 1266）；高风险 1280×1732（深色 1280×1732）；正常 1280×1661；防騙指南 1280×3841；手机首页 390×1389（特大 1660）；手机高风险 390×2039；320 特大高风险 320×3293；守护页 900 锚底。结果页变高来自家人守護卡的完整预览与下载；首页/指南变高来自文件上传区与 8 節指南，不是装饰。
+- 文档：README/README 设计档案、使用说明、改版说明、组件来源与测试、设计规范、功能报告、先读我、C README/RESOURCES/日志、PR #21/#22 说明均同步“静态版已有家人守護卡、测试 21 项、Cksunandh 选中片、Taste 审计结果”；C PDF/一页素材与个人职责 PDF 里的 C 主线数字不变（14 项交付、C 18/18、合计 72），不混写静态测试数。
 
 四、Taste / Impeccable 的最终结果（如实）
 - Taste `look.mjs --kind dashboard --full`：五宽度，**No findings in these samples**；输出样本图与 report.json。它是抽样检查，不是完整认证，也不是设计评分。
@@ -42,3 +42,12 @@
 - 按 Taste「先修最大问题」：先补了用户真正需要的家人守護卡，再收口层级、文案、可访问性与动效边界；没有把审美检查变成装饰升级。
 - 按 Impeccable：动效仍只服务反馈与状态；除用户点名的弹动外，其余不抢戏。
 - 如果只能记一句：**这版多了一个能真正交给家人的安全卡，而不是多了一堆更花的装饰。**
+
+六、Round 3（2026-12-29 深夜）：视频复刻、文件防騙、防騙指南/懸停目錄
+用户反馈：仍看不到任何動效；提供 592×1280、11.7 秒的视频，要求复刻上传动效、增加「文档内容防诈骗识别」和「悬停目录」，其他要求不变。
+- 视频核对：开头 0–1.6s 是 iOS 控制中心；2.4s 出现「Drop file to upload」白色胶囊与 PDF 文件图标；3.2s 拖近变虚线「Release to upload」；4.8s 变宽/淡化；5.6s 绿色上传中，显示 `Q3-report.pdf` 与 13%；6.4s 到 100%；8.8s 绿色「✓ Uploaded」。**底部代码是 `StatCard`（framer-motion + lucide）示例，不是上传按钮代码**；本工具没有照抄 StatCard、没有加入假统计数字，而是用内联 Motion + CSS 重写可见的上传交互。
+- 落地：① 首頁文件方框：图标落入/提示脉冲、拖近「放開即可讀取文件」、放手显示档名/百分比/进度、100% 绿色「已讀取文件」、再显示结果；② 「冇文件？用虛構示範文件試一次」会真跑一次本机检查（68 字 → 高度可疑），不是假动画；③ 文件防騙：PDF / DOCX / TXT / MD / CSV / JSON（≤5MB、約 20,000 字），PDF 用 pypdf，DOCX 用标准库，本机抽取、1,800 字分段、最高风险段落、caution 保留 A 原判；不回传原文/证据/链接，不存盘、不写 log；④ 「防騙指南」8 節 + 懸停目錄（桌面 hover/focus，手機按目錄），active 章節、Esc/外部點擊收起；⑤ 首頁與指南可從導覽/頁腳到達。
+- 动效可见性修复：先前页面的入场只有 6px/320ms、按钮动效要点击才看到；本轮首頁文件图标落下、方框提示脉冲、拖放/读取/完成状态、示范文件按钮、目录 hover 都明显可见；入场改为 11px/420ms/65ms 错峰。发现并修掉 `.motion-note[hidden]` 被作者 CSS `display:inline-flex` 覆盖，导致正常系统也显示「系統已停用動效」的 bug；同时保留真正的 reduced-motion 提示与「按此播放」opt-in（按一次写入 `zfxj-force-motion` 并 reload；head 脚本明确覆写 reduced 判断，CSS 用 `html:not(.force-motion)` 限定；普通页不显示提示）。
+- 视觉/可用性修复：`id="guide"` 同时用于导航按钮和 template 导致 `$('guide')` 取错（template 改用 `guide-template`）；320px 特大字时第三个导航链接造成 400px 横向溢出（窄屏导航可换行，恢复 320）；Impeccable `monotonous-spacing` warning（`.file-demo` 的多个 4px 值）通过收斂 margin/padding/gap 修掉，复跑 0 warning；`本機` 文案全部改回「這部電腦」；PDF 中文 53 字与英文 90 字均实测可读（pypdf 7.4.2）。
+- 回归：静态测试 21 项（20 通过、1 Skip）；server 新增 4 个 scan-document 测试（TXT caution/无原文、长文件分段、DOCX+PDF、坏输入）；C 18/18、D 5/5+8/8+7/7；Chrome/Edge；320/390 无横向溢出；Taste `look.mjs --kind dashboard --full` 五宽度 -> "No findings in these samples"；Impeccable 文件 0 findings；URL 仅 `bounce-easing` advisory（用户明确要求的弹动，保留）；C ACK 的影片代码并非上传代码，已如实说明。
+- 边界：不做 OCR（截圖）、真实雲端上傳、真实模型、真实家庭通知；PDF 扫描图片/密码保护/特殊字型可能读不到；指南不是完整清单；Demo 仍未录。

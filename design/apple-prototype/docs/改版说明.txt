@@ -43,7 +43,7 @@ Lookback：之前哪里不够
    - 隐私覆盖：帮助说明补上「系統未必認得所有個人資料；請勿輸入真實個人資料」；保留原有本机处理提示。
    - 本地 caution 误报收窄：「唔急」「換領會員證」不再误触发「轉帳前請先核實」；真正的換號＋急用錢＋轉帳＋唔好打仍会提醒。
    - CHECK / UNKNOWN 文案对齐队内 RISK_COPY；后端失败/取消后恢复输入聚焦；守护时间标签改为「上次高風險檢查」（原「最近一次檢查」易误读）。
-   - 新增 tests/test_local_stack.py（15 项黑盒测试；14 通过、1 项因 B 的 url_check 简体摘要而 Skip）与「运行测试.cmd」；浏览器回归继续覆盖全状态。
+   - 新增 tests/test_local_stack.py（21 项黑盒测试；20 通过、1 项因 B 的 url_check 简体摘要而 Skip）与「运行测试.cmd」；浏览器回归继续覆盖全状态。
    - 审计另发现 P0（親友換號借錢被 A mock 判低风险）；本地静态版与队内 C 均已加窄的 caution 安全网（队内见 PR #21 e6075dc），但 A 的根因仍未修。详见「功能检查与测试报告.txt」与「C模块round2推进与后续待办.txt」。
 10. 动效（2026-12-29 追加；Motion 12.23.26 MIT 内联；字号选中片参考 Cksunandh / Uiverse Galaxy Toggle Switch）：
    - 按压波纹：主要按钮、示例、字号、语音与家人守護卡下载按钮；pointerdown 起点扩张淡出；520ms；深色/浅色各用对应 ripple 色；reduced-motion 不产生。
@@ -58,12 +58,25 @@ Lookback：之前哪里不够
    - caution 情况使用「轉帳前請先核實」与核实步骤，并保留 A 原判「暫未發現明顯風險」；正常结果用「暫未發現明顯風險」，不写「安全」。
    - 下载文件名 `zfxj_guardian_card.txt`；预览文字与下载文件完全一致；按钮有 `aria-describedby` 指向说明，下载状态用 `aria-live`；不加边框卡片嵌套，用浅灰文字面板 + 次级描边按钮。
    - 浏览器实测：高风险 608 B、caution 841 B、正常 525 B；无原文片段、无 URL、无证据；18222 只出现一次；320/390 无横向溢出；无外部请求。
-   - 测试：静态黑盒 15 项（14 通过、1 项 B 文案已知缺口 Skip）；其中新增家人守護卡安全/下载契约；C 18/18 与 D 5/8/7 不受影响。
+   - 测试：静态黑盒 21 项（20 通过、1 项 B 文案已知缺口 Skip）；其中新增家人守護卡安全/下载契约；C 18/18 与 D 5/8/7 不受影响。
 12. **Taste Skill × Impeccable 自检（2026-12-29）**：
    - 下载 Taste Skill 2.6（`design-taste-frontend`，Leonxlnx/taste-skill，MIT），结合 Impeccable 4.13.21/4.13.22 按「dashboard/tool」口径检查：任务优先、答案配证据、成组标签、不造卖点、不堆装饰、不加卡片三连、不发明命令/成功。
    - 运行 Taste `look.mjs --kind dashboard --full`（1440/390/1024/768/320，5 个宽度，约 10s）：**No findings in these samples**；运行 Impeccable detector：文件 0 findings，URL 仅保留用户明确要求的 `bounce-easing` advisory。
    - 最大缺口是静态版没有家人守護卡（C 主线已有）；本轮已补并验证。其余改动属于防重复、层级、可访问性与诚实文案收口，未为审美增加空壳或无关动画。
    - 完整记录见「Taste×Impeccable自检记录.txt」。
+13. **文件內容防詐騙檢查（2026-12-29 深夜新增）**：
+   - 首頁新增文件方框：拖放或選擇 PDF / DOCX / TXT / MD / CSV / JSON（最多 5MB、約 20,000 字）；文件只在這一部電腦讀取及檢查，不上載、不寫入硬碟。
+   - 新增 `app/document_scan.py` 與 `POST /scan-document`：TXT/CSV/JSON 用標準庫解碼；DOCX 用標準庫 ZIP+XML 抽取正文；PDF 用可選 `pypdf`（`app/requirements-document.txt`；未安裝時 PDF 停用，TXT/DOCX 不受影響）；`啟動智赋香江.cmd` 會提示。
+   - 反詐騙檢查沿用同一 `/check` 規則與 A mock：文件按 1,800 字分段（最多 20,000 字），以最高風險段落為準；窄「轉帳＋換號/催促」caution 會保留原判；長文件與格式限制寫入結果的「檢查的限制」。
+   - 回應不含原文、工具、證據或連結；只回傳風險結果與檔名/格式/字數/段數；不寫 log、不存檔、不外部連線。截圖 OCR 未提供；掃描圖片 PDF 讀不到文字會清楚說明。
+   - 瀏覽器實測：虛構示範文件 68 字 → 高度可疑；中文 PDF 53 字 → 高度可疑；英文 PDF 90 字 → 正常；拖放 TXT 21 字 → 需要核實；壞格式會出錯；檔名/結果可顯示；無 console/pageerror。
+14. **拖放上傳動效復刻 + 防騙指南 + 懸停目錄（2026-12-29 深夜新增）**：
+   - 按影片（592×1280、約 11.7 秒）復刻上傳按鈕流程：文件圖示落下 → 拖近變「放開即可讀取文件」→ 放手顯示檔名/百分比/進度 → 100% 綠色「已讀取文件」→ 顯示結果；本工具是**本機讀取/檢查**，唔係雲端上載，文案冇寫「Uploaded」或「已上載」。
+   - 影片底部代碼其實是 `StatCard`（framer-motion / lucide）示例，與上傳按鈕無關；本工具沒有抄用或加入假統計卡，而是以 Motion + CSS 實作可見的上傳互動。頁面載入有文件圖示落下與方框提示脈衝；另設「冇文件？用虛構示範文件試一次」按鈕，跑真檢查、非假動畫。
+   - 新增「防騙指南」頁（8 節：先停一停、常見手法、連結、轉帳/驗證碼、文件檢查、已轉帳、家人/熱線、工具限制），頂部導覽與頁腳可達；桌面右側「目錄」懸停/聚焦展開，手機按「目錄」展開；點擊跳轉並以 IntersectionObserver 標示目前章節；Esc/點擊外部收起。
+   - 「減少動效」：正常頁不顯示提示；若系統開啟減少動態，方框上方會顯示「系統已停用動效 · 按此播放」；按一次會寫入 `zfxj-force-motion` 並重新載入，讓 Motion/ CSS 動效生效（明確 opt-in，不偷偷覆蓋系統設定）。修掉 `.motion-note[hidden]` 被作者 CSS 覆蓋而正常頁也顯示提示的 bug。
+   - 修掉 `id="guide"` 與 template 重名（改用 `guide-template`）；修掉 320px 特大字時第三個導覽連結造成 400px 橫向溢出（窄屏導覽可換行）；Impeccable 的 `monotonous-spacing` warning 由 4px 泛用修正為 0，URL 只餘用戶要求的 `bounce-easing` advisory。
+   - 靜態測試 21 項（20 通過、1 項 B 文案已知缺口 Skip）；新增文件上傳/指南/目錄/動作提示與 3 個 server 文件掃描測試（TXT caution/長文件/DOCX+PDF）；C 18/18、D 5/8/7 不變；Chrome/Edge 及 320/390 實測無橫向溢出。
 
 18 点逐项检查
 见同目录「去AI味18点对照.txt」。
@@ -72,8 +85,10 @@ Lookback：之前哪里不够
 - 字体来源：Noto Sans HK（Google Fonts，SIL Open Font License 1.1），经 @fontsource-variable/noto-sans-hk@6.0.1 取得；按页面与本地后端实际字符做子集（238,576 bytes WOFF2），重命名为 ZFXJ Sans 后以 base64 内嵌在 app/index.html。
 - 动效运行时：Motion 12.23.26（MIT，GitHub motiondivision/motion）UMD 82,149 bytes 内联在 app/index.html；不新增网络请求。按压波纹为本地实现，未复制 HapticRipple 或其他库代码；字号选中片参考 Cksunandh 的 Uiverse Galaxy Toggle Switch（MIT，`uiverse-io/galaxy`），滑块节奏改装为三档文字选中片，未整体复制组件；来源与许可见「第三方许可.txt」。
 - Cksunandh 来源：https://github.com/uiverse-io/galaxy/blob/main/Toggle-switches/Cksunandh_massive-firefox-41.html；作者页 https://uiverse.io/Cksunandh；Galaxy 归档 MIT。
+- PDF 解析：可選 `pypdf`（BSD-3-Clause；本機已安裝 7.4.2；`app/requirements-document.txt`）；未安裝時 PDF 停用，TXT/DOCX 不受影響；許可見「第三方许可.txt」。
+- Taste Skill 2.6（Leonxlnx/taste-skill，MIT）只用於審計，不進入運行時；其參考/許可見 `Taste×Impeccable自检记录.txt`。
 - 不新增网络请求；app/serve.py 的 CSP 只增加 font-src data:。
-- 许可全文与版权说明见「第三方许可.txt」（含 Motion MIT 与 SHA-256）。
+- 许可全文与版权说明见「第三方许可.txt」（含 Motion MIT 与 SHA-256、Cksunandh/Uiverse Galaxy MIT、pypdf BSD-3-Clause）。
 
 设计工具与校验
 - Apple Design Skill（emilkowalski/skills，MIT）：即时反馈、克制、触控目标、可读性、减少动态；字号/字重/行距成套的层级方法。
@@ -81,8 +96,8 @@ Lookback：之前哪里不够
 - Cksunandh / Uiverse Galaxy（MIT）：只采用 Toggle Switch 的滑块位移节奏，改装成三档文字选中片；未采用 loader / tooltip / input / form。
 - Taste Skill 2.6（Leonxlnx/taste-skill，MIT）：`design-taste-frontend`；核心 SKILL/参考与 `look.mjs` 已下载并运行；`look.mjs --kind dashboard --full` 在 1440/390/1024/768/320 五个宽度返回 "No findings in these samples"。只把其当审计标尺，不套用其营销页模板。
 - Impeccable（pbakaus/impeccable）：skill 4.13.21；detector 4.13.22 扫描 app/index.html 为 0 findings；桌面/手机 URL 各有 1 条 `bounce-easing` advisory（exit 0）——这是用户明确要求「弹动」后保留的回弹曲线，不是未发现；其余无问题。动效按 animate 指引限制为少量有目的的交互。
-- Chrome / Edge 实测：字体加载、三档字号、字号与深色刷新保持、四示例、自填、空白输入、加载/取消、服务器失败、结果页深色、守护人提示/空态/清除、说明框开关/Esc/焦点返回、初始 Tab 顺序、390/320/760/1280 无横向溢出；所有可见控件 ≥44px；页面无外部请求；动效帧序列、深色波纹、键盘触发、reduced-motion、390px 结果页与家人守護卡预览/下载（无原文/无链接/无证据）另测通过；Edge 159 复测弹动、选中片与下载正常。
-- 页面高度：首页 1280×1013（特大 1280×1108，深色 1280×1013）；高风险结果 1280×1732（深色 1280×1732）；正常结果 1280×1661；手机首页 390×1038（特大 390×1214）；手机高风险结果 390×1999；320 特大首页 320×1522、320 特大高风险 320×3249；守护人页在 900px 视口下页脚锚底。
+- Chrome / Edge 实测：字体加载、三档字号、字号与深色刷新保持、四示例、自填、空白输入、加载/取消、服务器失败、结果页深色、守护人提示/空态/清除、说明框开关/Esc/焦点返回、初始 Tab 顺序、390/320/760/1280 无横向溢出；所有可见控件 ≥44px；页面无外部请求；动效帧序列、深色波纹、键盘触发、reduced-motion、390px 结果页与家人守護卡预览/下载另测通过；本轮另测上传示范（13%→24%→41%→59%→100%→已讀取→結果）、PDF/DOCX/中文 PDF、拖放、防騙指南與懸停目錄、減少動效 opt-in；Edge 159 复测上传、目录 hover、弹动、选中片与下载正常。
+- 页面高度：首页 1280×1266（特大 1280×1434，深色 1280×1266）；高风险结果 1280×1732（深色 1280×1732）；正常结果 1280×1661；防騙指南 1280×3841；手机首页 390×1389（特大 390×1660）；手机高风险结果 390×2039；320 特大高风险 320×3293；守护人页在 900px 视口下页脚锚底。指南与首页变高来自新增的 8 节文件/防骗内容与文件上传区，不是装饰。
 
 本机预览图
 - 首页预览.png（桌面，标准字号）
@@ -97,8 +112,9 @@ Lookback：之前哪里不够
 - 守护人看板预览.png（提示态）
 - 守护人空态预览.png（无卡片空态）
 - 320特大分析预览.png（320px 特大字号高风险结果）
+- 防騙指南预览.png（桌面，目錄展開）
 
 怎么看
-双击「启动智赋香江.cmd」。不要直接打开 app/index.html。顶部「字體」可直接切换標準 / 大 / 特大；右侧「深色」Switch 切换深浅；结果页展开「查看檢查詳情」。原版、优化版与精修版都保留，可对照。
+双击「启动智赋香江.cmd」。不要直接打开 app/index.html。顶部「字體」可直接切换標準 / 大 / 特大；右侧「深色」Switch 切换深浅；首頁上方可拖放文件或按「冇文件？用虛構示範文件試一次」看完整上傳/檢查動效；「防騙指南」右側目錄可懸停/聚焦展開；结果页展开「查看檢查詳情」。原版、优化版与精修版都保留，可对照。
 
 

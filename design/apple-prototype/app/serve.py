@@ -1,11 +1,14 @@
 """Local-only demo. Serve the UI and route input to the pinned offline agent."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import base64
+import binascii
 import json
 from pathlib import Path
 import sys
 import webbrowser
 from agent import analyze_message
 from agent.provider import ModelConfig
+import document_scan
 from ui import formats
 
 HTML = Path(__file__).with_name("index.html").read_bytes()
@@ -45,10 +48,45 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(404)
         self.respond(200, HTML, "text/html")
 
+    def _same_origin_json(self, path):
+        return (self.path == path and self.headers.get("Host") == self.server.host
+                and self.headers.get("Origin") == "http://" + self.server.host
+                and self.headers.get_content_type() == "application/json")
+
+    def _document_error(self, status, message):
+        body = json.dumps({"error": message}, ensure_ascii=False).encode("utf-8")
+        self.respond(status, body)
+
+    def _scan_document(self):
+        if not self._same_origin_json("/scan-document"):
+            return self.respond(403)
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 8_000_000:
+                return self.respond(413)
+            body = json.loads(self.rfile.read(size))
+            if not isinstance(body, dict):
+                return self.respond(400)
+            name = body.get("name", "文件")
+            payload = body.get("data")
+            if (not isinstance(name, str) or not isinstance(payload, str)
+                    or not payload or len(payload) > 7_200_000):
+                return self.respond(400)
+            raw = base64.b64decode(payload, validate=True)
+        except (ValueError, TypeError, RecursionError, binascii.Error):
+            return self.respond(400)
+        try:
+            result = document_scan.scan_document(name, raw, check)
+        except document_scan.DocumentError as exc:
+            return self._document_error(exc.status, exc.message)
+        except Exception:
+            return self._document_error(503, "文件檢查暫時未能完成，請稍後再試。")
+        self.respond(200, json.dumps(result, ensure_ascii=False).encode("utf-8"))
+
     def do_POST(self):
-        if (self.path != "/check" or self.headers.get("Host") != self.server.host
-                or self.headers.get("Origin") != "http://" + self.server.host
-                or self.headers.get_content_type() != "application/json"):
+        if self.path == "/scan-document":
+            return self._scan_document()
+        if not self._same_origin_json("/check"):
             return self.respond(403)
         try:
             size = int(self.headers.get("Content-Length", "0"))

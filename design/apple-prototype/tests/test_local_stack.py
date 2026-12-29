@@ -2,20 +2,25 @@
 
 Covers the local HTTP main program (app/serve.py), the static frontend's
 security/contract invariants, and the end-to-end API shape from the bundled
-offline agent. Uses only the Python standard library.
+offline agent. Uses the Python standard library; the PDF extraction check uses
+the optional pypdf package and skips if it is not installed.
 
 Run from the project root:
     python -X utf8 -B tests/test_local_stack.py -v
 """
 from __future__ import annotations
 
+import base64
 import http.client
+import importlib.util
+import io
 import json
 import re
 import subprocess
 import sys
 import time
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +35,46 @@ UNKNOWN = "【通知】詳情請聯絡我們。"
 CAUTION = "【虛構】媽，我換咗電話，急住用錢，請立即轉帳畀我，唔好打嚟。"
 XSS = '<img src=x onerror="window.__xss=1"> 請幫我睇呢條 link'
 PII = "我的電話 9123 4567，身份證 A123456(7)，卡號 4111 1111 1111 1111，請幫我睇。"
+HAS_PYPDF = importlib.util.find_spec("pypdf") is not None
+
+
+def make_docx(text):
+    """Smallest useful DOCX: a ZIP with word/document.xml and one paragraph."""
+    escaped = (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        f'<w:body><w:p><w:r><w:t>{escaped}</w:t></w:r></w:p></w:body></w:document>'
+    )
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("word/document.xml", xml)
+    return buffer.getvalue()
+
+
+def make_pdf(text):
+    """Tiny valid one-page PDF with ASCII Helvetica text and a real xref table."""
+    content = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode("ascii")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+        b"/Resources << /Font << /F1 5 0 R >> >> >>",
+        b"<< /Length " + str(len(content)).encode() + b" >>\nstream\n" + content + b"\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for index, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += f"{index} 0 obj\n".encode() + body + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n".encode()
+    out += b"0000000000 65535 f \n"
+    for offset in offsets:
+        out += f"{offset:010d} 00000 n \n".encode()
+    out += f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return bytes(out)
 
 
 class ServerCase(unittest.TestCase):
@@ -85,6 +130,16 @@ class ServerCase(unittest.TestCase):
         self.assertEqual(status, 200, data[:300])
         self.assertEqual(headers.get("Content-Type"), "application/json; charset=utf-8")
         return json.loads(data)
+
+    def upload_doc(self, name, raw, headers=None):
+        body = json.dumps({
+            "name": name,
+            "data": base64.b64encode(raw).decode("ascii"),
+        }).encode("utf-8")
+        merged = {"Origin": self.origin, "Content-Type": "application/json"}
+        if headers:
+            merged.update(headers)
+        return self.request("POST", "/scan-document", body, merged)
 
     # --- Main program / static shell ---
 
@@ -213,6 +268,80 @@ class ServerCase(unittest.TestCase):
             data = self.api_json(HIGH)
             self.assertEqual(data["level"], "HIGH")
 
+    # --- Document extraction and anti-fraud scanning ---
+
+    def test_scan_document_txt_caution_and_no_raw(self):
+        raw_marker = "RAW-UNIQUE-98765"
+        raw = f"【虛構】{raw_marker} 媽，我換咗電話，急住用錢，請立即轉帳畀我，唔好打嚟。".encode("utf-8")
+        status, headers, data = self.upload_doc("家人借錢.txt", raw)
+        self.assertEqual(status, 200, data[:300])
+        self.assertEqual(headers.get("Content-Type"), "application/json; charset=utf-8")
+        payload = json.loads(data)
+        self.assertEqual(payload["document"]["name"], "家人借錢.txt")
+        self.assertEqual(payload["document"]["format"], "txt")
+        self.assertEqual(payload["document"]["chunks"], 1)
+        self.assertTrue(payload["caution"])
+        self.assertEqual(payload["level"], "NO_OBVIOUS_RISK")
+        self.assertFalse(payload["guardian"])
+        text = json.dumps(payload, ensure_ascii=False)
+        self.assertNotIn(raw_marker, text)
+        self.assertNotIn("http://", text.lower())
+        self.assertNotIn("https://", text.lower())
+        self.assertTrue(any("文件按" in item for item in payload["limits"]))
+        self.assertTrue(any("以上為最高風險段落的結果" in item for item in payload["limits"]))
+
+    def test_scan_document_chunks_long_text(self):
+        raw = (
+            "【虛構】這是一份很長的文件，內容只是一般通知。" * 220
+            + "\n\n【虛構】請立即轉帳到指定戶口，急用錢，唔好通知家人。"
+        ).encode("utf-8")
+        status, _, data = self.upload_doc("long.txt", raw)
+        self.assertEqual(status, 200, data[:300])
+        payload = json.loads(data)
+        self.assertGreater(payload["document"]["chunks"], 1)
+        self.assertLessEqual(payload["document"]["chars"], 20000)
+        self.assertIn(payload["level"], ("CHECK", "HIGH"))
+        self.assertFalse(payload["caution"])
+        self.assertTrue(any("文件按" in item for item in payload["limits"]))
+
+    @unittest.skipUnless(HAS_PYPDF, "pypdf not installed; PDF extraction check skipped")
+    def test_scan_document_docx_and_pdf(self):
+        docx = make_docx("【虛構】媽，我換咗電話，急住用錢，請立即轉帳畀我，唔好打嚟。")
+        status, _, data = self.upload_doc("demo.docx", docx)
+        self.assertEqual(status, 200, data[:300])
+        payload = json.loads(data)
+        self.assertEqual(payload["document"]["format"], "docx")
+        self.assertTrue(payload["caution"])
+        self.assertEqual(payload["level"], "NO_OBVIOUS_RISK")
+
+        pdf = make_pdf("Urgent transfer notice today")
+        status, _, data = self.upload_doc("notice.pdf", pdf)
+        self.assertEqual(status, 200, data[:300])
+        payload = json.loads(data)
+        self.assertEqual(payload["document"]["format"], "pdf")
+        self.assertEqual(payload["document"]["pages"], 1)
+        self.assertGreater(payload["document"]["chars"], 10)
+
+    def test_scan_document_rejects_bad_input(self):
+        status, _, data = self.upload_doc("bad.exe", b"x")
+        self.assertEqual(status, 400)
+        self.assertIn("error", json.loads(data))
+        self.assertNotIn("bad.exe", json.loads(data)["error"])
+
+        body = json.dumps({"name": "bad.txt", "data": "***not-base64***"}).encode()
+        status, _, data = self.request(
+            "POST", "/scan-document", body,
+            {"Origin": self.origin, "Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 400)
+
+        body = json.dumps({"name": "evil.txt", "data": base64.b64encode(b"hello").decode()}).encode()
+        status, _, _ = self.request(
+            "POST", "/scan-document", body,
+            {"Origin": "http://127.0.0.1:1", "Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 403)
+
     # --- Frontend static invariants ---
 
     def test_frontend_has_mock_voice_and_privacy_contract(self):
@@ -270,6 +399,39 @@ class ServerCase(unittest.TestCase):
         self.assertIn("不能代替報警或專業意見", HTML)
         self.assertIn("防騙易熱線 18222", HTML)
         self.assertNotRegex(HTML, r"fetch\(['\"]/(?:handoff|share)")
+
+    def test_frontend_document_scan_contract(self):
+        # Upload -> local extraction -> chunked anti-fraud scan; no cloud path.
+        self.assertIn('id="dropzone"', HTML)
+        self.assertIn('accept=".pdf,.docx,.txt,.md,.csv,.json"', HTML)
+        self.assertIn("fetch('/scan-document'", HTML)
+        self.assertIn("startDocumentScan", HTML)
+        self.assertIn("DEMO_DOCUMENT_NAME", HTML)
+        self.assertIn("虛構示範文件", HTML)
+        self.assertIn("file-demo", HTML)
+        self.assertIn("drop-progress", HTML)
+        self.assertIn("下載家人守護卡", HTML)
+        self.assertNotIn("本機", HTML)
+        # The upload animation is a local reading/checking flow, not a fake
+        # "uploaded" success state.
+        self.assertIn("正在讀取及檢查文件", HTML)
+        self.assertIn("只在這個工具處理，不會上載", HTML)
+
+    def test_frontend_guide_hover_toc_and_motion_optin(self):
+        self.assertIn('id="guide-template"', HTML)
+        self.assertIn('id="hover-toc"', HTML)
+        self.assertIn('id="toc-panel"', HTML)
+        self.assertIn("防騙識別指南", HTML)
+        self.assertIn("guide-documents", HTML)
+        self.assertIn("openGuide", HTML)
+        self.assertIn("toggleToc", HTML)
+        self.assertIn("IntersectionObserver", HTML)
+        self.assertIn("文件與截圖檢查", HTML)
+        # Explicit reduced-motion opt-in; normal pages must not show the notice.
+        self.assertIn('id="motion-note"', HTML)
+        self.assertIn("zfxj-force-motion", HTML)
+        self.assertIn("force-motion", HTML)
+        self.assertIn(".motion-note[hidden] { display: none; }", HTML)
 
     def test_startup_entry_is_present(self):
         cmd = ROOT / "启动智赋香江.cmd"

@@ -5,13 +5,15 @@
 
 **Round 3 更新（2026-12-29 晚，C 模块）**：全仓库姓名统一为「毛楚涵」；9 个文本文件、3 个提案 PPTX 与 3 个 PDF 已更正/重生成；新增 C 一页 PPT 素材与个人职责 PDF（`deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf`）；commit `06d865c` / `141a10e`。C 18/18、D 5/8/7 复测通过；Demo、真机/读屏/长者测试仍未开始。
 
-**Round 4 更新（2026-12-29 晚，第三版动效）**：内联 Motion 12.23.26（MIT）；新增按压波纹、错峰进入、Cksunandh / Uiverse Galaxy Toggle Switch 改装的字号选中片滑动与明显回弹（0.88→1.12→1，峰值约 1.14，500ms；上一版 5% 太轻）；reduced-motion 下只保留短淡入，无位移/弹动/波纹。本地黑盒测试 15 项（14 通过、1 Skip）；浏览器帧序列/深色/键盘/390px 实测通过；HTML 约 467KB；`动效说明.txt` 记录选型与参数。设计档案同步到 PR #22（design/apple-prototype）。
+**Round 4 更新（2026-12-29 晚，第三版动效）**：内联 Motion 12.23.26（MIT）；新增按压波纹、错峰进入、Cksunandh / Uiverse Galaxy Toggle Switch 改装的字号选中片滑动与明显回弹（0.88→1.12→1，峰值约 1.14，500ms；上一版 5% 太轻）；reduced-motion 下只保留短淡入，无位移/弹动/波纹。本地黑盒测试 21 项（20 通过、1 Skip）；浏览器帧序列/深色/键盘/390px 实测通过；HTML 约 506KB；`动效说明.txt` 记录选型与参数。设计档案同步到 PR #22（design/apple-prototype）。
 
-**Round 5 更新（2026-12-29 深夜，Taste Skill × Impeccable 自检 + 家人守護卡）**：下载 Taste Skill 2.6（`design-taste-frontend`，Leonxlnx/taste-skill，MIT）并运行 `look.mjs --kind dashboard --full`（1440/390/1024/768/320），返回 "No findings in these samples"；结合 Impeccable 复核，最大缺口是静态版没有家人守護卡（C 主线已有）。本轮已补：预览 + 用户下载，只含风险提示/下一步/热线，不含原文、个人资料、来源链接、证据/工具/限制；caution 保留 A 原判；下载不自动发送；测试 15 项（14 通过、1 Skip）；浏览器实测下载 608/841/525 B，无原文/URL/证据，18222 一次；320/390 无溢出；无外部请求。记录见 `Taste×Impeccable自检记录.txt`。
+**Round 5 更新（2026-12-29 深夜，Taste Skill × Impeccable 自检 + 家人守護卡）**：下载 Taste Skill 2.6（`design-taste-frontend`，Leonxlnx/taste-skill，MIT）并运行 `look.mjs --kind dashboard --full`（1440/390/1024/768/320），返回 "No findings in these samples"；结合 Impeccable 复核，最大缺口是静态版没有家人守護卡（C 主线已有）。本轮已补：预览 + 用户下载，只含风险提示/下一步/热线，不含原文、个人资料、来源链接、证据/工具/限制；caution 保留 A 原判；下载不自动发送；测试 21 项（20 通过、1 Skip）；浏览器实测下载 608/841/525 B，无原文/URL/证据，18222 一次；320/390 无溢出；无外部请求。记录见 `Taste×Impeccable自检记录.txt`。
+
+**Round 6 更新（2026-12-29 深夜，上传动效复刻 + 文件防騙 + 防騙指南/懸停目錄）**：按用户提供的 592×1280 影片（11.7s）复刻「拖放/上傳」流程；新增文件防詐騙掃描（PDF/DOCX/TXT/MD/CSV/JSON，≤5MB、约 20,000 字，1,800 字分段、最高风险段落；本机处理、不存原文）；新增「防騙指南」8 節與桌面懸停/手機展開目錄；首頁載入有文件圖示落入與提示脈衝，並有「用虛構示範文件試一次」真檢查流程；修掉 reduced-motion 提示在正常頁顯示的 CSS bug、`guide` id 重名、320px 導覽溢出、Impeccable `monotonous-spacing` warning。測試 21 項（20 通過、1 Skip）；Chrome/Edge、320/390、PDF 中文/英文、拖放、目錄、reduced-motion opt-in 實測通過；Taste 最新 `look.mjs --kind dashboard --full` 五寬度 No findings；Impeccable 僅餘用戶要求的 `bounce-easing` advisory。详见 `Taste×Impeccable自检记录.txt` 与 `动效说明.txt`。
 
 一、结论（先看这 5 条）
 1. 本地静态版从前端到后端已跑通；共同后端文件（agent/ui/tools/data/privacy/schemas 共 19 个）与队内主线完全一致；差异只在入口（本地 index.html + serve.py；队内 Streamlit app.py + ui/render.py）。
-2. 本轮修复：演示模式结果页可见、语音改用 A 的 voice_text、帮助补隐私覆盖、本地 caution 误报收窄、CHECK/UNKNOWN 文案对齐队内、错误恢复聚焦输入框、守护时间标签改成「上次高風險檢查」；并新增 15 项本地黑盒测试。
+2. 本轮修复：演示模式结果页可见、语音改用 A 的 voice_text、帮助补隐私覆盖、本地 caution 误报收窄、CHECK/UNKNOWN 文案对齐队内、错误恢复聚焦输入框、守护时间标签改成「上次高風險檢查」；并新增 21 项本地黑盒测试。
 3. **最严重缺口（P0，Round 2 后状态）**：「換號／急用錢／轉帳／唔好打」親友借錢话术，A 的 mock 仍判 NO_OBVIOUS_RISK、guardian=false；本地静态 UI 靠客户端 caution 显示「轉帳前請先核實」；队内 C 在本轮（PR #21 e6075dc）也加了同一窄 caution，保留 A 原判、不觸發守護人。**根因仍在 A**；C 的 caution 只能作安全网，不能取代 A 的規則修正。
 4. 队内主线仍有 B 的 url_check / official_lookup 简体、B/D 5 条证据预期、D 报告／狀態／提案截图未更新、Demo 未录；C 的 PR #21（e6075dc）待 D review。
 5. 战略缺口：最像成品的 Apple 式前端是独立本地评审稿，不在队内主线。若最终 Demo/提交不用它，UX 优势不会自动变成成绩；是否接入/双轨需你拍板。
@@ -36,23 +38,24 @@ G 未覆盖/建议补测：Safari/iOS、真实读屏、1–2 位长者任务测�
 四、实际执行结果
 
 4.1 本地自动化（本轮新增）
-- tests/test_local_stack.py（纯标准库）15 项：**14 通过，1 项 Skip**（B url_check 简体，已知缺口）。
+- tests/test_local_stack.py（标准库为主；PDF 测试用可选 pypdf，未安装时 Skip）21 项：**20 通过，1 项 Skip**（B url_check 简体，已知缺口）。
 - 运行：python -X utf8 -B tests/test_local_stack.py -v，或双击「运行测试.cmd」。
-- 覆盖：服务器绑定/HTML/CSP/安全头、Host/Origin/类型、错误路径/方法、空/坏 JSON/2000/2001、四等级契约、is_mock/voice_text、caution、XSS/PII、Unicode/重复、前端自包含/无外链/演示/语音/隐私/字号记忆、Motion 内联/reduced-motion/Cksunandh 选中片契约、家人守護卡安全/下载契约、启动入口。
-- 动效专项（浏览器）：首页/结果/守护人错峰帧序列；Cksunandh 风格选中片「標準→大」X 约 4→20→42→59→69→68→64px（约 +5px 过冲后回收）、宽 52→44px；字号回弹 0.88→1.12→1（峰值约 1.143、上提约 2.2px、500ms 后清除 transform）；浅色/深色按钮波纹可见且 520ms 后清除；键盘 Enter 触发滑动+回弹且不产生波纹；reduced-motion 无位移/弹动/波纹、选中片立即到位；无 console/pageerror；无外部请求。
-- 空白 body → 413；错误 Host/Origin/Content-Type/路径 → 403；空/空白/非字符串/超长 → 400；均无 5xx。
+- 覆盖：服务器绑定/HTML/CSP/安全头、Host/Origin/类型、错误路径/方法、空/坏 JSON/2000/2001、四等级契约、is_mock/voice_text、caution、XSS/PII、Unicode/重复、前端自包含/无外链/演示/语音/隐私/字号记忆、Motion 内联/reduced-motion/Cksunandh 选中片契约、家人守護卡安全/下载契约、文件上传/指南/目录/动作提示契约、`/scan-document`（TXT caution/无原文、长文件分段、DOCX、PDF、坏输入）、启动入口。
+- 动效专项（浏览器）：首页/结果/守护人错峰帧序列；Cksunandh 风格选中片「標準→大」X 约 4→20→42→59→69→68→64px（约 +5px 过冲后回收）、宽 52→44px；字号回弹 0.88→1.12→1（峰值约 1.143、上提约 2.2px、500ms 后清除 transform）；浅色/深色按钮波纹可见且 520ms 后清除；键盘 Enter 触发滑动+回弹且不产生波纹；上传示范帧 80ms 13%、180ms 24%、350ms 41%、650ms 59%、900ms 100%、约 1.4s 出结果；拖放时 `is-dragging` 与「放開即可讀取文件」；减少动态正常页无提示，按「按此播放」重新载入后回弹 1.143；无 console/pageerror；无外部请求。
+- 空白 body → 413；错误 Host/Origin/Content-Type/路径 → 403；空/空白/非字符串/超长 → 400；均无 5xx；坏文件/坏 base64 → 400，文件超 5MB → 413。
 
 4.2 浏览器（Chrome 159 无头 + Edge 159 复测）
-- 已通过：字体加载、三档字号与刷新记忆、深色与记忆、初始 Tab（导航→三档→Switch→输入框）、四示例、自填、空白、加载/取消、失败恢复、结果返回/再检查、守护提示/空态/清除、帮助开关/Esc/焦点返回、390/320/760/1280 无横向溢出、结果/守护/说明框/空态特大字、所有可见控件 ≥44px、键盘 Space 切换字号与深色、焦点可见。
+- 已通过：字体加载、三档字号与刷新记忆、深色与记忆、初始 Tab（导航→三档→Switch→文件方框→示範文件→输入框）、四示例、自填、空白、加载/取消、失败恢复、结果返回/再检查、守护提示/空态/清除、帮助开关/Esc/焦点返回、390/320/760/1280 无横向溢出、结果/守护/说明框/空态特大字、所有可见控件 ≥44px、键盘 Space 切换字号与深色、焦点可见。
+- 文件上传/指南：示范 68 字 → 高度可疑 + 文件标记 + 守護提示/卡；中文 PDF 53 字 → 高度可疑；英文 PDF 90 字 → 正常；拖放 TXT 21 字 → 需要核實；`.exe` 被拒；指南 8 節、標題/內容/目錄 hover、點擊跳轉與 active、Esc/外部點擊收起、手機目錄展開；320 大特字導覽換行且 `scrollWidth=320`；無 pageerror。
 - 家人守護卡：高风险/正常/caution 三态预览与下载一致；文件名 `zfxj_guardian_card.txt`；608/841/525 B；无原文片段、无 URL、无证据/工具/限制；18222 只出现一次；caution 有「系統原本判斷：暫未發現明顯風險」；正常不写「安全」；无自动网络请求；预览/下载按钮 54px（320 特大 60px）；320/390 无横向溢出；下载状态 `aria-live` 显示「已開始下載」。
 - 演示模式：结果页显示「演示模式 · 以下為模擬結果」（role=note），深色下可见；is_mock 现在从后端返回，不再只藏在折叠限制。
 - 语音：高风险管理结果显示 A 的 voice_text「呢個訊息好可疑，唔好撳連結，唔好過數。」；caution 用固定「先唔好過數，用原本嘅電話號碼搵返屋企人。」；无粤语声音时回退文字。TTS 只选 localService，无外部请求。
-- 隐私/安全：localStorage 只有 zfxj-text-size / zfxj-theme；无外部 a[href]/img；XSS 尝试（<img onerror>）无 img、window.__xss=null；原值不在响应；无 pageerror；取消保留输入。
-- 页面高度：首页 1280×1013（特大 1108，深色 1013）；高风险 1280×1732（深色 1280×1732）；正常 1280×1661；手机首页 390×1038（特大 1214）；手机高风险 390×1999；320 特大首页 320×1522、320 特大高风险 320×3249；守护页 900 视口锚底。结果页增量来自家人守護卡预览与下载，不是装饰。
-- 动效：按压波纹、错峰进入、Cksunandh / Galaxy Toggle Switch 改装的选中片滑动与字号回弹（详见 动效说明.txt）；`prefers-reduced-motion` 下无位移/弹动/波纹；不影响输入、焦点、字号记忆与 44px 触控。
-- Edge 159 复测：Motion 正常；特大回弹峰值约 1.128；选中片滑动与刷新保持正常；家人守護卡下载/预览、320/390 无溢出；无 console/pageerror。
-- Taste Skill 2.6 `look.mjs --kind dashboard --full`（1440/390/1024/768/320）返回 "No findings in these samples"；见 `Taste×Impeccable自检记录.txt`。
-- 页面无外部请求；Impeccable 检测器文件 0 findings；桌面/手机 URL 各有 1 条 `bounce-easing` advisory（用户明确要求弹动，知情保留；其余 0）。
+- 隐私/安全：localStorage 只有 zfxj-text-size / zfxj-theme / zfxj-force-motion；无外部 a[href]/img；XSS 尝试（<img onerror>）无 img、window.__xss=null；原值不在响应；文件扫描不回传原文；无 pageerror；取消保留输入。
+- 页面高度：首页 1280×1266（特大 1434，深色 1266）；高风险 1280×1732（深色 1280×1732）；正常 1280×1661；防騙指南 1280×3841；手机首页 390×1389（特大 1660）；手机高风险 390×2039；320 特大高风险 320×3293；守护页 900 视口锚底。结果页增量来自家人守護卡预览与下载；首页/指南增量来自文件上传与 8 節指南内容，不是装饰。
+- 动效：文件图标落入、提示脉冲、拖近/读取/已读、按壓波纹、错峰进入、Cksunandh / Galaxy Toggle Switch 改装选中片、字号回弹、悬停目录（详见 动效说明.txt）；`prefers-reduced-motion` 正常页不显示提示，减少动态时显示「按此播放」opt-in；不影响输入、焦点、字号记忆与 44px 触控。
+- Edge 159 复测：Motion 正常；特大回弹峰值约 1.128；选中片滑动与刷新保持正常；上传示範（33%→完成→高度可疑）、目录 hover、守護卡下载/预览、320/390 无溢出；无 console/pageerror。
+- Taste Skill 2.6 `look.mjs --kind dashboard --full`（1440/390/1024/768/320）最新复跑返回 "No findings in these samples"；见 `Taste×Impeccable自检记录.txt`。
+- 页面无外部请求；Impeccable 检测器文件 0 findings；桌面/手机 URL 仅 1 条 `bounce-easing` advisory（用户明确要求弹动，知情保留；`monotonous-spacing` warning 已修掉，0 warning）。
 
 4.3 队内主线（Round 2，2026-12-29 复跑）
 - 72 个指定测试：C 18/18；D smoke 5/5；D preflight 8/8；check_agent_ui 7/7；B 18/18；A 16 项中 1 项 CLI stdout 捕获 error（带 -X utf8 时；去掉 -X utf8 后 16/16；直接 `python -m agent.cli --sample` 正常）。总：带 -X utf8 为 71 pass + 1 error，去掉后 72/72。
@@ -103,7 +106,7 @@ P2｜HTTP/边界（未修，低优先）
 - 以上不阻断主流程，列作后续 hardening。
 
 已修复汇总
-演示模式可见（is_mock + 结果页提示）；语音用 A voice_text；隐私覆盖说明；本地 caution 误报收窄；CHECK/UNKNOWN 文案对齐；失败/取消聚焦；守护时间标签；新增 15 项本地测试与运行脚本。
+演示模式可见（is_mock + 结果页提示）；语音用 A voice_text；隐私覆盖说明；本地 caution 误报收窄；CHECK/UNKNOWN 文案对齐；失败/取消聚焦；守护时间标签；新增 21 项本地测试与运行脚本。
 
 六、建议补测/下一步
 1. 先定前端路线：本地 Apple 式前端只作 demo/提案，还是迁移进队内主线？若不用它，设计优势对评委不可见；迁移涉及架构/验收冻结，需 D/团队同意，不建议无声替换。

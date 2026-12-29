@@ -65,14 +65,14 @@
 - 一次只运行少量节点：波纹 1 个；入场 2–3 个；字号按钮 1 个；全部在 0.6s 内结束。
 - Motion 内联 82KB；Cksunandh 组件只用作动效参考/改装，不增加运行库；不新增网络请求；断网仍可用。
 - 不支持 Motion 时：按钮、字号、选中片、波纹、入场都能用；内容默认可见。
-- 测试：`tests/test_local_stack.py` 15 项，14 通过、1 项 Skip（B `url_check` 简体，已知缺口）；本机 Chrome/Edge 实测帧序列、降级、深色、键盘、家人守護卡预览/下载与 390px。
+- 测试：`tests/test_local_stack.py` 21 项，20 通过、1 项 Skip（B `url_check` 简体，已知缺口）；本机 Chrome/Edge 实测帧序列、降级、深色、键盘、家人守護卡预览/下载、上傳動效、PDF 與目錄 hover，以及 390px。
 
 五、实测记录（本机 Chrome，1280×900；Motion 12.23.26）
 - 选中片初始：标准 52px 宽，transform `translateX(4px)`；大 44px 宽，`translateX(64px)`；特大 64px 宽，`translateX(116px)`；选中按钮背景透明，由选中片承担。
 - 标准→大：0/40/90/140/200/280/380/520ms 的选中片 X 约 4→4→20→42→59→69→68→64px，到位前约 +5px 过冲后回收；宽度 52→50→47→45→43→43→44px。
 - 回弹：0/40/90/140/200/280/380/520ms 的 scale 约 0.885→0.910→1.028→1.120→1.143→1.121→1.005→0.998；y 约 0→-0.25→-1.24→-2.00→-2.19→-2.01→-0.08→0；结束后 transform none。
 - 鼠标按下：字号按钮内出现 1 个 ripple；松开后选中片与回弹运行；键盘 Enter：触发回弹与选中片滑动，ripple 0。
-- 深色：选中片 `rgb(72,72,74)`，按钮背景透明；深色预览见 12 张预览图。
+- 深色：选中片 `rgb(72,72,74)`，按钮背景透明；深色预览见 13 张预览图。
 - Reduced motion：字号切换后按钮 transform none、ripple 0、选中片 transition 1e-06s；无 pageerror。
 - 390px：字号条宽约 174px，无横向溢出；320px 预览另行复测。
 - **Microsoft Edge 159**：Motion 正常加载；特大回弹峰值约 1.128、上提约 2.07px；选中片 X 约 4→53.5→83.7→123.6→126.0→116px；刷新后仍为特大（25px），选中片停在 116px/64px 宽；无 console/pageerror。
@@ -85,3 +85,22 @@
 - 没有为动效增加依赖到根 requirements；Motion 已内联在静态 HTML；Cksunandh 仅作 MIT 动效参考/改装，不复制其完整组件。
 - 家人守護卡不是动效；它只新增下载按钮的波纹反馈（与 primary 同机制），不加入场/弹跳/自动发送/网络请求。
 - 没有把 Cksunandh 的 loader/tooltip/input/form 硬塞进字号控件；语义不合适，按“看着哪个合适就用哪个”只选 Toggle Switch。
+
+七、Round 3 追加（2026-12-29 深夜）：按视频复刻上传动效 + 防騙指南/懸停目錄
+- 参考视频：`67b9e168d520896830d7f481fcc68194.mp4`，592×1280、11.7 秒。可见动画：白色胶囊「Drop file to upload」+ PDF 图标 → 拖近「Release to upload」虚线 → 放手显示档名与 13% → 100% → 绿色「✓ Uploaded」。视频底部代码是 `StatCard`（framer-motion/lucide）示例，与上传按钮无关；没有抄用或加入假统计卡。
+- 本工具的上传区（首頁）：
+  - 入場：文件图标落下（`file-drop-in` 0.62s）+ 方框提示脉冲（`drop-hint` 1.15s，一次，不循环）；让页面加载即见到动效。
+  - 拖近：方框变虚线绿边、放大 1.012、图标上移旋转；文件 chip 显示「放開」；文案「放開即可讀取文件」。
+  - 讀取：绿色方框、白字、文件 chip 显示真实档名、百分比与底部进度条；文案「正在讀取及檢查文件…」+「只在這個工具處理，不會上載」；进度从 0→约 59%（650ms）→ 100%（约 900ms），最少显示 900ms；完成后保持「已讀取文件」约 480ms 再进结果（约 1.4s）。
+  - 结果：文档标记「文件檢查：檔名 · 格式 · 已读字数 · 分段数」；不显示原文；文档作为 `data-enter` 多一条 stagger。
+  - 失败：紅邊、錯誤文案、2.6s 後回到 idle；不假装成功。
+  - 示範：「冇文件？用虛構示範文件試一次」会建立 `虛構示範文件.txt`，真正 POST `/scan-document` 并出结果（68 字→高度可疑），不是假动画。
+  - 文案不写 Uploaded/已上载；本工具是本地读取/检查，不上载。
+- 防騙指南/目錄：
+  - 新增 8 節指南；桌面右侧 `hover-toc` 悬停或键盘聚焦展开（0.18s opacity/0.22s back-out），点击触发/外部点击/Esc 收起；手机静态位置按「目錄」展开；IntersectionObserver 标示当前章节。
+  - 目录只做导航，不打开外部链接；指南非完整清单；无假统计/假来源。
+- 減少動效：
+  - 正常电脑（无 reduce）：不显示提示、动效照常。
+  - 系统 reduce：显示「系統已停用動效 · 按此播放」；按一次写 `zfxj-force-motion` 并 reload；head 在 Motion 载入前覆写 reduced 判断，CSS 用 `html:not(.force-motion)` 限定；回弹/上传仍选项式生效。修掉 `.motion-note[hidden]` 被作者 CSS 覆盖正常也显示提示的 bug。
+- 驗證：静态 21 项（20 通过、1 Skip）；Chrome/Edge；320/390 无横向溢出；Taste 五宽度 No findings；Impeccable 文件 0 findings、URL 仅 bounce advisory（monotonous-spacing 已修）；13 张预览图（新增防騙指南预览）。
+- 边界：不做截图 OCR；PDF 扫描图片/密码保护/特殊字型可能读不出；真实上传到云/真实模型/真实家庭通知均未实现；Demo 仍未录。
