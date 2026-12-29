@@ -53,3 +53,4 @@ D 使用 Codex 编写[跨模块检查](../tests/e2e/check_agent_ui.py)，独立�
 - C 模块 PR #21 在 `e6075dc` 追加：转帐 caution 安全网、家人守护卡、18 项 C 测试、三张截图与 README；P0 根因仍在 A。
 - 毛楚涵本人于 2026-12-29 确认姓名写法；仓库文本、三版提案 PPTX/PDF 及新增材料中的旧误写姓名已全部更正为 `毛楚涵`，并补记姓名确认状态。
 - C 的材料补齐：一页 PPT 素材（`deliverables/C_模块一页素材_毛楚涵.pptx` / `.pdf`）与个人职责 PDF；Demo 录制/剪辑仍未开始。
+- C 的 Apple 式静态原型与设计/审查文档以 `design/apple-prototype/` 归档（PR #22，设计稿，非主线）；主线仍为 Streamlit。是否采用由 D/团队决定。
