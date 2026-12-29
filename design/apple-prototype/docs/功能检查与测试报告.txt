@@ -5,7 +5,7 @@
 
 **Round 3 更新（2026-12-29 晚，C 模块）**：全仓库姓名统一为「毛楚涵」；9 个文本文件、3 个提案 PPTX 与 3 个 PDF 已更正/重生成；新增 C 一页 PPT 素材与个人职责 PDF（`deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf`）；commit `06d865c` / `141a10e`。C 18/18、D 5/8/7 复测通过；Demo、真机/读屏/长者测试仍未开始。
 
-**Round 4 更新（2026-12-29 晚，第三版动效）**：内联 Motion 12.23.26（MIT）；新增按压波纹、错峰进入、Cksunandh / Uiverse Galaxy Toggle Switch 改装的字号选中片滑动与明显回弹（0.88→1.12→1，峰值约 1.14，500ms；上一版 5% 太轻）；reduced-motion 下只保留短淡入，无位移/弹动/波纹。本地黑盒测试 21 项（20 通过、1 Skip）；浏览器帧序列/深色/键盘/390px 实测通过；HTML 约 506KB；`动效说明.txt` 记录选型与参数。设计档案同步到 PR #22（design/apple-prototype）。
+**Round 4 更新（2026-12-29 晚，第三版动效）**：内联 Motion 12.23.26（MIT）；新增按压波纹、错峰进入、Cksunandh / Uiverse Galaxy Toggle Switch 改装的字号选中片滑动与明显回弹（0.88→1.12→1，峰值约 1.14，500ms；上一版 5% 太轻）；reduced-motion 下只保留短淡入，无位移/弹动/波纹。本地黑盒测试 21 项（20 通过、1 Skip）；浏览器帧序列/深色/键盘/390px 实测通过；HTML 约 512KB；`动效说明.txt` 记录选型与参数。设计档案同步到 PR #22（design/apple-prototype）。
 
 **Round 5 更新（2026-12-29 深夜，Taste Skill × Impeccable 自检 + 家人守護卡）**：下载 Taste Skill 2.6（`design-taste-frontend`，Leonxlnx/taste-skill，MIT）并运行 `look.mjs --kind dashboard --full`（1440/390/1024/768/320），返回 "No findings in these samples"；结合 Impeccable 复核，最大缺口是静态版没有家人守護卡（C 主线已有）。本轮已补：预览 + 用户下载，只含风险提示/下一步/热线，不含原文、个人资料、来源链接、证据/工具/限制；caution 保留 A 原判；下载不自动发送；测试 21 项（20 通过、1 Skip）；浏览器实测下载 608/841/525 B，无原文/URL/证据，18222 一次；320/390 无溢出；无外部请求。记录见 `Taste×Impeccable自检记录.txt`。
 

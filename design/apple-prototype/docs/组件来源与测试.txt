@@ -1,6 +1,6 @@
 智赋香江 离线版 V2 · 前端第三版  |  2026-12-29
 
-前端文件 app/index.html 为单文件内嵌 CSS/JS、字体与 Motion 动效库（当前约 506KB）；后端沿用 app/serve.py、agent、ui、tools、data，并新增 `app/document_scan.py`（文件抽取/分段扫描）；PDF 解析使用可选 `pypdf`（BSD-3-Clause，本机 7.4.2；未安裝时 PDF 停用，TXT/DOCX 不受影响；`app/requirements-document.txt`）；前端内联 Motion 12.23.26（MIT），字号选中片参考 Cksunandh / Uiverse Galaxy Toggle Switch（MIT，未整体复制），均不联网。app/serve.py 的 CSP 仅新增 font-src data:，其余安全头不变。原版、第一轮优化版、第二轮精修版分别保留在 CLYM-V2、CLYM-V2-优化版、CLYM-V2-精修版。
+前端文件 app/index.html 为单文件内嵌 CSS/JS、字体与 Motion 动效库（当前约 512KB）；后端沿用 app/serve.py、agent、ui、tools、data，并新增 `app/document_scan.py`（文件抽取/分段扫描）；PDF 解析使用可选 `pypdf`（BSD-3-Clause，本机 7.4.2；未安裝时 PDF 停用，TXT/DOCX 不受影响；`app/requirements-document.txt`）；前端内联 Motion 12.23.26（MIT），字号选中片参考 Cksunandh / Uiverse Galaxy Toggle Switch（MIT，未整体复制），均不联网。app/serve.py 的 CSP 仅新增 font-src data:，其余安全头不变。原版、第一轮优化版、第二轮精修版分别保留在 CLYM-V2、CLYM-V2-优化版、CLYM-V2-精修版。
 
 设计依据
 - GitHub emilkowalski/skills 的 apple-design（MIT）：即时反馈、克制、触控目标、可读性、减少动态；字号/字重/行距成套的层级方法。
