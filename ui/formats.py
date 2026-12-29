@@ -5,12 +5,22 @@ The result shape follows docs/03_TECH_SPEC_DRAFT.md (nine fields).
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from typing import Any
 
 from .texts import (
+    CAUTION_ACTIONS,
+    CAUTION_DETAIL,
+    CAUTION_NOTE,
+    CAUTION_TITLE,
     CONFIDENCE_LABELS,
     EMPTY_INPUT_MESSAGE,
+    HANDOFF_DEMO,
+    HANDOFF_FOOTER,
+    HANDOFF_NOTE,
+    HANDOFF_TITLE,
+    HOTLINE,
     MAX_INPUT_CHARS,
     RISK_COPY,
     SOURCE_TYPE_LABELS,
@@ -146,3 +156,67 @@ def summary_text(result: Mapping[str, Any]) -> str:
 
 def is_mock_result(result: Mapping[str, Any]) -> bool:
     return result.get("is_mock") is True
+
+
+# Narrow C-side safety net for a known A-mock false negative: "change phone /
+# urgent money / transfer / don't call". It mirrors the wording the static
+# prototype uses, without adding a risk level or altering A's result.
+_TRANSFER_RE = re.compile(r"轉[帳賬]|转[账帐]|過數|过数|匯款|汇款|轉錢|转钱|借錢|借钱")
+_CHANGE_RE = re.compile(
+    r"(?:換|换)(?:咗|左|了)?.{0,6}(?:電話|电话|號碼|号码|號|号)"
+    r"|新(?:電話|电话|號碼|号码|號|号)|轉用新|转用新"
+)
+_URGENT_RE = re.compile(
+    r"急住|好急|急用|急需|盡快|尽快|立即|馬上|马上|快啲|唔好打|唔好打電話"
+    r"|保密|秘密|唔好話|不要告訴|唔好講"
+)
+
+
+def caution_should_show(text: str | None, result: Mapping[str, Any]) -> bool:
+    """Show the transfer caution only on a low A judgement plus a narrow pattern.
+
+    This is a UI supplement, not a fifth risk level. A's original judgement is
+    still rendered below the caution card and remains the source of truth.
+    """
+    if normalize_risk_level(result.get("risk_level")) != "NO_OBVIOUS_RISK":
+        return False
+    if not isinstance(text, str):
+        return False
+    return bool(
+        _TRANSFER_RE.search(text)
+        and (_CHANGE_RE.search(text) or _URGENT_RE.search(text))
+    )
+
+
+def handoff_card(result: Mapping[str, Any], *, caution: bool = False) -> str:
+    """Build a safe, user-initiated family card without the original message.
+
+    Deliberately receives no input text, evidence details or links. The elder
+    decides whether to download/share it; the tool never sends it.
+    """
+    level = normalize_risk_level(result.get("risk_level"))
+    lines = [f"智賦香江｜{HANDOFF_TITLE}"]
+    if is_mock_result(result):
+        lines.append(HANDOFF_DEMO)
+    lines.append("")
+    if caution:
+        lines.append(f"風險提示：{CAUTION_TITLE}")
+        lines.append(CAUTION_DETAIL)
+        steps = list(CAUTION_ACTIONS)
+    else:
+        # Keep the family card short: use the reviewed heading only. The full
+        # risk sentence stays in the main result card; the steps below carry
+        # the action. This also avoids repeating the same paragraph twice.
+        short_risk = risk_copy(level).split("。", 1)[0]
+        lines.append(f"風險提示：{short_risk}")
+        steps = recommendations(result)[:3]
+    if steps:
+        lines.append("")
+        lines.append("下一步：")
+        lines.extend(f"{index}. {step}" for index, step in enumerate(steps, 1))
+    if caution:
+        lines.extend(["", CAUTION_NOTE])
+    elif not any("18222" in step for step in steps):
+        lines.extend(["", HOTLINE])
+    lines.extend(["", HANDOFF_NOTE, HANDOFF_FOOTER])
+    return "\n".join(lines)

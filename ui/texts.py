@@ -85,3 +85,35 @@ SECTION_ACTIONS = "你可以咁做"
 SECTION_LIMITS = "需要留意"
 SECTION_TOOLS = "工具狀態（本次）"
 SECTION_VOICE = "粵語短提示"
+
+# C-side safety net for a known A-mock false negative. This does not add a
+# risk level or change A's nine-field result: the original A judgement stays
+# visible, and the interface adds a narrow "verify before transferring" notice.
+CAUTION_LABEL = "介面補充提醒"
+CAUTION_TITLE = "轉帳前請先核實"
+CAUTION_DETAIL = (
+    "訊息同時涉及轉帳和催促或換號。請先暫停轉帳，用原有電話號碼聯絡對方；"
+    "唔好按訊息提供的新號碼回撥，亦唔好交出驗證碼。"
+)
+CAUTION_NOTE = (
+    "系統原本判斷：暫未發現明顯風險。這是介面額外提醒；請先核實，再決定是否轉帳。"
+    "如有疑問，可致電防騙易熱線 18222。"
+)
+CAUTION_ACTIONS = (
+    "用原有通訊錄致電對方，確認身分及借款原因。",
+    "請勿按訊息提供的新號碼回撥，亦不要交出驗證碼。",
+)
+
+# User-initiated handoff card: the elder downloads or shows this to family.
+# It intentionally contains only the risk notice, next steps and hotline; no
+# original message, PII, raw evidence or external links.
+HANDOFF_TITLE = "家人守護卡"
+HANDOFF_SECTION = "家人守護卡（可下載）"
+HANDOFF_BUTTON = "下載家人守護卡（.txt）"
+HANDOFF_DEMO = "【演示模式】以下為模擬結果，並非真實分析。"
+HANDOFF_NOTE = (
+    "只含風險提示、下一步和熱線，不含你貼上的原文或個人資料；"
+    "由你決定是否下載或轉交，工具不會自動發送。"
+)
+HANDOFF_FOOTER = "此卡只供你與家人參考，不能代替報警或專業意見。"
+HOTLINE = "防騙易熱線 18222"

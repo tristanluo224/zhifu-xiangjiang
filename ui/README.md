@@ -2,11 +2,12 @@
 
 **範圍：** `app.py`、`ui/`、`voice/`、`tests/test_ui.py`。本輪把 Streamlit 頁面接到 A 的 `agent.analyze_message(text)`，不再用固定結果；`ui/mock_data.py` 只用於預填虛構示例和保存形狀／等級夾具。沒有 Key 時由 A 的 Mock provider 跑通九字段結果；A 的 PR #18 合併後，mock 路徑亦會執行 B 的離線工具。A 的 PR #20 已把 A 的繁體文案與 2000 字上限對齊；C 的 PR #19 已合併到主線。
 
-## 交接狀態（2026-12-29，e91bf5b）
+## 交接狀態（2026-12-29，round 2，e91bf5b）
 
-- C 的 PR #19 已合併；本分支在同一個主線基線收口交接內容：重拍截圖、重生成高風險語音樣本、更新本 README，並修正 A 文案對齊後風險卡出現的重複摘要。
-- C 已完成：A 的 2000 字上限對齊、A 的繁體文案、C 截圖、C 語音樣本與 C 交接文件。
-- 尚待他人：B 的 `tools/url_check.py` 摘要仍有簡體；B/D 需要對齊 5 條 `expected_evidence_types`（見下方回歸結果）；D 需要更新正式測試報告、提案與驗收；正式 Demo 錄影及字幕對時由 C/D 完成。
+- C 的 PR #19 已合併；本分支收口交接內容，並在本輪（round 2）加入：**轉帳 caution 安全網**與**家人守護卡（可下載）**，重拍截圖、更新測試與本 README。
+- C 已完成：A 的 2000 字上限對齊、A 的繁體文案、C 截圖、C 語音樣本、C 交接文件；round 2 的 caution 安全網、家人守護卡與 18 項 C 測試。
+- **P0 根因仍在 A**：A 的 mock 仍把「換號＋急用錢＋轉帳＋唔好打」判為 `NO_OBVIOUS_RISK`、`guardian_alert=false`。C 的 caution 只是介面二審，會保留並顯示 A 原判；它不新增風險等級、不觸發模擬守護人，也不能取代 A 的規則修正。
+- 尚待他人：**A** 修 P0 風險規則；**B** 修 `tools/url_check.py` 與 `tools/official_lookup.py` 摘要簡體；**B/D** 對齊 5 條 `expected_evidence_types`；**D** 更新正式測試報告、提案、狀態文件與驗收；正式 Demo 錄影及字幕對時由 C/D 完成。
 - 2000 字口徑：A 按原文長度驗，C 先 `strip()` 再驗；接近上限且含首尾空白時提示可能不同，D 已列入文案複核。
 
 ## 啟動
@@ -25,15 +26,18 @@ python -m venv .venv
 - `MODEL_PROVIDER=mock`（預設）時 A 返回 `is_mock=true`，結果上方顯示「演示模式，以下為模擬結果」；若日後配置真實 provider 且返回 `is_mock=false`，該橫幅不會出現。mock 路徑會跑 B 的離線工具，頁面會如實顯示 `success`／`failed`／`not_run` 和工具證據。
 - 工具以 A 返回的 `tool_status` 顯示：`success` 顯示「已完成」，`failed` 顯示「今次未能完成檢查」，`not_run` 顯示「未執行」。成功但沒有對應證據時顯示「本地資料未有相符記錄 / 本地清單未匹配」，不當成安全。
 - 只有 `risk_level=HIGH` 且 `guardian_alert=true` 才顯示模擬守護人卡片；不會發送通知。
+- 若 A 判 `NO_OBVIOUS_RISK`，但輸入命中窄的「轉帳＋換號／催促」pattern（例如「換咗電話、急住用錢、立即轉帳、唔好打嚟」），結果最上方會先顯示「轉帳前請先核實」的介面補充提醒；A 的原始判斷仍顯示在下方，不會被改寫，也不會觸發模擬守護人。誤報測試覆蓋「唔急」「換領會員證」等例子。
+- 結果最下方是「家人守護卡（可下載）」：只含風險提示（caution 時用核實提醒）、下一步與熱線，不含原文、個人資料、來源連結或證據細節；標明演示模式；由使用者下載或轉交，工具不會自動發送。
 - 空白輸入顯示「請先貼上訊息」，超過 2000 字顯示「訊息太長，請分段檢查」。C 與 A 都已設 2000 字上限；C 先去除首尾空白再驗，A 按原文長度驗，靠近上限且含首尾空白時提示可能不同。頁面不含 OCR、真實連結存取或自動攔截。
 
 ## 後端接入現況
 
-- `ui/backend.py::analyze_text()` 調用 A 的 `agent.analyze_message(text)` 並取其 `to_dict()`；C 不自行新增風險等級或九字段以外的介面欄位。
+- `ui/backend.py::analyze_text()` 調用 A 的 `agent.analyze_message(text)` 並取其 `to_dict()`；C 不自行新增風險等級或九字段以外的後端欄位。round 2 的 caution 與家人守護卡都是由 A 的結果與介面規則衍生，不改 A 的 JSON、不新增風險等級、不寫回後端。
 - A 的 PR #18 已合併到主線：在 mock／無 Key 下，`analyze_message` 會調用 B 的三個離線工具。高風險示例的 `tool_status` 為三個 `success`，並帶有 `scam_db`、`url_check`、`official_source` 證據和來源鏈接；C 頁面按 A 實際回傳顯示，沒有硬編「已完成」。
 - A 的 PR #20 已把 `summary`、`recommendations`、`limitations`、`voice_text` 與系統提示詞對齊為繁體；高風險與正常示例的大字文案和 A 的 `summary` 現時相同。`_risk_card()` 只在 A 的 `summary` 與大字文案不同時才顯示「系統摘要」，避免同一結論出現兩次；相同時只顯示一次，不同時兩者都保留。B 的 `url_check` 摘要仍有簡體（如「共检测到 1 个网址/域名…」），需要 B 修正；C 不自行改 B 的輸出。
 - `DEMO_SCENARIOS[...].result` 是空工具集／舊回歸用的形狀與等級夾具，不是目前預設後端的實際輸出；介面不會直接渲染這些固定結果。預設後端的結果由 `analyze_message` 生成，包含真實工具證據。
 - 結果版面把 A 的 `summary` 收進大字風險卡；若與大字文案不同，才以「系統摘要」補充，避免同一結論重複出現；以下才展開證據、建議、限制、工具狀態、語音和守護人提示。語音區會顯示「只會讀出上方短提示；播放需要聯網及外部語音服務」。
+- round 2：caution 提醒在風險卡之前；當 A 原判為 `NO_OBVIOUS_RISK` 時，A 的綠色卡仍會出現，caution 卡明示「系統原本判斷：暫未發現明顯風險」。家人守護卡在結果最下方；下載按鈕為 `c_download_handoff`，`zfxj_guardian_card.txt`；不含原文、個人資料、來源連結或證據細節。
 
 ## 語音
 
@@ -46,12 +50,13 @@ python -m venv .venv
 - 本機已用 `edge-tts` 7.4.2 重生成目前 A 的高風險 `voice_text`：「呢個訊息好可疑，唔好撳連結，唔好過數。」（27,792 bytes）；[voice/sample_high.mp3](../voice/sample_high.mp3) 已對應這句短提示，供離線示範備份。頁面按鈕仍會即時合成。
 - 合成設有 30 秒逾時；尚未進行實機錄音與 Demo 剪輯；正式錄影由 C 按 D 的腳本及字幕處理。
 
-## 截圖（e91bf5b + C 摘要去重）
+## 截圖（e91bf5b + C round 2）
 
-- [ui/screenshots/mock_high.png](screenshots/mock_high.png)：目前高風險示例（三項離線工具均已完成，包含本地案例、網址檢查、官方來源證據、演示模式、粵語短提示和模擬守護人卡片；大字風險卡只顯示一次結論）。
-- [ui/screenshots/mock_normal.png](screenshots/mock_normal.png)：目前正常訊息示例（工具成功但未命中時顯示提示，不當成安全；大字風險卡只顯示一次結論）。
+- [ui/screenshots/mock_high.png](screenshots/mock_high.png)：目前高風險示例（三項離線工具均已完成，包含本地案例、網址檢查、官方來源證據、演示模式、粵語短提示、模擬守護人卡片，以及家人守護卡與下載按鈕；大字風險卡只顯示一次結論）。1120×3086。
+- [ui/screenshots/mock_caution.png](screenshots/mock_caution.png)：round 2 轉帳 caution 安全網示例（「換號＋急用錢＋轉帳＋唔好打」）：上方先顯示「轉帳前請先核實」，下方保留 A 原判「暫未發現明顯風險」；家人守護卡採用核實提醒與熱線。1120×3060。
+- [ui/screenshots/mock_normal.png](screenshots/mock_normal.png)：目前正常訊息示例（工具成功但未命中時顯示提示，不當成安全；大字風險卡只顯示一次結論；家人守護卡）。1120×2660。
 
-截圖於 2026-12-29 在本機 Chrome、無 Key 的 Mock 環境擷取，輸入均為虛構；後端文字由 A 提供，B 的網址摘要仍有簡體。截圖對應 `e91bf5b` 加本分支摘要去重。
+截圖於 2026-12-29 在本機 Chrome、無 Key 的 Mock 環境擷取，輸入均為虛構；後端文字由 A 提供，B 的網址摘要仍有簡體。截圖對應 `e91bf5b` 加本分支 C 收口與 round 2；`mock_high.png` 的 C 風險卡與家人守護卡只顯示一次摘要。
 
 ## 自測
 
@@ -60,13 +65,14 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -X utf8 -B tests/e2e/smoke_home.py -v
 ```
 
-本輪復測：C 模組 **14 項**、D 首頁檢查 **5 項**、D 預檢 **8 項**、`check_agent_ui` **7 項**通過（Python 3.13、Streamlit 1.68、無 Key、未使用真實個資）；A 16、B 18 依 D 的 2026-12-29 報告。`tests/e2e/run_regression.py` 仍有 B 樣本 `expected_evidence_types` 5 項差異（T-CHECK-002 缺 `scam_db`；T-NORM-001、002、004、005 缺 `url_check`、`scam_db`），屬 B/D 的測試預期對齊，C 頁面會如實顯示未命中提示。C 未修改 B 的測試資料。
+本輪復測：C 模組 **18/18**；D 首頁檢查 **5/5**、D 預檢 **8/8**、`check_agent_ui` **7/7**；B **18/18**；A 16 項中 1 項 CLI stdout 捕獲 error（帶 `-X utf8` 時；去掉 `-X utf8` 後 16/16，直接 CLI 正常）。指定測試合計 **72 項**：帶 `-X utf8` 為 71 pass + 1 error，去掉後 72/72。`tests/e2e/run_regression.py` 仍有 B 樣本 `expected_evidence_types` 5 項差異（T-CHECK-002 缺 `scam_db`；T-NORM-001、002、004、005 缺 `url_check`、`scam_db`），屬 B/D 的測試預期對齊，C 頁面會如實顯示未命中提示。C 未修改 B 的測試資料。
 
-C 自測新增一項檢查：A 的 `summary` 與大字文案相同時，同一段結論在頁面只出現一次；不同時「系統摘要」必須保留。
+C 自測本輪新增：A 的 `summary` 與大字文案相同時，風險卡只顯示一次；不同時保留「系統摘要」；caution 只在 A 低風險 + 窄 pattern 時出現，保留 A 原判、不觸發守護人；家人守護卡不含原文／連結／證據、演示模式有標示、下載可按。實際瀏覽器下載檔名 `zfxj_guardian_card.txt`，內容 578 bytes，無原文。
 
-## 尚未完成／下一步
+## 尚未完成／下一步（不含 Demo）
 
-- 正式 Demo 錄影與剪輯（D 的 2–3 分鐘腳本、31 條字幕需與錄音對時）。
-- B 修正 `tools/url_check.py` 摘要簡體。
-- B/D 對齊 5 條證據預期並復跑 `run_regression.py` 至 0/19；D 更新 TEST_REPORT／提案／提交清單。
-- 2000 字首尾空白口徑由 D 確認。
+- **A（根因）**：補「換號＋急用錢＋轉帳＋唔好打」風險規則與測試；C 的 caution 只是安全網。A 另有 CLI 測試的 Windows `-X utf8` 捕獲環境問題。
+- **B**：修 `tools/url_check.py` 與 `tools/official_lookup.py` 的簡體摘要；與 D 對齊 5 條證據預期並復跑 `run_regression.py` 至 0/19。
+- **D**：更新 TEST_REPORT（目前仍寫 C 10/10、主線 ec52071）、00_PROJECT_STATUS、提案截圖與 C round 2 說明、提交清單、貢獻／姓名／學生證明核對；處理 2000 字首尾空白口徑。
+- **C**：等 A 修 P0 後複測 caution 不再需要；若 D 更新提案，加入 `mock_caution.png` / 家人守護卡說明；決定本地 Apple 式靜態版是否作 Demo/提案展示或遷移進主線（遷移需 D/團隊同意）。
+- **團隊**：D review PR #21；C PR #21 合併；決定是否加 CI；真實手機／讀屏／長者任務測試；模型 provider／算力與最終提交（Demo 另列）。

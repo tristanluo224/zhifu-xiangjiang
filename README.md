@@ -54,7 +54,9 @@ python -m venv .venv
 2. 切换到正常通知，再点检查。卡片应消失。也可以选择需核实与无法判断两种场景。
 3. 改写为虚构内容，确认旧结果消失，重新点检查。
 
-[高风险截图](ui/screenshots/mock_high.png) · [正常通知截图](ui/screenshots/mock_normal.png) · [验收与联调](tests/e2e/README.md)
+[高风险截图](ui/screenshots/mock_high.png) · [正常通知截图](ui/screenshots/mock_normal.png) · [转帐 caution 安全网截图](ui/screenshots/mock_caution.png) · [验收与联调](tests/e2e/README.md)
+
+C round 2：结果底部新增「家人守护卡」可下载（只含风险提示、下一步与热线，不含原文/个人资料；不会自动发送）；输入虚构的「换号＋急用钱＋转账＋唔好打」可看到 caution 安全网。A 的 root 风险规则仍待修，详见 [ui/README](ui/README.md)。
 
 文字演示无需联网或密钥。根依赖不含 `edge-tts`。若另装 [语音依赖](voice/requirements.txt)，点击播放会向外部服务发送固定粤语短提示。纯离线演示保留文字提示，不启用联网语音。
 
