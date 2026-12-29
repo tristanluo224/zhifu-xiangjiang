@@ -3,7 +3,7 @@ C 模块 round 2 推进与后续待办（不含 Demo）
 
 **追加更新（2026-12-29 晚）**：C 一页 PPT 素材、全文件姓名统一（毛楚涵）、个人职责 PDF 已完成；PR #21 新增 commit `06d865c`、`141a10e`、`6d6886b`、`b36acb9`（已 push；个人 PDF 见 `deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf` 与 Downloads）。Demo 录制/剪辑、真机/读屏/长者测试仍未开始，已在新增 PDF 中打叉。
 
-**追加更新 2（动效与设计档案）**：第三版新增 Motion 12.23.26（MIT，内联）动效：按压波纹、错峰进入、字号按钮弹动（0.94→1.045→1，420ms）；`prefers-reduced-motion` 下无位移/弹动/波纹；本地测试更新为 14 项（13 通过、1 Skip）；详见 `动效说明.txt`。Apple 式静态原型与全部设计/审查文档已上传为 GitHub `design/apple-prototype/`（PR #22，设计稿，非主线）；C 主线 PR #21 同步记录。
+**追加更新 2（动效与设计档案）**：第三版新增 Motion 12.23.26（MIT，内联）与 Cksunandh / Uiverse Galaxy Toggle Switch（MIT）改装动效：按压波纹、错峰进入、字号选中片滑动（0.45s back-out）、字号按钮明显回弹（0.88→1.12→1，500ms，峰值约 1.14；上一版 5% 太轻）；`prefers-reduced-motion` 下无位移/弹动/波纹；本地测试 14 项（13 通过、1 Skip）；详见 `动效说明.txt`。Apple 式静态原型与全部设计/审查文档已上传为 GitHub `design/apple-prototype/`（PR #22，设计稿，非主线）；C 主线 PR #21 同步记录。
 
 一、Round check 结论
 1. PR #21 已从「C 收口交接」推进到 round 2：新增 commit e6075dc（轉帳 caution 安全网、家人守護卡、测试、截图、README）；PR 状态 OPEN / CLEAN，已请求 tristanluo224 review，尚无 review、无 CI。

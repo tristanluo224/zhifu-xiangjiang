@@ -45,26 +45,29 @@ Lookback：之前哪里不够
    - CHECK / UNKNOWN 文案对齐队内 RISK_COPY；后端失败/取消后恢复输入聚焦；守护时间标签改为「上次高風險檢查」（原「最近一次檢查」易误读）。
    - 新增 tests/test_local_stack.py（14 项黑盒测试；13 通过、1 项因 B 的 url_check 简体摘要而 Skip）与「运行测试.cmd」；浏览器回归继续覆盖全状态。
    - 审计另发现 P0（親友換號借錢被 A mock 判低风险）；本地静态版与队内 C 均已加窄的 caution 安全网（队内见 PR #21 e6075dc），但 A 的根因仍未修。详见「功能检查与测试报告.txt」与「C模块round2推进与后续待办.txt」。
-10. 动效（2026-12-29 追加，Motion 12.23.26 MIT 内联）：
+10. 动效（2026-12-29 追加；Motion 12.23.26 MIT 内联；字号选中片参考 Cksunandh / Uiverse Galaxy Toggle Switch）：
    - 按压波纹：主要按钮、示例、字号、语音按钮；pointerdown 起点扩张淡出；520ms；深色/浅色各用对应 ripple 色；reduced-motion 不产生。
    - 错峰进入：首页 3 块、结果页 3 块、守护人页 2 块；y 6px→0、opacity 0→1、320ms、每项 45ms；不弹跳、不阻塞、只在视图切换时播放；reduced-motion 只留 140ms 淡入。
-   - 字号弹动：被点选的「標準 / 大 / 特大」按钮 scale 0.94→1.045→1、420ms；键盘 Enter 也触发；不抖动整条 segmented、不重播页面入场。
+   - 字号选中片：把 Cksunandh 的 Toggle Switch 滑块节奏（原 0.45s ease）改装成「標準 / 大 / 特大」三档滑动选中片；0.45s back-out、约 +5px 过冲后回收；选中按钮背景改为透明，由选中片承担。
+   - 字号回弹：被点选的「標準 / 大 / 特大」按钮 scale 0.88→1.12→1、上提 2px、500ms；实测峰值约 1.143；上一版约 +5% 太轻，已加大；键盘 Enter 也触发；不抖动整条 segmented、不重播页面入场。
    - 未加滚动视差、循环动画、悬浮位移、入口弹跳、Switch 弹动、帮助弹窗动画；不改布局/焦点/文案/业务逻辑。
-   - 详细参数、选型（Motion / Anime.js / HapticRipple 对比）与实测见「动效说明.txt」；Motion 许可与 SHA 见「第三方许可.txt」。
+   - 选型：Cksunandh 在 Galaxy 的 8 个组件里选 Toggle Switch；不采用 Loader（等待语义）、Tooltip（悬停浮层）、Input/Form（焦点/装饰阴影）。详细参数、候选对比与实测见「动效说明.txt」；Motion 与 Cksunandh 许可见「第三方许可.txt」。
 
 18 点逐项检查
 见同目录「去AI味18点对照.txt」。
 
 字体、动效与许可
 - 字体来源：Noto Sans HK（Google Fonts，SIL Open Font License 1.1），经 @fontsource-variable/noto-sans-hk@6.0.1 取得；按页面与本地后端实际字符做子集（238,576 bytes WOFF2），重命名为 ZFXJ Sans 后以 base64 内嵌在 app/index.html。
-- 动效运行时：Motion 12.23.26（MIT，GitHub motiondivision/motion）UMD 82,149 bytes 内联在 app/index.html；不新增网络请求。按压波纹为本地实现，未复制 HapticRipple 或其他库代码；选型与拒绝理由见「动效说明.txt」。
+- 动效运行时：Motion 12.23.26（MIT，GitHub motiondivision/motion）UMD 82,149 bytes 内联在 app/index.html；不新增网络请求。按压波纹为本地实现，未复制 HapticRipple 或其他库代码；字号选中片参考 Cksunandh 的 Uiverse Galaxy Toggle Switch（MIT，`uiverse-io/galaxy`），滑块节奏改装为三档文字选中片，未整体复制组件；来源与许可见「第三方许可.txt」。
+- Cksunandh 来源：https://github.com/uiverse-io/galaxy/blob/main/Toggle-switches/Cksunandh_massive-firefox-41.html；作者页 https://uiverse.io/Cksunandh；Galaxy 归档 MIT。
 - 不新增网络请求；app/serve.py 的 CSP 只增加 font-src data:。
 - 许可全文与版权说明见「第三方许可.txt」（含 Motion MIT 与 SHA-256）。
 
 设计工具与校验
 - Apple Design Skill（emilkowalski/skills，MIT）：即时反馈、克制、触控目标、可读性、减少动态；字号/字重/行距成套的层级方法。
-- Motion 12.23.26（MIT）：内联；提供 animate / stagger / 回弹曲线；按压波纹与字号弹动由本地 helper 组合；只用 transform/opacity。
-- Impeccable（pbakaus/impeccable）：skill 4.13.21；detector 4.13.22 扫描 app/index.html、桌面 URL、手机 URL 均为 0 findings（exit 0，最终稿复跑）；动效按 animate 指引限制为 3 个有目的的交互。
+- Motion 12.23.26（MIT）：内联；提供 animate / stagger / 回弹曲线；按压波纹、错峰入场与字号回弹由本地 helper 组合；只用 transform/opacity。
+- Cksunandh / Uiverse Galaxy（MIT）：只采用 Toggle Switch 的滑块位移节奏，改装成三档文字选中片；未采用 loader / tooltip / input / form。
+- Impeccable（pbakaus/impeccable）：skill 4.13.21；detector 4.13.22 扫描 app/index.html 为 0 findings；桌面/手机 URL 各有 1 条 `bounce-easing` advisory（exit 0）——这是用户明确要求「弹动」后保留的回弹曲线，不是未发现；其余无问题。动效按 animate 指引限制为少量有目的的交互。
 - Chrome 实测：字体加载、三档字号、字号与深色刷新保持、四示例、自填、空白输入、加载/取消、服务器失败、结果页深色、守护人提示/空态/清除、说明框开关/Esc/焦点返回、初始 Tab 顺序、390/320/760/1280 无横向溢出；所有可见控件 ≥44px；页面无外部请求；动效帧序列、深色波纹、键盘触发、reduced-motion 与 390px 结果页另测通过。
 - 页面高度：首页 1280×1013（特大 1280×1108，深色 1280×1013）；高风险结果 1280×1083（深色 1280×1083）；正常结果 1280×983；手机首页 390×1038（特大 390×1214）；手机高风险结果 390×1183；320 特大首页 320×1522、320 特大高风险 320×1723；守护人页在 900px 视口下页脚锚底。
 

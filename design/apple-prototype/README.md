@@ -29,7 +29,7 @@ python -X utf8 -B app\serve.py
 - 只绑定 `127.0.0.1`；不上传原文；不带真实 API Key。
 - 当前是 Mock 后端；结果页会显示「演示模式 · 以下為模擬結果」。
 - 已实现：四示例、自填、三档字号、深色、加载/取消/失败恢复、风险/证据/工具状态、转帐 caution、模拟守护人、说明限制。
-- 动效：按压波纹（主要按钮/示例/字号/语音）、错峰进入（首页 3 / 结果 3 / 守护人 2）、字号按钮短促弹动（0.94→1.045→1，420ms）；Motion 12.23.26（MIT，内联）；`prefers-reduced-motion` 下只留 140ms 淡入；详见 `docs/动效说明.txt`。
+- 动效：按压波纹（主要按钮/示例/字号/语音）、错峰进入（首页 3 / 结果 3 / 守护人 2）、**选中的字号**选中片滑动 + 明显回弹（0.88→1.12→1、上提 2px、500ms，峰值约 1.14）；选中片节奏参考 **Cksunandh / Uiverse Galaxy** 的 Toggle Switch（MIT，`Cksunandh_massive-firefox-41.html`）改装，不是整体复制；Motion 12.23.26（MIT，内联）驱动波纹/入场/回弹；`prefers-reduced-motion` 下只留 140ms 淡入、选中片立即到位；详见 `docs/动效说明.txt`。
 - 语音只读 A 的 `voice_text`，使用浏览器本地粤语声；没有粤语声时回退文字。
 - **本目录没有家人守護卡**：该功能在 C 主线 Streamlit（PR #21）里；静态设计稿未实现，不把主线功能写成这里已有。
 
@@ -66,8 +66,8 @@ python -X utf8 -B tests\test_local_stack.py
 | 代码 | `ui/`、`voice/`、`tests/test_ui.py` | `app/`、`tests/test_local_stack.py` |
 | 验收 | D 的 5/8/7 项 + C 18 项 | 本地 14 项（13 通过/1 Skip） |
 | 家人守護卡 | 有（可下載、不自動發送） | 無（未實現） |
-| 動效 | 無（本輪未改 Streamlit） | Motion 12.23.26：波紋 / 錯峰 / 字號彈動 |
+| 動效 | 無（本輪未改 Streamlit） | Cksunandh 選中片 + Motion：波紋 / 錯峰 / 字號回彈 |
 | 状态 | PR #21 待 D review / merge | 设计档案，待决定是否采用 |
 
-字体：Noto Sans HK（SIL OFL 1.1）子集，重命名 ZFXJ Sans，内嵌于 `index.html`；动效：Motion 12.23.26（MIT，内联）；许可与版权见 `docs/第三方许可.txt`。
+字体：Noto Sans HK（SIL OFL 1.1）子集，重命名 ZFXJ Sans，内嵌于 `index.html`；动效：Motion 12.23.26（MIT，内联）+ Cksunandh / Uiverse Galaxy Toggle Switch（MIT，改装）；许可与版权见 `docs/第三方许可.txt`。
 

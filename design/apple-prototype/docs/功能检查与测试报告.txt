@@ -5,7 +5,7 @@
 
 **Round 3 更新（2026-12-29 晚，C 模块）**：全仓库姓名统一为「毛楚涵」；9 个文本文件、3 个提案 PPTX 与 3 个 PDF 已更正/重生成；新增 C 一页 PPT 素材与个人职责 PDF（`deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf`）；commit `06d865c` / `141a10e`。C 18/18、D 5/8/7 复测通过；Demo、真机/读屏/长者测试仍未开始。
 
-**Round 4 更新（2026-12-29 晚，第三版动效）**：内联 Motion 12.23.26（MIT）；新增按压波纹、错峰进入、字号按钮短促弹动；reduced-motion 下只保留短淡入，无位移/弹动/波纹。本地黑盒测试 14 项（13 通过、1 Skip）；浏览器帧序列/深色/键盘/390px 实测通过；HTML 约 459KB；`动效说明.txt` 记录选型与参数。设计档案同步到 PR #22（design/apple-prototype）。
+**Round 4 更新（2026-12-29 晚，第三版动效）**：内联 Motion 12.23.26（MIT）；新增按压波纹、错峰进入、Cksunandh / Uiverse Galaxy Toggle Switch 改装的字号选中片滑动与明显回弹（0.88→1.12→1，峰值约 1.14，500ms；上一版 5% 太轻）；reduced-motion 下只保留短淡入，无位移/弹动/波纹。本地黑盒测试 14 项（13 通过、1 Skip）；浏览器帧序列/深色/键盘/390px 实测通过；HTML 约 461KB；`动效说明.txt` 记录选型与参数。设计档案同步到 PR #22（design/apple-prototype）。
 
 一、结论（先看这 5 条）
 1. 本地静态版从前端到后端已跑通；共同后端文件（agent/ui/tools/data/privacy/schemas 共 19 个）与队内主线完全一致；差异只在入口（本地 index.html + serve.py；队内 Streamlit app.py + ui/render.py）。
@@ -37,7 +37,7 @@ G 未覆盖/建议补测：Safari/iOS、真实读屏、1–2 位长者任务测�
 - tests/test_local_stack.py（纯标准库）14 项：**13 通过，1 项 Skip**（B url_check 简体，已知缺口）。
 - 运行：python -X utf8 -B tests/test_local_stack.py -v，或双击「运行测试.cmd」。
 - 覆盖：服务器绑定/HTML/CSP/安全头、Host/Origin/类型、错误路径/方法、空/坏 JSON/2000/2001、四等级契约、is_mock/voice_text、caution、XSS/PII、Unicode/重复、前端自包含/无外链/演示/语音/隐私/字号记忆、Motion 内联/reduced-motion 契约、启动入口。
-- 动效专项（浏览器）：首页/结果/守护人错峰帧序列；字号按钮弹动 0.94→1.045→1（峰值约 1.052，520ms 后清除 transform）；浅色/深色按钮波纹可见且 520ms 后清除；键盘 Enter 触发弹动且不产生波纹；reduced-motion 无位移/弹动/波纹、仅 140ms 淡入；无 console/pageerror；无外部请求。
+- 动效专项（浏览器）：首页/结果/守护人错峰帧序列；Cksunandh 风格选中片「標準→大」X 约 4→20→42→59→69→68→64px（约 +5px 过冲后回收）、宽 52→44px；字号回弹 0.88→1.12→1（峰值约 1.143、上提约 2.2px、500ms 后清除 transform）；浅色/深色按钮波纹可见且 520ms 后清除；键盘 Enter 触发滑动+回弹且不产生波纹；reduced-motion 无位移/弹动/波纹、选中片立即到位；无 console/pageerror；无外部请求。
 - 空白 body → 413；错误 Host/Origin/Content-Type/路径 → 403；空/空白/非字符串/超长 → 400；均无 5xx。
 
 4.2 浏览器（Chrome 159 无头）
@@ -46,8 +46,9 @@ G 未覆盖/建议补测：Safari/iOS、真实读屏、1–2 位长者任务测�
 - 语音：高风险管理结果显示 A 的 voice_text「呢個訊息好可疑，唔好撳連結，唔好過數。」；caution 用固定「先唔好過數，用原本嘅電話號碼搵返屋企人。」；无粤语声音时回退文字。TTS 只选 localService，无外部请求。
 - 隐私/安全：localStorage 只有 zfxj-text-size / zfxj-theme；无外部 a[href]/img；XSS 尝试（<img onerror>）无 img、window.__xss=null；原值不在响应；无 pageerror；取消保留输入。
 - 页面高度：首页 1280×1013（特大 1108，深色 1013）；高风险 1280×1083（深色 1083）；正常 1280×983；手机首页 390×1038（特大 1214）；手机高风险 390×1183；320 特大高风险 320×1723；守护页 900 视口锚底。
-- 动效：按压波纹、错峰进入、字号弹动（详见 动效说明.txt）；`prefers-reduced-motion` 下无位移/弹动/波纹；不影响输入、焦点、字号记忆与 44px 触控。
-- 页面无外部请求；检测器 0 findings（文件/桌面/手机）。
+- 动效：按压波纹、错峰进入、Cksunandh / Galaxy Toggle Switch 改装的选中片滑动与字号回弹（详见 动效说明.txt）；`prefers-reduced-motion` 下无位移/弹动/波纹；不影响输入、焦点、字号记忆与 44px 触控。
+- Edge 159 复测：Motion 正常；特大回弹峰值约 1.128；选中片滑动与刷新保持正常；无 console/pageerror。
+- 页面无外部请求；检测器文件 0 findings；桌面/手机 URL 各有 1 条 `bounce-easing` advisory（用户明确要求弹动，知情保留；其余 0）。
 
 4.3 队内主线（Round 2，2026-12-29 复跑）
 - 72 个指定测试：C 18/18；D smoke 5/5；D preflight 8/8；check_agent_ui 7/7；B 18/18；A 16 项中 1 项 CLI stdout 捕获 error（带 -X utf8 时；去掉 -X utf8 后 16/16；直接 `python -m agent.cli --sample` 正常）。总：带 -X utf8 为 71 pass + 1 error，去掉后 72/72。

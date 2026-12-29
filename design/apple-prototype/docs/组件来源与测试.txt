@@ -1,6 +1,6 @@
 智赋香江 离线版 V2 · 前端第三版  |  2026-12-29
 
-前端文件 app/index.html 为单文件内嵌 CSS/JS、字体与 Motion 动效库（当前约 459KB）；后端沿用 app/serve.py、agent、ui、tools、data，未新增后端运行时依赖；前端仅内联 Motion 12.23.26（MIT），不联网。app/serve.py 的 CSP 仅新增 font-src data:，其余安全头不变。原版、第一轮优化版、第二轮精修版分别保留在 CLYM-V2、CLYM-V2-优化版、CLYM-V2-精修版。
+前端文件 app/index.html 为单文件内嵌 CSS/JS、字体与 Motion 动效库（当前约 461KB）；后端沿用 app/serve.py、agent、ui、tools、data，未新增后端运行时依赖；前端仅内联 Motion 12.23.26（MIT），不联网。app/serve.py 的 CSP 仅新增 font-src data:，其余安全头不变。原版、第一轮优化版、第二轮精修版分别保留在 CLYM-V2、CLYM-V2-优化版、CLYM-V2-精修版。
 
 设计依据
 - GitHub emilkowalski/skills 的 apple-design（MIT）：即时反馈、克制、触控目标、可读性、减少动态；字号/字重/行距成套的层级方法。
@@ -32,18 +32,18 @@
 - 隐私：help 说明「系統未必認得所有個人資料；請勿輸入真實個人資料」；原文不进入响应 JSON，不在本机以外的存储，不自动打开来源链接。
 - 安全网与一致性：本地 isCautionMessage 收窄「換號／急用錢／轉帳／唔好打」提示，修掉「唔急」「換領會員證」误报；CHECK/UNKNOWN 文案对齐队内 RISK_COPY；失败/取消恢复后聚焦输入框；守护时间标签改为「上次高風險檢查」。
 - 仍存 P0：A 的 mock 仍把「換號＋急用錢＋轉帳＋唔好打」判 NO_OBVIOUS_RISK；本地静态仅 caution 提醒、不触发 guardian；队内 C 已在 PR #21 e6075dc 加同一窄 caution（保留 A 原判），但根因需 A 补规则；详见 功能检查与测试报告.txt / C模块round2推进与后续待办.txt。
-- 动效：Motion 12.23.26（MIT；GitHub motiondivision/motion；82,149 bytes UMD，内联）只做三件事：按压波纹、错峰进入、字号弹动；波纹为本地实现（不引入 HapticRipple / Anime.js 等第二依赖）。只用 transform/opacity；`prefers-reduced-motion` 下去掉波纹/位移/弹动，只留 140ms 淡入；输入、焦点、布局和业务逻辑不变。参数、选型与实测见「动效说明.txt」。
+- 动效：Motion 12.23.26（MIT；GitHub motiondivision/motion；82,149 bytes UMD，内联）驱动按压波纹、错峰进入与字号回弹；字号选中片参考 Cksunandh / Uiverse Galaxy Toggle Switch（MIT，`uiverse-io/galaxy` 的 `Cksunandh_massive-firefox-41.html`），把滑块位移改装为「標準 / 大 / 特大」三档文字选中片，未整体复制组件；未采用其 loader/tooltip/input/form。只用 transform/opacity；`prefers-reduced-motion` 下去掉波纹/位移/弹动，只留 140ms 淡入；输入、焦点、布局和业务逻辑不变。参数、选型与实测见「动效说明.txt」；Cksunandh 许可见「第三方许可.txt」。
 
 测试
 - 本机 Chrome 实测通过：四个示例（高度可疑、转账前核实、暂未发现明显风险、需要进一步核实）、自填文本、空白输入、加载、取消、服务器失败、深色、结果页深色、守护人空态/提示态/清除、说明框开关/Esc/焦点返回、初始 Tab 顺序、390/320/760/1280 视口；页面无外部请求。
-- 动效实测：首页/结果/守护人入场帧序列（y 6px→0、opacity 0→1，320ms，45ms 错峰）；字号弹动峰值约 1.052、520ms 后回到 none；浅色/深色按钮波纹 z-index 0 可见、520ms 后节点清除；键盘 Enter 触发弹动且无波纹；reduced-motion 下无位移/弹动/波纹，仅 140ms 淡入；390px 结果页无横向溢出；无 console/pageerror。
-- 自动化测试：tests/test_local_stack.py（仅标准库）共 14 项：13 通过、1 项因 B 的 url_check 简体摘要已知缺口而 Skip。覆盖：本地服务器绑定、CSP/安全头、Host/Origin/Content-Type、错误路径/方法、坏大小/坏 JSON/空值/2000/2001 字、四等级契约、is_mock/voice_text、caution、XSS/个人资料不回显、Unicode/重复请求、前端自包含/本地请求/演示披露/语音/隐私/字号记忆、Motion 内联/reduced-motion 契约、启动入口。运行：python -X utf8 -B tests/test_local_stack.py -v，或双击「运行测试.cmd」。
+- 动效实测：首页/结果/守护人入场帧序列（y 6px→0、opacity 0→1，320ms，45ms 错峰）；选中片「標準→大」X 约 4→20→42→59→69→68→64px（约 +5px 过冲后回收），宽 52→44px；字号回弹峰值约 1.143、上提约 2.2px、500ms 后 transform none；浅色/深色按钮波纹 z-index 0 可见、520ms 后节点清除；键盘 Enter 触发滑动+回弹且无波纹；reduced-motion 下无位移/弹动/波纹、选中片立即到位；390px 无横向溢出；无 console/pageerror。
+- 自动化测试：tests/test_local_stack.py（仅标准库）共 14 项：13 通过、1 项因 B 的 url_check 简体摘要已知缺口而 Skip。覆盖：本地服务器绑定、CSP/安全头、Host/Origin/Content-Type、错误路径/方法、坏大小/坏 JSON/空值/2000/2001 字、四等级契约、is_mock/voice_text、caution、XSS/个人资料不回显、Unicode/重复请求、前端自包含/本地请求/演示披露/语音/隐私/字号记忆、Motion 内联/reduced-motion/Cksunandh 选中片契约、启动入口。运行：python -X utf8 -B tests/test_local_stack.py -v，或双击「运行测试.cmd」。
 - 已知未通过/缺口：A mock 的親友換號借錢低报（P0）；B 的 tools/url_check.py 与 official_lookup.py 摘要仍有简体；队内 5/19 回归证据预期差异由 B/D 对齐；2000 字首尾空白口径由 D 确认；Demo 未录；本地缺 UNKNOWN 示例按钮；HTTP 方法/慢请求等低优先硬化为后续项。详见 功能检查与测试报告.txt。
 - 字号：根字号桌面标准/大/特大 = 19/22/25px，手机 = 18/21/24px；390 三档与 320 特大无横向溢出；390/320 结果页、守护人页、说明框及 390 空态特大无横向溢出；刷新后字号与深色均保持；按钮 aria-pressed / Switch aria-checked 与隐藏状态区同步。
 - 键盘：Tab 可到三档字号与 Switch；Space 可切字号与深色；焦点可见；初始 Tab 顺序为导航 → 標準 → 大 → 特大 → 深色 → 输入框。
 - 触控目标：首页、结果页、守护人空态/提示态、说明框的可见控件最小 44px；主检查按钮 60px。
 - 字体：document.fonts 显示 ZFXJ Sans 已加载；静态与后端动态字符均已覆盖；未发现缺字方框；用户自填的页面之外字符会回退到系统字体。
-- Impeccable detector 4.13.22：app/index.html、桌面 URL（1280x900）、手机 URL（390x844）均 exit 0、0 findings（最终稿复跑）。
+- Impeccable detector 4.13.22：app/index.html exit 0、0 findings；桌面/手机 URL 各返回 1 条 `bounce-easing` advisory（exit 0），来源是用户明确要求的字号弹动曲线，属于知情保留；其余 0 findings。
 - 页面高度：首页 1280×1013（特大 1280×1108，深色 1280×1013）；高风险结果 1280×1083（深色 1280×1083）；正常结果 1280×983；手机首页 390×1038（特大 390×1214）；手机高风险结果 390×1183；320 特大首页 320×1522、320 特大高风险 320×1723；守护人页 900px 视口下页脚锚底。
 - 18 点逐项检查见 去AI味18点对照.txt；25 条与专项见 设计规范对照.txt；改版理由与预览见 改版说明.txt。
 

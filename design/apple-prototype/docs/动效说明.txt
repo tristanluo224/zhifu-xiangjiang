@@ -2,64 +2,85 @@
 2026-12-29 ｜ 适用：CLYM-V2-第三版（本地静态版）｜ 负责人：毛楚涵（C 模块）
 
 一、结论
-- 只做三件事：**按压反馈（波纹）**、**页面到达的错峰进入**、**字号切换按钮的短促弹动**。
-- 动效服务操作反馈与空间关系，不做滚动视差、循环呼吸、悬浮位移、入口弹跳或全页扫光；主流程（输入→检查→结果→守护人）不等待动画完成。
-- 动效可随时被打断；不改变布局尺寸；不阻塞键盘、读屏或触摸；`prefers-reduced-motion` 下保留即时状态变化，去掉位移/缩放/波纹，只留很短的淡入。
-- 单一运行时依赖：**Motion 12.23.26（MIT）**，以内联 UMD 形式打包在 `app/index.html`，不产生外部请求；按压波纹为本地实现，不再引入第二个动效库。
+- 动效只做四件事：**按压波纹**、**页面到达的错峰进入**、**字号选中片滑动**、**字号按钮明显回弹**。
+- 字号区改用 Cksunandh 在 **Uiverse Galaxy** 的 Toggle Switch 滑块思路：选中片在三档之间滑动，并带一点弹性过冲；被选按钮 0.88→1.12→1、上提 2px，峰值约 +14%，500ms。上一版约 +5% 的回弹在实际测试里太轻，这次已加大。
+- 服务操作反馈与层级，不做滚动视差、循环呼吸、悬浮位移、入口弹跳或整页扫光；主流程（输入→检查→结果→守护人）不等待动画完成。
+- 动效可被中断；不改变布局尺寸；不阻塞键盘、读屏或触摸；`prefers-reduced-motion` 下保留即时状态变化，去掉位移/弹动/波纹，只留很短的淡入。
+- 运行时仍只有 **Motion 12.23.26（MIT，内联）** 一个 JS 动效库；滑动选中片用 CSS 过渡 + Cksunandh 的滑块节奏改装，不新增依赖。Cksunandh 组件为 MIT，署名与许可见 `第三方许可.txt`。
 
-二、为什么选 Motion（GitHub 调研）
-| 候选 | 来源 | 许可 | 体积/形态 | 判断 |
-|---|---|---|---|---|
-| **Motion 12.23.26** | https://github.com/motiondivision/motion | MIT | 82,149 bytes UMD；animate / stagger / spring / reduced-motion 支持 | **采用**。刚好覆盖错峰与弹动，体积最小，API 直接，零网络 |
-| Anime.js 4.3.5 | https://github.com/juliangarnier/anime | MIT | 108,649 bytes UMD；stagger / spring / timeline | 可用，但本案不需要 timeline，体积更大；未采用 |
-| HapticRipple 1.0.8 | https://github.com/yanshuy/haptic-ripple | npm 包标 MIT；GitHub 仓库未声明 license、0 stars | 12,436 bytes UMD | 不采用。质量/维护风险；`ontouchstart` 检测在混合设备上可能漏鼠标事件，且强设 `userSelect`；改用本地 pointerdown 波纹 |
-
-- Motion 许可全文见 `第三方许可.txt`；`motion.js` SHA-256：`58AD8252F2A96B06D7A08C89BF1C7750C75B72B3502A4B536FE6B4605B90A01E`。
-- 波纹不复制第三方代码；按 Material Design 的“pointer 起点扩张、淡出”思路，用 CSS 变量 + Motion 的 transform/opacity 实现。
-- 不引入 CDN、远程脚本、analytics 或字体；仍为单文件本地页。
+二、为什么选 Cksunandh 的 Galaxy 组件
+- 在 GitHub 搜 **galaxy** 对应到官方归档 **https://github.com/uiverse-io/galaxy**（Uiverse 组件库，MIT）。用 GitHub API 查作者 **Cksunandh**（Sunandh Ck）在库里的组件，共 8 个：
+  - Toggle switches：`Cksunandh_massive-firefox-41.html`、`Cksunandh_slimy-treefrog-92.html`
+  - Loaders：`Cksunandh_helpless-moose-39.html`、`Cksunandh_nice-panda-34.html`、`Cksunandh_young-dragonfly-81.html`
+  - Tooltip：`Cksunandh_afraid-snail-51.html`
+  - Input：`Cksunandh_purple-moose-3.html`
+  - Form：`Cksunandh_purple-zebra-43.html`
+- **采用** `Toggle-switches/Cksunandh_massive-firefox-41.html` 的滑块语言：原组件是 42×24 轨道 + 18×18 圆钮，圆钮 `translate(18px)`、`transition: all .45s ease`，锁扣图标从 -35° 转到 0°。
+  - 改装 1：把圆钮位移改造成字号区的**选中片**，在「標準 / 大 / 特大」三档间滑动；片宽随按钮文字长度变化，不是等宽轨道。
+  - 改装 2：把 `.45s ease` 改成 `.45s cubic-bezier(.34,1.56,.64,1)`，让选中片到位时轻微过冲再回收，像开关的“咔哒”落位。
+  - 改装 3：保留原有 `aria-pressed` 与文字标签，不搬锁扣图标，也不把文字按钮换成开关；避免改变控件语义。
+- **不采用**他的 loader：旋转/轨道/扫描线表达“等待”，字号切换不是加载，放进来会误导且抢戏；现有加载页已有 spinner。
+- **不采用** Tooltip：鼠标悬停才出现的浮层对长者和触摸不友好，也会盖住字号；字号切换结果已有 `aria-live` 状态区与选中片。
+- **不采用** Input/Form：重点是输入焦点/装饰阴影，不是这次要的弹动；会引入深色/圆角/阴影风格冲突。
+- Motion 12.23.26 继续承担按压波纹、错峰进入和回弹的动画驱动；它不是替代 Cksunandh，而是让“滑动 + 回弹”在本地可控、可中断。选型对比见下：
+  - Motion 12.23.26：MIT；82,149 bytes UMD；animate / stagger / 回弹；已内联——采用。
+  - Anime.js 4.3.5：MIT；108,649 bytes UMD；可用但更大、不需要 timeline——未采用。
+  - HapticRipple 1.0.8：npm 包标 MIT，GitHub 仓库未声明 license、0 stars；实现有混合设备事件与 `userSelect` 隐患——未采用，波纹为本地实现。
+- 许可：Cksunandh 组件与 Uiverse Galaxy 均为 MIT；许可全文与来源见 `第三方许可.txt`；Motion 许可、版本与 SHA 亦在其中。
 
 三、动效清单与参数
 1. **按压波纹（press ripple）**
-   - 触发：`pointerdown`（主键/触摸/笔）；鼠标右键忽略；键盘操作不产生波纹，只保留原有焦点与状态变化。
+   - 触发：`pointerdown`（主键/触摸/笔）；鼠标右键忽略；键盘操作不产生波纹，只保留焦点与状态变化。
    - 范围：`primary-button`、`sample-button`、`size-button`、`voice-button`；文字链接、导航、Switch 不加波纹。
    - 参数：从指针位置扩张；直径取按钮最长边 × 1.18；scale 0.2→1、opacity 0.34→0；520ms；`cubic-bezier(.22,1,.36,1)`；结束后移除节点。
-   - 颜色：浅色主按钮白色 `rgba(255,255,255,.82)`；浅色表面深青 `rgba(12,76,80,.62)`；深色主按钮深色 `rgba(29,29,31,.58)`；深色表面浅色 `rgba(255,255,255,.7)`；不改变文字对比度到不可读。
+   - 颜色：浅色主按钮白色 `rgba(255,255,255,.82)`；浅色表面深青 `rgba(12,76,80,.62)`；深色主按钮深色 `rgba(29,29,31,.58)`；深色表面浅色 `rgba(255,255,255,.7)`。
    - 无障碍：`aria-hidden="true"`；`pointer-events:none`；不抢焦点；`-webkit-tap-highlight-color: transparent`。
    - Reduced motion：不创建波纹。
 2. **错峰进入（view entrance）**
    - 范围：首页 3 块（hero / form-card / examples）；结果页 3 块（result-top / demo-note / result-card）；守护人页 2 块（view-head / guardian-panel 或 empty）。
    - 参数：opacity 0→1；y 6px→0；320ms；每项延迟 45ms；`cubic-bezier(.22,1,.36,1)`；总时长约 0.41s；不弹跳。
-   - 只在视图切换时播放；字号/深色/输入/展开详情不重播。加载态不播；避免让用户等。
+   - 只在视图切换时播放；字号/深色/输入/展开详情不重播。加载态不播。
    - Reduced motion：只做 opacity 0→1、140ms、20ms 错峰，无位移。
    - 若 Motion 未加载或动画失败：内容恢复可见；默认页面不被隐藏。
-3. **字号按钮弹动（readability bounce）**
-   - 范围：仅点击/键盘激活「標準 / 大 / 特大」时被选中的按钮；每次只动一个。
-   - 参数：scale 0.94→1.045→1；420ms；back-out `cubic-bezier(.34,1.56,.64,1)`；峰值约 +5%；不是整条 segmented 容器抖动，不带动页面其他块。
-   - 结束后清除 inline transform，恢复 `:active`/焦点样式；不写入 localStorage 之外的状态；快速连点会先停上一个动画。
+3. **字号选中片（Cksunandh slider 改装）**
+   - 外观：浅色选中片 `var(--segmented-active)`、圆角 8px；浅色与深色都沿用现有 token，不新增颜色。
+   - 行为：`.segment-thumb` 绝对定位，按钮在 `z-index` 上层；点击/键盘切换时更新 `aria-pressed`，JS 读取目标按钮的 `offsetLeft/Width/Height/Top`，用 transform + width 过渡滑到新位置；选中按钮原背景改为透明，避免重影。
+   - 参数：transform 与 width 各 0.45s，`cubic-bezier(.34,1.56,.64,1)`（轻微过冲，约 4px 后回收）；height/top 0.18s ease；只动合成层与宽度，不触发布局重排。
+   - 初始/字体加载/窗口缩放/ResizeObserver：重新量取并落位；字体或字号变化后重新校准。
+   - 无障碍：`aria-hidden="true"`、`pointer-events:none`；按钮仍可用 Tab/Enter/Space 切换，`aria-pressed` 同步，不依赖颜色。
+   - Reduced motion：全局把过渡压到 1e-06s；选中片立即到位；不弹动。
+4. **字号按钮回弹（readability pop）**
+   - 范围：仅点击/键盘激活「標準 / 大 / 特大」时被选中的按钮；每次只动一个；滑动片同时移动。
+   - 参数：scale 0.88→1.12→1；y 0→-2px→0；500ms；back-out `cubic-bezier(.34,1.56,.64,1)`；实测峰值 scale ≈ 1.143、上提 ≈ 2.2px；上一版约 +5% 太轻，现改为 +14% 左右。
+   - 结束后清除 inline transform；不写入额外状态；快速连点会先停上一个动画。
    - Reduced motion：不弹动，字号立即切换。
-4. **不改的部分**
+   - 说明：Cksunandh 的 Toggle Switch 本身是滑块 + 0.45s ease，没有这么大的弹跳；这里保留他的滑块节奏，并把弹跳作为本次“明显反馈”的改装；不从他的组件里抄 bounce 代码。
+5. **不改的部分**
    - 现有 Switch 滑块过渡、hover 颜色、加载 spinner、详情展开保持原样；没有新增 hover 位移、滚动触发、视差、循环动画、引导遮罩或弹窗动画。
-   - 不为了动效改变布局尺寸、DOM 语义、键盘顺序、焦点行为、文字内容或业务逻辑。
+   - 不为了动效改变布局尺寸、DOM 语义、键盘顺序、焦点行为、文字内容或业务逻辑；不把字号控件改成深色/阴影/锁扣造型。
 
 四、性能与降级
-- 只动 transform / opacity；不触发 layout 的属性；不新增滤镜/模糊/阴影动画。
-- 波纹节点动画结束后移除；入场 `will-change` 结束后移除；字号按钮结束后清 inline transform。
-- 一次只运行少量节点：波纹 1 个；入场 2–3 个；字号 1 个；全部在 0.6s 内结束。
-- Motion 内联 82KB；不增加网络请求；断网仍可用。
-- 不支持 Motion 时：按钮、字号、波纹、入场都能用；内容默认可见；不出现空白壳。
+- 只用 transform / opacity；选中片只动 transform/width；不新增滤镜/模糊/阴影动画。
+- 波纹节点结束后移除；入场 `will-change` 结束后移除；字号按钮结束后清 inline transform；选中片 `will-change` 仅 transform/width。
+- 一次只运行少量节点：波纹 1 个；入场 2–3 个；字号按钮 1 个；全部在 0.6s 内结束。
+- Motion 内联 82KB；Cksunandh 组件只用作动效参考/改装，不增加运行库；不新增网络请求；断网仍可用。
+- 不支持 Motion 时：按钮、字号、选中片、波纹、入场都能用；内容默认可见。
 - 测试：`tests/test_local_stack.py` 14 项，13 通过、1 项 Skip（B `url_check` 简体，已知缺口）；本机 Chrome 实测帧序列、降级、深色、键盘与 390px。
 
 五、实测记录（本机 Chrome，1280×900；Motion 12.23.26）
-- 错峰入场：首页 3 块在 0/50/110/180/420ms 的 opacity 约 0→0.53→0.84→0.96→1；y 从 7/6px 回到 0；结束时 transform none、will-change 清除。
-- 结果页 3 块：0/55/120/200/460ms 依次进入；结束 opacity 1、transform none。
-- 守护人 2 块：0/55/120/220/430ms 进入；结束稳定。
-- 波纹：pointerdown 90ms 时节点存在、z-index 0、host overflow hidden/isolation isolate；520ms 后节点数回到 0；浅色主按钮、浅色样例/字号按钮、深色主按钮均已截图核对。
-- 字号弹动：0/45/90/150/240/340/520ms 的 scale ≈ 0.942→1.021→1.052→1.052→1.018→0.996→none；字号确实切换到 25px；结束后 transform none；键盘 Enter 同样触发弹动且不产生波纹。
-- Reduced motion：3 个进入块 transform none、只有短 opacity；字号立即切换、无 transform、无波纹；无 pageerror。
-- 390px：结果页宽度 390，无横向溢出；点击/滚动/输入正常。
+- 选中片初始：标准 52px 宽，transform `translateX(4px)`；大 44px 宽，`translateX(64px)`；特大 64px 宽，`translateX(116px)`；选中按钮背景透明，由选中片承担。
+- 标准→大：0/40/90/140/200/280/380/520ms 的选中片 X 约 4→4→20→42→59→69→68→64px，到位前约 +5px 过冲后回收；宽度 52→50→47→45→43→43→44px。
+- 回弹：0/40/90/140/200/280/380/520ms 的 scale 约 0.885→0.910→1.028→1.120→1.143→1.121→1.005→0.998；y 约 0→-0.25→-1.24→-2.00→-2.19→-2.01→-0.08→0；结束后 transform none。
+- 鼠标按下：字号按钮内出现 1 个 ripple；松开后选中片与回弹运行；键盘 Enter：触发回弹与选中片滑动，ripple 0。
+- 深色：选中片 `rgb(72,72,74)`，按钮背景透明；深色预览见 12 张预览图。
+- Reduced motion：字号切换后按钮 transform none、ripple 0、选中片 transition 1e-06s；无 pageerror。
+- 390px：字号条宽约 174px，无横向溢出；320px 预览另行复测。
+- **Microsoft Edge 159**：Motion 正常加载；特大回弹峰值约 1.128、上提约 2.07px；选中片 X 约 4→53.5→83.7→123.6→126.0→116px；刷新后仍为特大（25px），选中片停在 116px/64px 宽；无 console/pageerror。
 - 外部请求 0；console/pageerror 0（正常路径）。
+- Impeccable detector 4.13.22：文件 0 findings；桌面/手机 URL 各 1 条 `bounce-easing` advisory（exit 0），对应本次明确要求的弹动曲线，知情保留；其余 0。
 
 六、没有做的事
-- 没有做 Demo 录制/剪辑；没有把动效做成视频或 GIF（静态预览图只展示稳定态，动效以本说明与实测为准）。
+- 没有做 Demo 录制/剪辑，也没有把动效做成视频或 GIF；静态预览图只展示稳定态，动效以本说明与实测为准。
 - 没有改 C 主线 Streamlit 的动效；本说明只覆盖第三版静态设计稿（PR #22）。
-- 没有为动效增加依赖到根 requirements；Motion 已内联在静态 HTML。
+- 没有为动效增加依赖到根 requirements；Motion 已内联在静态 HTML；Cksunandh 仅作 MIT 动效参考/改装，不复制其完整组件。
+- 没有把 Cksunandh 的 loader/tooltip/input/form 硬塞进字号控件；语义不合适，按“看着哪个合适就用哪个”只选 Toggle Switch。

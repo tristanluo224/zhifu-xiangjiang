@@ -251,6 +251,11 @@ class ServerCase(unittest.TestCase):
         self.assertIn("data-enter", HTML)
         self.assertIn("stagger", HTML)
         self.assertIn("motionReduce.matches", HTML)
+        # Cksunandh's Galaxy toggle-switch slider motion is adapted for the
+        # font-size selection pill; the selected button pops on change.
+        self.assertIn("segment-thumb", HTML)
+        self.assertIn("positionSegmentThumb", HTML)
+        self.assertIn("Cksunandh", HTML)
 
     def test_startup_entry_is_present(self):
         cmd = ROOT / "启动智赋香江.cmd"
