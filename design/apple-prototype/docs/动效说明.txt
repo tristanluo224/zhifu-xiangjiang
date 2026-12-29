@@ -1,0 +1,65 @@
+智赋香江 · 第三版动效说明
+2026-12-29 ｜ 适用：CLYM-V2-第三版（本地静态版）｜ 负责人：毛楚涵（C 模块）
+
+一、结论
+- 只做三件事：**按压反馈（波纹）**、**页面到达的错峰进入**、**字号切换按钮的短促弹动**。
+- 动效服务操作反馈与空间关系，不做滚动视差、循环呼吸、悬浮位移、入口弹跳或全页扫光；主流程（输入→检查→结果→守护人）不等待动画完成。
+- 动效可随时被打断；不改变布局尺寸；不阻塞键盘、读屏或触摸；`prefers-reduced-motion` 下保留即时状态变化，去掉位移/缩放/波纹，只留很短的淡入。
+- 单一运行时依赖：**Motion 12.23.26（MIT）**，以内联 UMD 形式打包在 `app/index.html`，不产生外部请求；按压波纹为本地实现，不再引入第二个动效库。
+
+二、为什么选 Motion（GitHub 调研）
+| 候选 | 来源 | 许可 | 体积/形态 | 判断 |
+|---|---|---|---|---|
+| **Motion 12.23.26** | https://github.com/motiondivision/motion | MIT | 82,149 bytes UMD；animate / stagger / spring / reduced-motion 支持 | **采用**。刚好覆盖错峰与弹动，体积最小，API 直接，零网络 |
+| Anime.js 4.3.5 | https://github.com/juliangarnier/anime | MIT | 108,649 bytes UMD；stagger / spring / timeline | 可用，但本案不需要 timeline，体积更大；未采用 |
+| HapticRipple 1.0.8 | https://github.com/yanshuy/haptic-ripple | npm 包标 MIT；GitHub 仓库未声明 license、0 stars | 12,436 bytes UMD | 不采用。质量/维护风险；`ontouchstart` 检测在混合设备上可能漏鼠标事件，且强设 `userSelect`；改用本地 pointerdown 波纹 |
+
+- Motion 许可全文见 `第三方许可.txt`；`motion.js` SHA-256：`58AD8252F2A96B06D7A08C89BF1C7750C75B72B3502A4B536FE6B4605B90A01E`。
+- 波纹不复制第三方代码；按 Material Design 的“pointer 起点扩张、淡出”思路，用 CSS 变量 + Motion 的 transform/opacity 实现。
+- 不引入 CDN、远程脚本、analytics 或字体；仍为单文件本地页。
+
+三、动效清单与参数
+1. **按压波纹（press ripple）**
+   - 触发：`pointerdown`（主键/触摸/笔）；鼠标右键忽略；键盘操作不产生波纹，只保留原有焦点与状态变化。
+   - 范围：`primary-button`、`sample-button`、`size-button`、`voice-button`；文字链接、导航、Switch 不加波纹。
+   - 参数：从指针位置扩张；直径取按钮最长边 × 1.18；scale 0.2→1、opacity 0.34→0；520ms；`cubic-bezier(.22,1,.36,1)`；结束后移除节点。
+   - 颜色：浅色主按钮白色 `rgba(255,255,255,.82)`；浅色表面深青 `rgba(12,76,80,.62)`；深色主按钮深色 `rgba(29,29,31,.58)`；深色表面浅色 `rgba(255,255,255,.7)`；不改变文字对比度到不可读。
+   - 无障碍：`aria-hidden="true"`；`pointer-events:none`；不抢焦点；`-webkit-tap-highlight-color: transparent`。
+   - Reduced motion：不创建波纹。
+2. **错峰进入（view entrance）**
+   - 范围：首页 3 块（hero / form-card / examples）；结果页 3 块（result-top / demo-note / result-card）；守护人页 2 块（view-head / guardian-panel 或 empty）。
+   - 参数：opacity 0→1；y 6px→0；320ms；每项延迟 45ms；`cubic-bezier(.22,1,.36,1)`；总时长约 0.41s；不弹跳。
+   - 只在视图切换时播放；字号/深色/输入/展开详情不重播。加载态不播；避免让用户等。
+   - Reduced motion：只做 opacity 0→1、140ms、20ms 错峰，无位移。
+   - 若 Motion 未加载或动画失败：内容恢复可见；默认页面不被隐藏。
+3. **字号按钮弹动（readability bounce）**
+   - 范围：仅点击/键盘激活「標準 / 大 / 特大」时被选中的按钮；每次只动一个。
+   - 参数：scale 0.94→1.045→1；420ms；back-out `cubic-bezier(.34,1.56,.64,1)`；峰值约 +5%；不是整条 segmented 容器抖动，不带动页面其他块。
+   - 结束后清除 inline transform，恢复 `:active`/焦点样式；不写入 localStorage 之外的状态；快速连点会先停上一个动画。
+   - Reduced motion：不弹动，字号立即切换。
+4. **不改的部分**
+   - 现有 Switch 滑块过渡、hover 颜色、加载 spinner、详情展开保持原样；没有新增 hover 位移、滚动触发、视差、循环动画、引导遮罩或弹窗动画。
+   - 不为了动效改变布局尺寸、DOM 语义、键盘顺序、焦点行为、文字内容或业务逻辑。
+
+四、性能与降级
+- 只动 transform / opacity；不触发 layout 的属性；不新增滤镜/模糊/阴影动画。
+- 波纹节点动画结束后移除；入场 `will-change` 结束后移除；字号按钮结束后清 inline transform。
+- 一次只运行少量节点：波纹 1 个；入场 2–3 个；字号 1 个；全部在 0.6s 内结束。
+- Motion 内联 82KB；不增加网络请求；断网仍可用。
+- 不支持 Motion 时：按钮、字号、波纹、入场都能用；内容默认可见；不出现空白壳。
+- 测试：`tests/test_local_stack.py` 14 项，13 通过、1 项 Skip（B `url_check` 简体，已知缺口）；本机 Chrome 实测帧序列、降级、深色、键盘与 390px。
+
+五、实测记录（本机 Chrome，1280×900；Motion 12.23.26）
+- 错峰入场：首页 3 块在 0/50/110/180/420ms 的 opacity 约 0→0.53→0.84→0.96→1；y 从 7/6px 回到 0；结束时 transform none、will-change 清除。
+- 结果页 3 块：0/55/120/200/460ms 依次进入；结束 opacity 1、transform none。
+- 守护人 2 块：0/55/120/220/430ms 进入；结束稳定。
+- 波纹：pointerdown 90ms 时节点存在、z-index 0、host overflow hidden/isolation isolate；520ms 后节点数回到 0；浅色主按钮、浅色样例/字号按钮、深色主按钮均已截图核对。
+- 字号弹动：0/45/90/150/240/340/520ms 的 scale ≈ 0.942→1.021→1.052→1.052→1.018→0.996→none；字号确实切换到 25px；结束后 transform none；键盘 Enter 同样触发弹动且不产生波纹。
+- Reduced motion：3 个进入块 transform none、只有短 opacity；字号立即切换、无 transform、无波纹；无 pageerror。
+- 390px：结果页宽度 390，无横向溢出；点击/滚动/输入正常。
+- 外部请求 0；console/pageerror 0（正常路径）。
+
+六、没有做的事
+- 没有做 Demo 录制/剪辑；没有把动效做成视频或 GIF（静态预览图只展示稳定态，动效以本说明与实测为准）。
+- 没有改 C 主线 Streamlit 的动效；本说明只覆盖第三版静态设计稿（PR #22）。
+- 没有为动效增加依赖到根 requirements；Motion 已内联在静态 HTML。

@@ -238,6 +238,20 @@ class ServerCase(unittest.TestCase):
         self.assertIn("zfxj-text-size", HTML)
         self.assertIn("zfxj-theme", HTML)
 
+    def test_motion_is_inline_reduced_motion_and_restrained(self):
+        # Motion is vendored inline (no CDN); only three authored moments:
+        # press ripple, short view stagger, and the font-size bounce.
+        self.assertIn('id="motion-runtime"', HTML)
+        self.assertIn('data-library="motion@12.23.26"', HTML)
+        self.assertIn("Motion 12.23.26 | MIT", HTML)
+        self.assertIn("prefers-reduced-motion: reduce", HTML)
+        self.assertIn("animateEntrance", HTML)
+        self.assertIn("bounceSizeControl", HTML)
+        self.assertIn("press-ripple", HTML)
+        self.assertIn("data-enter", HTML)
+        self.assertIn("stagger", HTML)
+        self.assertIn("motionReduce.matches", HTML)
+
     def test_startup_entry_is_present(self):
         cmd = ROOT / "启动智赋香江.cmd"
         self.assertTrue(cmd.exists())

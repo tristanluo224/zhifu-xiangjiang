@@ -1,13 +1,15 @@
 C 模块 round 2 推进与后续待办（不含 Demo）
 2026-12-29 ｜ 对象：队内 C（长者互动与语音）＋本地第三版静态评审稿 ｜ 分支：feature/3-handoff-cleanup
 
-**追加更新（2026-12-29 晚）**：C 一页 PPT 素材、全文件姓名统一（毛楚涵）、个人职责 PDF 已完成；PR #21 新增 commit `06d865c`、`141a10e`（已 push；个人 PDF 见 `deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf` 与 Downloads）。Demo 录制/剪辑、真机/读屏/长者测试仍未开始，已在新增 PDF 中打叉。
+**追加更新（2026-12-29 晚）**：C 一页 PPT 素材、全文件姓名统一（毛楚涵）、个人职责 PDF 已完成；PR #21 新增 commit `06d865c`、`141a10e`、`6d6886b`、`b36acb9`（已 push；个人 PDF 见 `deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf` 与 Downloads）。Demo 录制/剪辑、真机/读屏/长者测试仍未开始，已在新增 PDF 中打叉。
+
+**追加更新 2（动效与设计档案）**：第三版新增 Motion 12.23.26（MIT，内联）动效：按压波纹、错峰进入、字号按钮弹动（0.94→1.045→1，420ms）；`prefers-reduced-motion` 下无位移/弹动/波纹；本地测试更新为 14 项（13 通过、1 Skip）；详见 `动效说明.txt`。Apple 式静态原型与全部设计/审查文档已上传为 GitHub `design/apple-prototype/`（PR #22，设计稿，非主线）；C 主线 PR #21 同步记录。
 
 一、Round check 结论
 1. PR #21 已从「C 收口交接」推进到 round 2：新增 commit e6075dc（轉帳 caution 安全网、家人守護卡、测试、截图、README）；PR 状态 OPEN / CLEAN，已请求 tristanluo224 review，尚无 review、无 CI。
 2. 测试：C 18/18；D 5/5 + 8/8 + 7/7；B 18/18；A 去掉 -X utf8 后 16/16（带 -X utf8 时 1 项 CLI stdout 捕获环境 error，直接 CLI 正常）；指定测试合计 72 项；run_regression 仍 5/19 证据预期差异（等级 19/19 一致）。
 3. 浏览器实测：C UI 高风险 / caution / 正常三态；caution 在 A 风险卡之前；家人守護卡下载成功（zfxj_guardian_card.txt，578 bytes；无原文）；390px 无横向溢出；无 pageerror。D 的 Streamlit AppTest 全过。
-4. 本地静态版：13 项黑盒测试（12 通过、1 项 B 文案已知缺口 Skip）；无回归。它已有 caution，但**尚无家人守護卡**，与 C 主线开始出现功能差异。
+4. 本地静态版：14 项黑盒测试（13 通过、1 项 B 文案已知缺口 Skip）；无回归。它已有 caution，但**尚无家人守護卡**，与 C 主线开始出现功能差异。
 5. 文档滞后：D 的 deliverables/TEST_REPORT.md 仍写 C 10/10、主线 ec52071、旧测试数字；docs/00_PROJECT_STATUS.md 与 root README 的「当前进度」仍停在 ec52071；提案 v0.3 未含 round 2 截图/说明。这些不阻断 C，但提交前必须由 D 更新。
 6. 安全：P0 的 C UI 缺口已缓解（caution 保留 A 原判、不新增风险等级、不触发守护人）；**A 的 mock 根因仍未修**，A API/CLI 与其他调用方仍会低报。B 的 url_check/official_lookup 简体仍在（截图可见）。
 
@@ -36,12 +38,12 @@ P1｜D 交付与 C 合并（不含 Demo）
 9. C：若 D 更新提案，提供 mock_caution / 家人守護卡说明和数字；确认 PR #21 合并后的 C README 与主线一致。
 
 P1｜前端路线（你/D 决策，建议 12/30 前定）
-10. 本地 Apple 式静态版目前是独立评审稿：不在队内 repo，也无家人守護卡。三条路：
+10. 本地 Apple 式静态版已作为设计档案上传 `design/apple-prototype/`（PR #22，非主线）；仍无家人守護卡，是否采用三条路：
     A) 只作 Demo/提案视觉参考（C 主线继续 Streamlit；风险最低）；
     B) 作为第二个可选演示入口/附录（需说明非主线、需 C/D 同意）；
     C) 迁移进队内主线替代 Streamlit（最符合「更苹果」目标，但涉及 D 的测试/提案/验收冻结，风险最高，不建议截止前无声切换）。
-11. 若选 B/C：把家人守護卡与 caution 移植到静态版；补测试（13 项扩）、320/390 截图；同步协议文案；否则保留为下一轮。
-12. 本地静态版与新 C 主线的功能差异要在最终说明中写清，避免评审误以为两套都有同一功能。
+11. 若选 B/C：把家人守護卡移植到静态版；补测试（14 项扩）、320/390 截图；同步协议文案；否则保留为下一轮。动效已按 PR #22 同步，不改变测试数量。
+12. 本地静态版与新 C 主线的功能差异（静态版有 caution/动效、无家人守護卡；C 主线有家人守護卡、无第三版动效）要在最终说明中写清，避免评审误以为两套都有同一功能。
 
 P1｜可达性与验证（非 Demo）
 13. 真机/跨浏览器：iPhone Safari、Android Chrome、Edge；320px；读屏（VoiceOver/TalkBack/NVDA）走一遍 caution 与守護卡下载。
@@ -66,3 +68,4 @@ P2｜产品/工程卫生（有余力再做）
 - 没有更新 D 的 TEST_REPORT/提案/状态/提交清单；这些必须在提交前由 D 处理。
 - 没有把本地 Apple 式静态版迁入队内 C；没有为静态版加家人守護卡。
 - 没有做 Demo 录制/剪辑/字幕对时（按你的要求排除）。
+

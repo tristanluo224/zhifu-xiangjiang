@@ -1,11 +1,11 @@
-﻿# Apple 式静态原型（设计稿，非主线）
+# Apple 式静态原型（设计稿，非主线）
 
 **设计／实现：毛楚涵（C 模块，GitHub：MaoChuhanJerry）**  
 **日期：2026-12-29** ｜ **分支：`feature/c-apple-prototype`** ｜ **PR：[#22](https://github.com/tristanluo224/zhifu-xiangjiang/pull/22)** ｜ **状态：设计档案，未并入 Streamlit 主线**
 
 ## 这是什么
 
-这是「智赋香江」长者端的一套**独立静态设计原型**：单文件 `app/index.html`（内嵌 CSS / JS / ZFXJ Sans 字体）+ 本地 `app/serve.py`，用同一套离线 `agent/`、`ui/`、`tools/`、`data/` 快照运行。它的目标是探索更接近 Apple Support 的克制、清晰、大字长者界面，并验证 caution 安全网与家人守護卡等交互。
+这是「智赋香江」长者端的一套**独立静态设计原型**：单文件 `app/index.html`（内嵌 CSS / JS / ZFXJ Sans 字体 / Motion 12.23.26）+ 本地 `app/serve.py`，用同一套离线 `agent/`、`ui/`、`tools/`、`data/` 快照运行。它的目标是探索更接近 Apple Support 的克制、清晰、大字长者界面，并验证 caution 安全网、模拟守护人、本地语音与克制动效等交互。
 
 **它不替代主线**：比赛主线仍是仓库根目录的 Streamlit `app.py` + `ui/`（C 模块 PR #21）。本设计稿单独在 PR #22 归档，不修改根目录任何文件。本目录不改 root 的 `app.py`、`ui/`、`voice/`、`tests/`、`requirements.txt` 或提案，也不影响主线的验收路径。
 
@@ -28,8 +28,10 @@ python -X utf8 -B app\serve.py
 
 - 只绑定 `127.0.0.1`；不上传原文；不带真实 API Key。
 - 当前是 Mock 后端；结果页会显示「演示模式 · 以下為模擬結果」。
-- 已实现：四示例、自填、三档字号、深色、加载/取消/失败恢复、风险/证据/工具状态、转帐 caution、模拟守护人、家人守護卡下载、说明限制。
+- 已实现：四示例、自填、三档字号、深色、加载/取消/失败恢复、风险/证据/工具状态、转帐 caution、模拟守护人、说明限制。
+- 动效：按压波纹（主要按钮/示例/字号/语音）、错峰进入（首页 3 / 结果 3 / 守护人 2）、字号按钮短促弹动（0.94→1.045→1，420ms）；Motion 12.23.26（MIT，内联）；`prefers-reduced-motion` 下只留 140ms 淡入；详见 `docs/动效说明.txt`。
 - 语音只读 A 的 `voice_text`，使用浏览器本地粤语声；没有粤语声时回退文字。
+- **本目录没有家人守護卡**：该功能在 C 主线 Streamlit（PR #21）里；静态设计稿未实现，不把主线功能写成这里已有。
 
 ## 自测
 
@@ -37,21 +39,22 @@ python -X utf8 -B app\serve.py
 python -X utf8 -B tests\test_local_stack.py
 ```
 
-本地黑盒测试 **13 项：12 通过、1 项 Skip**（B 的 `url_check` 摘要仍为简体，已知缺口）。覆盖：本地绑定、CSP/安全头、Host/Origin/Content-Type、2000/2001 字、四等级、`is_mock`/`voice_text`、caution、XSS/PII 不回显、演示披露、隐私、字号记忆、启动入口等。浏览器另做过 390/320/760/1280、深色、特大字、语音回退、下载与无外部请求检查，详见 `docs/功能检查与测试报告.txt`。
+本地黑盒测试 **14 项：13 通过、1 项 Skip**（B 的 `url_check` 摘要仍为简体，已知缺口）。覆盖：本地绑定、CSP/安全头、Host/Origin/Content-Type、2000/2001 字、四等级、`is_mock`/`voice_text`、caution、XSS/PII 不回显、演示披露、隐私、字号记忆、Motion 内联/reduced-motion 契约、启动入口等。浏览器另做过 390/320/760/1280、深色、特大字、语音回退、下载与无外部请求检查，并记录动效帧序列/键盘/降级，详见 `docs/功能检查与测试报告.txt` 与 `docs/动效说明.txt`。
 
 ## 已知边界（不夸大）
 
 - **P0 根因仍在 A**：「换号＋急用＋转帐＋唔好打」被 A 的 mock 判 `NO_OBVIOUS_RISK`；本原型的 caution 是介面二審，不新增/改写 A 风险等级，也不触发守护人。
 - B 的 `url_check` / `official_lookup` 摘要仍有简体（截图可见）；B/D 的 5 条证据预期仍待对齐。
-- 家人守護卡由使用者下载/转交，不会自动发送；本原型不做真实家庭通知。
+- 本原型**没有家人守護卡**（主線 Streamlit PR #21 有）；也没有任何真实家庭通知/自动发送；C 主线的家人守護卡由使用者下载，不自动发送。
 - 未做 OCR、语音输入、真实模型或真实防骗准确率验证；所有示例为虚构。
-- 本原型**未接入** root 的提案、Demo 脚本与 C 主線测试；是否采用由 D / 团队决定。
+- 本原型**未接入** root 的提案、Demo 脚本与 C 主线测试；是否采用由 D / 团队决定。
+- Motion 12.23.26 只内联在 `app/index.html`，不联网；若浏览器/脚本阻断 Motion，内容仍默认可见、功能不依赖动效。
 
 ## 目录
 
 - `app/`：静态前端（`index.html`）、本地服务（`serve.py`）、离线后端快照、字体与数据
 - `previews/`：12 张 1280/390/320 预览图（首页、特大字、深色、风险、正常、守护人、手机、320 等）
-- `docs/`：改版说明、设计规范对照、去 AI 味 18 点对照、组件来源与测试、使用说明、第三方许可、功能检查与测试报告、前端突围巧思、C 模块 round 2 待办
+- `docs/`：改版说明、设计规范对照、去 AI 味 18 点对照、组件来源与测试、使用说明、第三方许可、功能检查与测试报告、前端突围巧思、动效说明、C 模块 round 2 待办
 - `tests/test_local_stack.py`：本地全栈黑盒测试
 - `启动智赋香江.cmd` / `运行测试.cmd`：启动与测试入口
 
@@ -61,8 +64,10 @@ python -X utf8 -B tests\test_local_stack.py
 |---|---|---|
 | 入口 | 根目录 `app.py`（Streamlit） | `app/serve.py`（本地静态） |
 | 代码 | `ui/`、`voice/`、`tests/test_ui.py` | `app/`、`tests/test_local_stack.py` |
-| 验收 | D 的 5/8/7 项 + C 18 项 | 本地 13 项（12 通过/1 Skip） |
+| 验收 | D 的 5/8/7 项 + C 18 项 | 本地 14 项（13 通过/1 Skip） |
+| 家人守護卡 | 有（可下載、不自動發送） | 無（未實現） |
+| 動效 | 無（本輪未改 Streamlit） | Motion 12.23.26：波紋 / 錯峰 / 字號彈動 |
 | 状态 | PR #21 待 D review / merge | 设计档案，待决定是否采用 |
 
-字体：Noto Sans HK（SIL OFL 1.1）子集，重命名 ZFXJ Sans，内嵌于 `index.html`；许可与版权见 `docs/第三方许可.txt`。
+字体：Noto Sans HK（SIL OFL 1.1）子集，重命名 ZFXJ Sans，内嵌于 `index.html`；动效：Motion 12.23.26（MIT，内联）；许可与版权见 `docs/第三方许可.txt`。
 
