@@ -39,7 +39,7 @@ python -X utf8 -B app\serve.py
 python -X utf8 -B tests\test_local_stack.py
 ```
 
-本地黑盒测试 **14 项：13 通过、1 项 Skip**（B 的 `url_check` 摘要仍为简体，已知缺口）。覆盖：本地绑定、CSP/安全头、Host/Origin/Content-Type、2000/2001 字、四等级、`is_mock`/`voice_text`、caution、XSS/PII 不回显、演示披露、隐私、字号记忆、Motion 内联/reduced-motion 契约、启动入口等。浏览器另做过 390/320/760/1280、深色、特大字、语音回退、下载与无外部请求检查，并记录动效帧序列/键盘/降级，详见 `docs/功能检查与测试报告.txt` 与 `docs/动效说明.txt`。
+本地黑盒测试 **14 项：13 通过、1 项 Skip**（B 的 `url_check` 摘要仍为简体，已知缺口）。覆盖：本地绑定、CSP/安全头、Host/Origin/Content-Type、2000/2001 字、四等级、`is_mock`/`voice_text`、caution、XSS/PII 不回显、演示披露、隐私、字号记忆、Motion 内联/reduced-motion 契约、启动入口等。浏览器另做过 390/320/760/1280、深色、特大字、语音回退与无外部请求检查，并记录动效帧序列/键盘/降级，详见 `docs/功能检查与测试报告.txt` 与 `docs/动效说明.txt`。
 
 ## 已知边界（不夸大）
 
