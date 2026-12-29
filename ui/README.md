@@ -1,11 +1,13 @@
 # C 模組：長者互動與語音（已接入 A）
 
+**負責人：毛楚涵（C，GitHub：MaoChuhanJerry）**
+
 **範圍：** `app.py`、`ui/`、`voice/`、`tests/test_ui.py`。本輪把 Streamlit 頁面接到 A 的 `agent.analyze_message(text)`，不再用固定結果；`ui/mock_data.py` 只用於預填虛構示例和保存形狀／等級夾具。沒有 Key 時由 A 的 Mock provider 跑通九字段結果；A 的 PR #18 合併後，mock 路徑亦會執行 B 的離線工具。A 的 PR #20 已把 A 的繁體文案與 2000 字上限對齊；C 的 PR #19 已合併到主線。
 
 ## 交接狀態（2026-12-29，round 2，e91bf5b）
 
 - C 的 PR #19 已合併；本分支收口交接內容，並在本輪（round 2）加入：**轉帳 caution 安全網**與**家人守護卡（可下載）**，重拍截圖、更新測試與本 README。
-- C 已完成：A 的 2000 字上限對齊、A 的繁體文案、C 截圖、C 語音樣本、C 交接文件；round 2 的 caution 安全網、家人守護卡與 18 項 C 測試。
+- C 已完成：A 的 2000 字上限對齊、A 的繁體文案、C 截圖、C 語音樣本、C 交接文件；round 2 的 caution 安全網、家人守護卡與 18 項 C 測試；C 一頁 PPT 素材（`deliverables/C_模块一页素材_毛楚涵.pptx/.pdf`）；全倉庫姓名已統一更正為「毛楚涵」。
 - **P0 根因仍在 A**：A 的 mock 仍把「換號＋急用錢＋轉帳＋唔好打」判為 `NO_OBVIOUS_RISK`、`guardian_alert=false`。C 的 caution 只是介面二審，會保留並顯示 A 原判；它不新增風險等級、不觸發模擬守護人，也不能取代 A 的規則修正。
 - 尚待他人：**A** 修 P0 風險規則；**B** 修 `tools/url_check.py` 與 `tools/official_lookup.py` 摘要簡體；**B/D** 對齊 5 條 `expected_evidence_types`；**D** 更新正式測試報告、提案、狀態文件與驗收；正式 Demo 錄影及字幕對時由 C/D 完成。
 - 2000 字口徑：A 按原文長度驗，C 先 `strip()` 再驗；接近上限且含首尾空白時提示可能不同，D 已列入文案複核。
@@ -57,6 +59,11 @@ python -m venv .venv
 - [ui/screenshots/mock_normal.png](screenshots/mock_normal.png)：目前正常訊息示例（工具成功但未命中時顯示提示，不當成安全；大字風險卡只顯示一次結論；家人守護卡）。1120×2660。
 
 截圖於 2026-12-29 在本機 Chrome、無 Key 的 Mock 環境擷取，輸入均為虛構；後端文字由 A 提供，B 的網址摘要仍有簡體。截圖對應 `e91bf5b` 加本分支 C 收口與 round 2；`mock_high.png` 的 C 風險卡與家人守護卡只顯示一次摘要。
+
+## 一頁 PPT 素材
+
+- [C_模块一页素材_毛楚涵.pptx](../deliverables/C_模块一页素材_毛楚涵.pptx) 與 [PDF](../deliverables/C_模块一页素材_毛楚涵.pdf)：供 D 合併提案的 C 模組一頁素材（16:9；含 caution 與家人守護卡實截、18/18 測試、72 項指定測試、578 B 安全摘要、0 外部發送）。已用本機 Chrome／office render 檢查版面。
+- 內容以繁體對齊 v0.3 提案；姓名為毛楚涵。C 的個人職責 PDF 見 `deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf`。
 
 ## 自測
 

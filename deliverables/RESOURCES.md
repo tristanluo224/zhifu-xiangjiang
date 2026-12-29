@@ -1,6 +1,6 @@
 # CLYM 项目贡献与资源记录
 
-内部核对稿 · 2026-12-28 · 仅覆盖仓库中能核实的材料。正式声明须由成员确认既有成果、实际贡献和使用授权。参赛前后分界待按赛事要求核定，不能按首次 Git 提交日期推断。
+内部核对稿 · 2026-12-28（2026-12-29 补 C round 2 与姓名确认） · 仅覆盖仓库中能核实的材料。正式声明须由成员确认既有成果、实际贡献和使用授权。参赛前后分界待按赛事要求核定，不能按首次 Git 提交日期推断。
 
 | 项目 | 可核实的用途与证据 | 定稿前核对 |
 |---|---|---|
@@ -18,4 +18,11 @@
 
 ## 2026-12-20　C 首轮增量
 
-[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13) 由 `MaoChuhanJerry` 提交，含 Streamlit 固定情境、测试、截图和语音样本。`voice/requirements.txt` 单独列出可选的 `edge-tts==7.4.2`。D 本次使用 Codex 辅助验收和编写回归测试，未请求在线合成。发布前复核音频样本来源、使用条件及外部服务数据处理条款。
+[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13) 由 `MaoChuhanJerry`（毛楚涵，C）提交，含 Streamlit 固定情境、测试、截图和语音样本。`voice/requirements.txt` 单独列出可选的 `edge-tts==7.4.2`。D 本次使用 Codex 辅助验收和编写回归测试，未请求在线合成。发布前复核音频样本来源、使用条件及外部服务数据处理条款。
+
+## 2026-12-29　C round 2 与姓名更正
+
+- [PR #21](https://github.com/tristanluo224/zhifu-xiangjiang/pull/21)（`e6075dc`）由毛楚涵（`MaoChuhanJerry`）提交：转帐 caution 安全网、家人守护卡、18 项 C 测试、三张截图与 README。caution 为界面二審，A 的 P0 根因仍未修。
+- 语音：`voice/sample_high.mp3` 由 C 使用 `edge-tts==7.4.2` 生成，内容为固定短提示「呢個訊息好可疑，唔好撳連結，唔好過數。」，不含原始短訊；live TTS 亦只读 A 的 `voice_text`，需联网且为可选依赖，离线演示不启用。未使用付费模型或 API Key。
+- 姓名：毛楚涵本人于 2026-12-29 确认写法；仓库文本、三版提案 PPTX/PDF 及新增材料中的旧误写姓名已全部更正为 `毛楚涵`。GitHub handle `MaoChuhanJerry` 保留。
+- 材料：一页 PPT 素材 `deliverables/C_模块一页素材_毛楚涵.pptx/.pdf` 与个人职责 PDF 已完成；Demo 录制/剪辑未开始，素材授权与隐私检查待录屏版本完成后再登记。
