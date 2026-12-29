@@ -1,13 +1,13 @@
-# Apple 式静态原型（设计稿，非主线）
+﻿# Apple 式静态原型（设计稿，非主线）
 
 **设计／实现：毛楚涵（C 模块，GitHub：MaoChuhanJerry）**  
-**日期：2026-12-29** ｜ **分支：`feature/c-apple-prototype`** ｜ **状态：设计档案，未并入 Streamlit 主线**
+**日期：2026-12-29** ｜ **分支：`feature/c-apple-prototype`** ｜ **PR：[#22](https://github.com/tristanluo224/zhifu-xiangjiang/pull/22)** ｜ **状态：设计档案，未并入 Streamlit 主线**
 
 ## 这是什么
 
 这是「智赋香江」长者端的一套**独立静态设计原型**：单文件 `app/index.html`（内嵌 CSS / JS / ZFXJ Sans 字体）+ 本地 `app/serve.py`，用同一套离线 `agent/`、`ui/`、`tools/`、`data/` 快照运行。它的目标是探索更接近 Apple Support 的克制、清晰、大字长者界面，并验证 caution 安全网与家人守護卡等交互。
 
-**它不替代主线**：比赛主线仍是仓库根目录的 Streamlit `app.py` + `ui/`（C 模块 PR #21）。本目录不改 root 的 `app.py`、`ui/`、`voice/`、`tests/`、`requirements.txt` 或提案，也不影响主线的验收路径。
+**它不替代主线**：比赛主线仍是仓库根目录的 Streamlit `app.py` + `ui/`（C 模块 PR #21）。本设计稿单独在 PR #22 归档，不修改根目录任何文件。本目录不改 root 的 `app.py`、`ui/`、`voice/`、`tests/`、`requirements.txt` 或提案，也不影响主线的验收路径。
 
 ## 为什么放在 repo
 
@@ -65,3 +65,4 @@ python -X utf8 -B tests\test_local_stack.py
 | 状态 | PR #21 待 D review / merge | 设计档案，待决定是否采用 |
 
 字体：Noto Sans HK（SIL OFL 1.1）子集，重命名 ZFXJ Sans，内嵌于 `index.html`；许可与版权见 `docs/第三方许可.txt`。
+
