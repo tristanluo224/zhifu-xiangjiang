@@ -1,6 +1,6 @@
-智赋香江 离线版 V2 · 前端第三版  |  2026-12-29
+﻿智赋香江 离线版 V2 · 前端第三版  |  2026-12-29
 
-前端文件 app/index.html 为单文件内嵌 CSS/JS、字体与 Motion 动效库（当前约 512KB）；后端沿用 app/serve.py、agent、ui、tools、data，并新增 `app/document_scan.py`（文件抽取/分段扫描）；PDF 解析使用可选 `pypdf`（BSD-3-Clause，本机 7.4.2；未安裝时 PDF 停用，TXT/DOCX 不受影响；`app/requirements-document.txt`）；前端内联 Motion 12.23.26（MIT），字号选中片参考 Cksunandh / Uiverse Galaxy Toggle Switch（MIT，未整体复制），均不联网。app/serve.py 的 CSP 仅新增 font-src data:，其余安全头不变。原版、第一轮优化版、第二轮精修版分别保留在 CLYM-V2、CLYM-V2-优化版、CLYM-V2-精修版。
+前端文件 app/index.html 为单文件内嵌 CSS/JS、字体与 Motion 动效库（当前约 514KB）；后端沿用 app/serve.py、agent、ui、tools、data，并新增 `app/document_scan.py`（文件抽取/分段扫描）；PDF 解析使用可选 `pypdf`（BSD-3-Clause，本机 7.4.2；未安裝时 PDF 停用，TXT/DOCX 不受影响；`app/requirements-document.txt`）；前端内联 Motion 12.23.26（MIT），字号选中片参考 Cksunandh / Uiverse Galaxy Toggle Switch（MIT，未整体复制），均不联网。app/serve.py 的 CSP 仅新增 font-src data:，其余安全头不变。原版、第一轮优化版、第二轮精修版分别保留在 CLYM-V2、CLYM-V2-优化版、CLYM-V2-精修版。
 
 设计依据
 - GitHub emilkowalski/skills 的 apple-design（MIT）：即时反馈、克制、触控目标、可读性、减少动态；字号/字重/行距成套的层级方法。
@@ -58,6 +58,7 @@
 - Taste Skill 2.6：`look.mjs --kind dashboard --full` 跑 1440/390/1024/768/320 五宽度，约 12s，Round 7 复跑返回 "No findings in these samples"；人工按 dashboard 口径复核任务先行、答案配证据、成组标签、不造成功/命令、不加装饰和卡片三连。新 Logo 为深绿/暖金、非 AI 蓝紫；動效开关与页面切换未引入滚动/视差/假状态。
 - 页面高度：首页 1280×1266（特大 1280×1434，深色 1280×1266）；高风险结果 1280×1732（深色 1280×1732）；正常结果 1280×1661；防騙指南 1280×3841；手机首页 390×1445（特大 390×1745）；手机高风险结果 390×2095；320 特大高风险 320×3297；守护人页 900px 视口下页脚锚底。
 - 预览图 13 张（全部为 Round 7 重拍，含新 logo 与動效开关；防騙指南目录展开）；品牌资产另见 `brand/`；Taste×Impeccable 完整记录见 `Taste×Impeccable自检记录.txt`；18 点逐项检查见 去AI味18点对照.txt；25 条与专项见 设计规范对照.txt；改版理由与预览见 改版说明.txt。
+
 
 
 
