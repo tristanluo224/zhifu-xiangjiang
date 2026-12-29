@@ -55,4 +55,5 @@ D 使用 Codex 编写[跨模块检查](../tests/e2e/check_agent_ui.py)，独立�
 - C 的材料补齐：一页 PPT 素材（`deliverables/C_模块一页素材_毛楚涵.pptx` / `.pdf`）与个人职责 PDF；Demo 录制/剪辑仍未开始。
 - C 的 Apple 式静态原型与设计/审查文档以 `design/apple-prototype/` 归档（PR #22，设计稿，非主线）；主线仍为 Streamlit。是否采用由 D/团队决定。
 - 静态原型补充 Motion 12.23.26（MIT，内联）与 Cksunandh / Uiverse Galaxy Toggle Switch（MIT）改装动效：按压波纹、错峰进入、字号选中片滑动、字号按钮明显回弹（0.88→1.12→1，500ms）；`prefers-reduced-motion` 下只留短淡入；Edge 159 复测通过。
-- 按 Taste Skill 2.6 × Impeccable 自检，静态原型补上家人守護卡预览/下载（只含风险提示/下一步/热线，不含原文/个资/链接/证据；用户自行下载、不自动发送）；静态测试 15 项（14 通过、1 Skip）；`look.mjs --kind dashboard --full` 五宽度无 findings；Taste 记录见设计目录 `docs/Taste×Impeccable自检记录.txt`。
+- 按 Taste Skill 2.6 × Impeccable 自检，静态原型补上家人守護卡预览/下载（只含风险提示/下一步/热线，不含原文/个资/链接/证据；用户自行下载、不自动发送）；静态测试 21 项（20 通过、1 Skip）；`look.mjs --kind dashboard --full` 五宽度无 findings；Taste 记录见设计目录 `docs/Taste×Impeccable自检记录.txt`。
+- Round 6（静态原型，PR #22）：按用户提供的 592×1280 影片复刻可见的上传/读取动效（文件图示落入、提示脉冲、拖近「放開即可讀取文件」、档名/进度、100% 已讀取）；新增文件防騙扫描（PDF/DOCX/TXT/MD/CSV/JSON，≤5MB、约 20,000 字、1,800 字分段、最高风险段落、不返回/不存原文；PDF 用可选 pypdf，未安装时停用；DOCX 用标准库）；新增「防騙指南」8 節与桌面悬停/手机展开目录；「用虛構示範文件試一次」会真跑检查；减少动效增加「按此播放」明确 opt-in；修掉 reduced 提示误显示、guide id 重名、320 导航溢出、spacing warning。影片底部代码是 StatCard（framer-motion/lucide），与上传按钮无关，未抄用或加假统计。静态测试 21 项；C 18/18、D 5/8/7 不变；C 主線代码未改。
