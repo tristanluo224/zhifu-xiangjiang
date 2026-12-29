@@ -7,7 +7,7 @@
 ## 交接狀態（2026-12-29，round 2，e91bf5b）
 
 - C 的 PR #19 已合併；本分支收口交接內容，並在本輪（round 2）加入：**轉帳 caution 安全網**與**家人守護卡（可下載）**，重拍截圖、更新測試與本 README。
-- C 已完成：A 的 2000 字上限對齊、A 的繁體文案、C 截圖、C 語音樣本、C 交接文件；round 2 的 caution 安全網、家人守護卡與 18 項 C 測試；C 一頁 PPT 素材（`deliverables/C_模块一页素材_毛楚涵.pptx/.pdf`）；全倉庫姓名已統一更正為「毛楚涵」；Apple 式靜態原型已作為設計檔案上傳（`design/apple-prototype/`，PR #22，非主線；12 預覽、14 測試、Motion 12.23.26 與 Cksunandh 選中片動效；設計稿不含家人守護卡）。
+- C 已完成：A 的 2000 字上限對齊、A 的繁體文案、C 截圖、C 語音樣本、C 交接文件；round 2 的 caution 安全網、家人守護卡與 18 項 C 測試；C 一頁 PPT 素材（`deliverables/C_模块一页素材_毛楚涵.pptx/.pdf`）；全倉庫姓名已統一更正為「毛楚涵」；Apple 式靜態原型已作為設計檔案上傳（`design/apple-prototype/`，PR #22，非主線；12 預覽、15 測試、Motion 12.23.26 + Cksunandh 選中片動效、家人守護卡預覽/下載；Taste Skill 2.6 × Impeccable 自檢見設計目錄 `docs/Taste×Impeccable自检记录.txt`）。
 - **P0 根因仍在 A**：A 的 mock 仍把「換號＋急用錢＋轉帳＋唔好打」判為 `NO_OBVIOUS_RISK`、`guardian_alert=false`。C 的 caution 只是介面二審，會保留並顯示 A 原判；它不新增風險等級、不觸發模擬守護人，也不能取代 A 的規則修正。
 - 尚待他人：**A** 修 P0 風險規則；**B** 修 `tools/url_check.py` 與 `tools/official_lookup.py` 摘要簡體；**B/D** 對齊 5 條 `expected_evidence_types`；**D** 更新正式測試報告、提案、狀態文件與驗收；正式 Demo 錄影及字幕對時由 C/D 完成。
 - 2000 字口徑：A 按原文長度驗，C 先 `strip()` 再驗；接近上限且含首尾空白時提示可能不同，D 已列入文案複核。
@@ -81,5 +81,5 @@ C 自測本輪新增：A 的 `summary` 與大字文案相同時，風險卡只�
 - **A（根因）**：補「換號＋急用錢＋轉帳＋唔好打」風險規則與測試；C 的 caution 只是安全網。A 另有 CLI 測試的 Windows `-X utf8` 捕獲環境問題。
 - **B**：修 `tools/url_check.py` 與 `tools/official_lookup.py` 的簡體摘要；與 D 對齊 5 條證據預期並復跑 `run_regression.py` 至 0/19。
 - **D**：更新 TEST_REPORT（目前仍寫 C 10/10、主線 ec52071）、00_PROJECT_STATUS、提案截圖與 C round 2 說明、提交清單、貢獻／姓名／學生證明核對；處理 2000 字首尾空白口徑。
-- **C**：等 A 修 P0 後複測 caution 不再需要；若 D 更新提案，加入 `mock_caution.png` / 家人守護卡說明；Apple 式靜態版已上傳 `design/apple-prototype/`（PR #22，設計檔案，非主線），是否用於 Demo/提案或遷移仍待 D/團隊決定。
+- **C**：等 A 修 P0 後複測 caution 不再需要；若 D 更新提案，加入 `mock_caution.png` / 家人守護卡說明；Apple 式靜態版已上傳 `design/apple-prototype/`（PR #22，設計檔案，非主線；已補家人守護卡、Cksunandh 選中片、Taste/Impeccable 自檢），是否用於 Demo/提案或遷移仍待 D/團隊決定。
 - **團隊**：D review PR #21；C PR #21 合併；決定是否加 CI；真實手機／讀屏／長者任務測試；模型 provider／算力與最終提交（Demo 另列）。

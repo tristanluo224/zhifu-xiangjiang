@@ -54,4 +54,5 @@ D 使用 Codex 编写[跨模块检查](../tests/e2e/check_agent_ui.py)，独立�
 - 毛楚涵本人于 2026-12-29 确认姓名写法；仓库文本、三版提案 PPTX/PDF 及新增材料中的旧误写姓名已全部更正为 `毛楚涵`，并补记姓名确认状态。
 - C 的材料补齐：一页 PPT 素材（`deliverables/C_模块一页素材_毛楚涵.pptx` / `.pdf`）与个人职责 PDF；Demo 录制/剪辑仍未开始。
 - C 的 Apple 式静态原型与设计/审查文档以 `design/apple-prototype/` 归档（PR #22，设计稿，非主线）；主线仍为 Streamlit。是否采用由 D/团队决定。
-- 静态原型补充 Motion 12.23.26（MIT，内联）与 Cksunandh / Uiverse Galaxy Toggle Switch（MIT）改装动效：按压波纹、错峰进入、字号选中片滑动、字号按钮明显回弹（0.88→1.12→1，500ms）；`prefers-reduced-motion` 下只留短淡入；静态测试 14 项（13 通过、1 Skip）；Edge 159 复测通过。
+- 静态原型补充 Motion 12.23.26（MIT，内联）与 Cksunandh / Uiverse Galaxy Toggle Switch（MIT）改装动效：按压波纹、错峰进入、字号选中片滑动、字号按钮明显回弹（0.88→1.12→1，500ms）；`prefers-reduced-motion` 下只留短淡入；Edge 159 复测通过。
+- 按 Taste Skill 2.6 × Impeccable 自检，静态原型补上家人守護卡预览/下载（只含风险提示/下一步/热线，不含原文/个资/链接/证据；用户自行下载、不自动发送）；静态测试 15 项（14 通过、1 Skip）；`look.mjs --kind dashboard --full` 五宽度无 findings；Taste 记录见设计目录 `docs/Taste×Impeccable自检记录.txt`。
