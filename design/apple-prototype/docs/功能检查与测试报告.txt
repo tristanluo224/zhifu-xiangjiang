@@ -11,6 +11,8 @@
 
 **Round 6 更新（2026-12-29 深夜，上传动效复刻 + 文件防騙 + 防騙指南/懸停目錄）**：按用户提供的 592×1280 影片（11.7s）复刻「拖放/上傳」流程；新增文件防詐騙掃描（PDF/DOCX/TXT/MD/CSV/JSON，≤5MB、约 20,000 字，1,800 字分段、最高风险段落；本机处理、不存原文）；新增「防騙指南」8 節與桌面懸停/手機展開目錄；首頁載入有文件圖示落入與提示脈衝，並有「用虛構示範文件試一次」真檢查流程；修掉 reduced-motion 提示在正常頁顯示的 CSS bug、`guide` id 重名、320px 導覽溢出、Impeccable `monotonous-spacing` warning。測試 21 項（20 通過、1 Skip）；Chrome/Edge、320/390、PDF 中文/英文、拖放、目錄、reduced-motion opt-in 實測通過；Taste 最新 `look.mjs --kind dashboard --full` 五寬度 No findings；Impeccable 僅餘用戶要求的 `bounce-easing` advisory。详见 `Taste×Impeccable自检记录.txt` 与 `动效说明.txt`。
 
+**Round 7 更新（2026-12-29 深夜，默认开启动效 + 動效开关 + 頁面切換 + 更多同類動效 + 新 Logo）**：按用户要求，動效改为**預設開啟**，頂部新增「動效」Switch 可隨時關閉／開啟並記住（`zfxj-motion`）；系統 reduce 不再自動關閉（head 明確向 Motion 報告 no-preference；幫助與文檔說明取捨）。新增頁面切換動效（舊頁快照 260ms 淡出／上下位移 + 新頁反向錯峰進場；返回 `is-back`）；同類動效擴展：導覽底線滑動、Galaxy/AIVIIID 勾號彈入、Switch 軌道回彈、上傳完成勾號描畫、結果／守護／空態圖示彈入、icon hover 微動。頁首 Logo 換成原創「香江明珠」（深松綠＋暖金珍珠＋海浪；非 emoji／非現成品牌；`brand/` 向量、PNG、lockup、README；原創可商用）。測試 21 項（20 通過、1 Skip）；Chrome/Edge、320/390、頁切換、開關關閉／重開、OS reduce、示例勾、開關回彈、結果圖標均實測通過；Taste 五寬度 No findings；Impeccable 文件 0 findings、URL 僅 bounce advisory（用戶要求）。舊的「系統已停用動效 · 按此播放」與 `zfxj-force-motion` 已取消；詳見 `動效說明.txt` 第八節。
+
 一、结论（先看这 5 条）
 1. 本地静态版从前端到后端已跑通；共同后端文件（agent/ui/tools/data/privacy/schemas 共 19 个）与队内主线完全一致；差异只在入口（本地 index.html + serve.py；队内 Streamlit app.py + ui/render.py）。
 2. 本轮修复：演示模式结果页可见、语音改用 A 的 voice_text、帮助补隐私覆盖、本地 caution 误报收窄、CHECK/UNKNOWN 文案对齐队内、错误恢复聚焦输入框、守护时间标签改成「上次高風險檢查」；并新增 21 项本地黑盒测试。
@@ -40,8 +42,8 @@ G 未覆盖/建议补测：Safari/iOS、真实读屏、1–2 位长者任务测�
 4.1 本地自动化（本轮新增）
 - tests/test_local_stack.py（标准库为主；PDF 测试用可选 pypdf，未安装时 Skip）21 项：**20 通过，1 项 Skip**（B url_check 简体，已知缺口）。
 - 运行：python -X utf8 -B tests/test_local_stack.py -v，或双击「运行测试.cmd」。
-- 覆盖：服务器绑定/HTML/CSP/安全头、Host/Origin/类型、错误路径/方法、空/坏 JSON/2000/2001、四等级契约、is_mock/voice_text、caution、XSS/PII、Unicode/重复、前端自包含/无外链/演示/语音/隐私/字号记忆、Motion 内联/reduced-motion/Cksunandh 选中片契约、家人守護卡安全/下载契约、文件上传/指南/目录/动作提示契约、`/scan-document`（TXT caution/无原文、长文件分段、DOCX、PDF、坏输入）、启动入口。
-- 动效专项（浏览器）：首页/结果/守护人错峰帧序列；Cksunandh 风格选中片「標準→大」X 约 4→20→42→59→69→68→64px（约 +5px 过冲后回收）、宽 52→44px；字号回弹 0.88→1.12→1（峰值约 1.143、上提约 2.2px、500ms 后清除 transform）；浅色/深色按钮波纹可见且 520ms 后清除；键盘 Enter 触发滑动+回弹且不产生波纹；上传示范帧 80ms 13%、180ms 24%、350ms 41%、650ms 59%、900ms 100%、约 1.4s 出结果；拖放时 `is-dragging` 与「放開即可讀取文件」；减少动态正常页无提示，按「按此播放」重新载入后回弹 1.143；无 console/pageerror；无外部请求。
+- 覆盖：服务器绑定/HTML/CSP/安全头、Host/Origin/类型、错误路径/方法、空/坏 JSON/2000/2001、四等级契约、is_mock/voice_text、caution、XSS/PII、Unicode/重复、前端自包含/无外链/演示/语音/隐私/字号记忆、Motion 内联/默认开启/動效开关/页切换/勾号/AIVIIID 契约、家人守護卡安全/下载契约、文件上传/指南/目录/动作提示契约、`/scan-document`（TXT caution/无原文、长文件分段、DOCX、PDF、坏输入）、启动入口。
+- 动效专项（浏览器）：首页/结果/守护人错峰帧序列；Cksunandh 风格选中片「標準→大」X 约 4→20→42→59→69→68→64px（约 +5px 过冲后回收）、宽 52→44px；字号回弹 0.88→1.12→1（峰值约 1.143、上提约 2.2px、500ms 后清除 transform）；浅色/深色按钮波纹可见且 520ms 后清除；键盘 Enter 触发滑动+回弹且不产生波纹；上传示范帧 80ms 13%、180ms 24%、350ms 41%、650ms 59%、900ms 100%、约 1.4s 出结果；拖放时 `is-dragging` 与「放開即可讀取文件」；Round 7：motion 默认 checked、关闭后 `motion-off`/无回弹/无 ghost、重开恢复；页面切 ghost 可见/反向/移除；开关回弹 1.10；示例勾弹入；结果图标弹入；OS reduce 默认仍开启、回弹 1.143；无 console/pageerror；无外部请求。
 - 空白 body → 413；错误 Host/Origin/Content-Type/路径 → 403；空/空白/非字符串/超长 → 400；均无 5xx；坏文件/坏 base64 → 400，文件超 5MB → 413。
 
 4.2 浏览器（Chrome 159 无头 + Edge 159 复测）
@@ -50,12 +52,13 @@ G 未覆盖/建议补测：Safari/iOS、真实读屏、1–2 位长者任务测�
 - 家人守護卡：高风险/正常/caution 三态预览与下载一致；文件名 `zfxj_guardian_card.txt`；608/841/525 B；无原文片段、无 URL、无证据/工具/限制；18222 只出现一次；caution 有「系統原本判斷：暫未發現明顯風險」；正常不写「安全」；无自动网络请求；预览/下载按钮 54px（320 特大 60px）；320/390 无横向溢出；下载状态 `aria-live` 显示「已開始下載」。
 - 演示模式：结果页显示「演示模式 · 以下為模擬結果」（role=note），深色下可见；is_mock 现在从后端返回，不再只藏在折叠限制。
 - 语音：高风险管理结果显示 A 的 voice_text「呢個訊息好可疑，唔好撳連結，唔好過數。」；caution 用固定「先唔好過數，用原本嘅電話號碼搵返屋企人。」；无粤语声音时回退文字。TTS 只选 localService，无外部请求。
-- 隐私/安全：localStorage 只有 zfxj-text-size / zfxj-theme / zfxj-force-motion；无外部 a[href]/img；XSS 尝试（<img onerror>）无 img、window.__xss=null；原值不在响应；文件扫描不回传原文；无 pageerror；取消保留输入。
-- 页面高度：首页 1280×1266（特大 1434，深色 1266）；高风险 1280×1732（深色 1280×1732）；正常 1280×1661；防騙指南 1280×3841；手机首页 390×1389（特大 1689）；手机高风险 390×2039；320 特大高风险 320×3293；守护页 900 视口锚底。结果页增量来自家人守護卡预览与下载；首页/指南增量来自文件上传与 8 節指南内容，不是装饰。
-- 动效：文件图标落入、提示脉冲、拖近/读取/已读、按壓波纹、错峰进入、Cksunandh / Galaxy Toggle Switch 改装选中片、字号回弹、悬停目录（详见 动效说明.txt）；`prefers-reduced-motion` 正常页不显示提示，减少动态时显示「按此播放」opt-in；不影响输入、焦点、字号记忆与 44px 触控。
+- 隐私/安全：localStorage 只有 zfxj-text-size / zfxj-theme / zfxj-motion（Round 7；不再有 zfxj-force-motion）；无外部 a[href]/img/新 logo 图片请求；XSS 尝试（<img onerror>）无 img、window.__xss=null；原值不在响应；文件扫描不回传原文；无 pageerror；取消保留输入。
+- 页面高度：首页 1280×1266（特大 1434，深色 1266）；高风险 1280×1732（深色 1280×1732）；正常 1280×1661；防騙指南 1280×3841；手机首页 390×1445（特大 1689）；手机高风险 390×2095；320 特大高风险 320×3297；守护页 900 视口锚底。结果页增量来自家人守護卡预览与下载；首页/指南增量来自文件上传与 8 節指南内容，不是装饰。
+- 动效（Round 7）：默认开启 + 顶部「動效」开关；页面切换旧页 ghost 260ms + 新页反向错峰；圆角/字號選中片/字號回彈/上傳示範/示例勾/開關回彈/勾號描畫/圖示彈入/icon hover/導覽底線；OS reduce 不自動關，可手動關；關閉後無 ghost/回彈/波紋、功能正常；不影響輸入、焦點、字號記憶與 44px 觸控（詳見 動效說明.txt 第八節）。
 - Edge 159 复测：Motion 正常；特大回弹峰值约 1.128；选中片滑动与刷新保持正常；上传示範（33%→完成→高度可疑）、目录 hover、守護卡下载/预览、320/390 无溢出；无 console/pageerror。
-- Taste Skill 2.6 `look.mjs --kind dashboard --full`（1440/390/1024/768/320）最新复跑返回 "No findings in these samples"；见 `Taste×Impeccable自检记录.txt`。
+- Taste Skill 2.6 `look.mjs --kind dashboard --full`（1440/390/1024/768/320）最新（Round 7）复跑返回 "No findings in these samples"；见 `Taste×Impeccable自检记录.txt`。
 - 页面无外部请求；Impeccable 检测器文件 0 findings；桌面/手机 URL 仅 1 条 `bounce-easing` advisory（用户明确要求弹动，知情保留；`monotonous-spacing` warning 已修掉，0 warning）。
+- 品牌：页首新「香江明珠」原創標誌；inline SVG；`brand/` 向量/PNG/lockup/README；無 emoji、無現成品牌、無圖片請求；320/390 無溢出；logo 36px（手机）44px（桌面）；README 說明原創可商用（非註冊商標意見）。
 
 4.3 队内主线（Round 2，2026-12-29 复跑）
 - 72 个指定测试：C 18/18；D smoke 5/5；D preflight 8/8；check_agent_ui 7/7；B 18/18；A 16 项中 1 项 CLI stdout 捕获 error（带 -X utf8 时；去掉 -X utf8 后 16/16；直接 `python -m agent.cli --sample` 正常）。总：带 -X utf8 为 71 pass + 1 error，去掉后 72/72。

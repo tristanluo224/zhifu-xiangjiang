@@ -27,8 +27,8 @@
 - 浏览器实测（Chrome 159 + Edge 159）：
   - 高风险卡 608 B；caution 卡 841 B；正常卡 525 B；文件名均为 `zfxj_guardian_card.txt`；预览与下载字节一致；`aria-live` 状态出现；18222 只出现一次。
   - 三态均无原文片段、无 `http(s)` URL、无证据/工具/限制；无自动网络请求；无 console/pageerror；下载后无外部请求。
-  - 320/390 无横向溢出；320 特大结果页 320×3293，390 手机高风险结果 390×2039。
-- 预览图重新拍摄（Round 3 起 13 张）；页面高度：首页 1280×1266（特大 1434，深色 1266）；高风险 1280×1732（深色 1280×1732）；正常 1280×1661；防騙指南 1280×3841；手机首页 390×1389（特大 1689）；手机高风险 390×2039；320 特大高风险 320×3293；守护页 900 锚底。结果页变高来自家人守護卡的完整预览与下载；首页/指南变高来自文件上传区与 8 節指南，不是装饰。
+  - 320/390 无横向溢出；320 特大结果页 320×3297，390 手机高风险结果 390×2095。
+- 预览图重新拍摄（Round 3 起 13 张）；页面高度：首页 1280×1266（特大 1434，深色 1266）；高风险 1280×1732（深色 1280×1732）；正常 1280×1661；防騙指南 1280×3841；手机首页 390×1445（特大 1689）；手机高风险 390×2095；320 特大高风险 320×3297；守护页 900 锚底。结果页变高来自家人守護卡的完整预览与下载；首页/指南变高来自文件上传区与 8 節指南，不是装饰。
 - 文档：README/README 设计档案、使用说明、改版说明、组件来源与测试、设计规范、功能报告、先读我、C README/RESOURCES/日志、PR #21/#22 说明均同步“静态版已有家人守護卡、测试 21 项、Cksunandh 选中片、Taste 审计结果”；C PDF/一页素材与个人职责 PDF 里的 C 主线数字不变（14 项交付、C 18/18、合计 72），不混写静态测试数。
 
 四、Taste / Impeccable 的最终结果（如实）
@@ -51,3 +51,16 @@
 - 视觉/可用性修复：`id="guide"` 同时用于导航按钮和 template 导致 `$('guide')` 取错（template 改用 `guide-template`）；320px 特大字时第三个导航链接造成 400px 横向溢出（窄屏导航可换行，恢复 320）；Impeccable `monotonous-spacing` warning（`.file-demo` 的多个 4px 值）通过收斂 margin/padding/gap 修掉，复跑 0 warning；`本機` 文案全部改回「這部電腦」；PDF 中文 53 字与英文 90 字均实测可读（pypdf 7.4.2）。
 - 回归：静态测试 21 项（20 通过、1 Skip）；server 新增 4 个 scan-document 测试（TXT caution/无原文、长文件分段、DOCX+PDF、坏输入）；C 18/18、D 5/5+8/8+7/7；Chrome/Edge；320/390 无横向溢出；Taste `look.mjs --kind dashboard --full` 五宽度 -> "No findings in these samples"；Impeccable 文件 0 findings；URL 仅 `bounce-easing` advisory（用户明确要求的弹动，保留）；C ACK 的影片代码并非上传代码，已如实说明。
 - 边界：不做 OCR（截圖）、真实雲端上傳、真实模型、真实家庭通知；PDF 扫描图片/密码保护/特殊字型可能读不到；指南不是完整清单；Demo 仍未录。
+
+七、Round 4（2026-12-29 深夜）：默认开启动效、動效开关、页切换、同类动效、品牌新 Logo
+用户要求：继续加动效，类似地方也要有类似效果；加页面切换动效；Galaxy GitHub 组件默认就要开启动效；增加动效开关；换一个可商用、合适、非 emoji、有高级感的 Logo。
+- 动效默认与开关：
+  - 顶端新增「動效」Switch；默认 `aria-checked=true`，记 `zfxj-motion`；关闭加 `html.motion-off`，CSS 一键停用过渡/动画、波纹、页面切换；Motion 辅助函数全部 `motionOff()` 门控。旧「系統已停用動效 · 按此播放」、`zfxj-force-motion`、`force-motion` 已移除。
+  - OS `prefers-reduced-motion` 不再自动关；head 在 Motion 载入前明确回报 no-preference（按用户「默认就要开启动效」）；帮助与文档明示取舍：需要减少动态请按「動效」关闭。这是无障碍上的有意取舍，不能宣称仍自动尊重 OS reduce。
+  - 手机 390 两开关换到第二行；320 特大无横向溢出；display bar 高 116px，首页高度相应增加（390×1445、特大 1745；高風 390×2095；320 特大高風 320×3297）。
+- 页面切换：旧视图快照 `.page-ghost`（去 ID、inert、aria-hidden、固定到当前滚动位）+ 260ms 淡出/位移；新内容反向错峰 420ms；返回 `is-back`；首次/关闭动效无 ghost。实测 70ms 时 ghost 可见、opacity≈0.23、已上移 9px；约 300ms 移除；关闭后无 ghost。
+- 同类动效：導覽底線 scaleX；示例勾 Galaxy/AIVIIID 旋转弹入 + 示例 icon Motion；深色/動效 Switch 轨道回弹 1.09；上傳勾號描畫；結果/守護/空態圖示彈入；返回/語音/目錄/下載/守護 icon hover 微動；原有波纹、字号选中片、字号回弹、上传示範保留。全部受 `motion-off` 控制；開關回彈實測 1.09759（CSS），示例勾 `sample-check-in`、結果 icon 彈入。
+- 品牌 Logo：原創「香江明珠」—深松綠底、暖金珍珠＋光環、香江海浪；不用 emoji、不用現成品牌/圖庫/盾牌/鎖頭/機器人。探討過去公開授權選項（Lucide/Phosphor MIT 圖示、圖庫 logo、Cksunandh/AIVIIID 等 Galaxy 組件）：通用圖示易撞款、第三方商標素材未必可商用；最後用原創向量，商業使用權限最清楚；`brand/` 有 SVG、512 PNG、對照圖、lockup、README（原創、可商用、無第三方商標；非註冊意見）。頁首紅色「香」印已移除；深色模式沿用同一標誌。
+- Galaxy：Cksunandh Toggle Switch（既有）+ AIVIIID checkbox 勾號（新增）；兩者 MIT/Uiverse Galaxy；Galaxy 元件本身默認有動畫，本頁也默認開啟；未使用 loader/tooltip/input/form 等其他元件。許可更新。
+- 回歸：靜態 21 項（20 通過、1 Skip）；C 18/18、D 5/8/7 不變；Chrome/Edge；320/390 無溢出；Taste 五寬度 No findings；Impeccable 文件 0 findings、URL 僅 bounce-easing advisory（用戶要求，保留）；無 console/pageerror、無外部請求；13 張預覽重拍；品牌資產另存。
+- 已知取捨：OS reduce 不再自動關（手動可關）；頁切換用自製 ghost 不是 View Transition API；os reduce 下 Motion 仍會播放（頁內開關可關）；新 Logo 未做商標註冊檢索；Demo/真機/長者測試未做。

@@ -367,24 +367,38 @@ class ServerCase(unittest.TestCase):
         self.assertIn("zfxj-text-size", HTML)
         self.assertIn("zfxj-theme", HTML)
 
-    def test_motion_is_inline_reduced_motion_and_restrained(self):
-        # Motion is vendored inline (no CDN); only three authored moments:
-        # press ripple, short view stagger, and the font-size bounce.
+    def test_motion_is_inline_default_on_and_restrained(self):
+        # Motion is vendored inline (no CDN), on by default, with one visible
+        # switch. Authored moments: page switch ghost, entrance stagger,
+        # ripple, font-size bounce, sample/tick pop, switch bounce and the
+        # upload reading sequence.
         self.assertIn('id="motion-runtime"', HTML)
         self.assertIn('data-library="motion@12.23.26"', HTML)
         self.assertIn("Motion 12.23.26 | MIT", HTML)
-        self.assertIn("prefers-reduced-motion: reduce", HTML)
+        self.assertNotIn('id="motion-note"', HTML)
+        self.assertNotIn('html:not(.force-motion)', HTML)
+        self.assertIn('id="motion-toggle"', HTML)
+        self.assertIn('aria-checked="true"', HTML)
+        self.assertIn("zfxj-motion", HTML)
+        self.assertIn("motion-off", HTML)
+        self.assertIn("toggleMotion", HTML)
         self.assertIn("animateEntrance", HTML)
         self.assertIn("bounceSizeControl", HTML)
+        self.assertIn("bounceSwitch", HTML)
+        self.assertIn("page-ghost", HTML)
+        self.assertIn("page-leave-forward", HTML)
+        self.assertIn("page-leave-back", HTML)
+        self.assertIn("sample-check-in", HTML)
         self.assertIn("press-ripple", HTML)
         self.assertIn("data-enter", HTML)
         self.assertIn("stagger", HTML)
-        self.assertIn("motionReduce.matches", HTML)
         # Cksunandh's Galaxy toggle-switch slider motion is adapted for the
-        # font-size selection pill; the selected button pops on change.
+        # font-size selection pill and the dark/motion switches; the selected
+        # sample tick uses the Galaxy/AIVIIID checkbox pop.
         self.assertIn("segment-thumb", HTML)
         self.assertIn("positionSegmentThumb", HTML)
         self.assertIn("Cksunandh", HTML)
+        self.assertIn("AIVIIID", HTML)
 
     def test_frontend_handoff_is_safe_and_user_initiated(self):
         # The family card is a download the elder chooses; the browser check
@@ -417,7 +431,7 @@ class ServerCase(unittest.TestCase):
         self.assertIn("正在讀取及檢查文件", HTML)
         self.assertIn("只在這個工具處理，不會上載", HTML)
 
-    def test_frontend_guide_hover_toc_and_motion_optin(self):
+    def test_frontend_guide_hover_toc_motion_toggle_and_logo(self):
         self.assertIn('id="guide-template"', HTML)
         self.assertIn('id="hover-toc"', HTML)
         self.assertIn('id="toc-panel"', HTML)
@@ -427,11 +441,16 @@ class ServerCase(unittest.TestCase):
         self.assertIn("toggleToc", HTML)
         self.assertIn("IntersectionObserver", HTML)
         self.assertIn("文件與截圖檢查", HTML)
-        # Explicit reduced-motion opt-in; normal pages must not show the notice.
-        self.assertIn('id="motion-note"', HTML)
-        self.assertIn("zfxj-force-motion", HTML)
-        self.assertIn("force-motion", HTML)
-        self.assertIn(".motion-note[hidden] { display: none; }", HTML)
+        # Visible motion switch defaults to on; no OS-mechanical notice.
+        self.assertIn('id="motion-toggle"', HTML)
+        self.assertIn('aria-checked="true"', HTML)
+        self.assertNotIn('id="motion-note"', HTML)
+        # Original pearl-harbour mark (inline vector, no emoji, no stock logo).
+        self.assertIn('class="logo-mark"', HTML)
+        self.assertIn("zfxj-mark-pearl", HTML)
+        self.assertIn("zfxj-mark-bg", HTML)
+        self.assertNotIn('class="seal"', HTML)
+        self.assertIn("香江明珠", (ROOT / "brand" / "logo-mark.svg").read_text(encoding="utf-8"))
 
     def test_startup_entry_is_present(self):
         cmd = ROOT / "启动智赋香江.cmd"

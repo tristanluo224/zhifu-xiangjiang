@@ -206,10 +206,14 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 Cksunandh / Uiverse Galaxy — Toggle Switch motion reference
-Used for: the font-size selection pill (app/index.html .segment-thumb) and the
-short pop on the chosen size button. The implementation is adapted, not a
-verbatim copy: the switch's sliding-knob motion was mapped to a 3-stop text
-segmented control, and its settle was changed from ease to a small back-out.
+Used for: the font-size selection pill (app/index.html .segment-thumb), the
+short pop on the chosen size button, and the track bounce on the 深色 / 動效
+switches (Round 7). The implementation is adapted, not a verbatim copy: the
+switch's sliding-knob motion was mapped to a 3-stop text segmented control,
+and its settle was changed from ease to a small back-out; the dark-mode and
+motion switches are the app's own switches with a short CSS track bounce.
+Galaxy's components animate by default; this app also has motion ON by default
+and exposes a visible 動效 switch to turn it off.
 Source component: https://github.com/uiverse-io/galaxy/blob/main/Toggle-switches/Cksunandh_massive-firefox-41.html
 Author page: https://uiverse.io/Cksunandh
 Repo license: https://github.com/uiverse-io/galaxy/blob/main/LICENSE (MIT)
@@ -240,7 +244,31 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-6. pypdf 7.4.2（可选，仅用于本机 PDF 文字抽取）
+AIVIIID / Uiverse Galaxy — Checkbox checkmark motion reference (Round 7)
+Used for: the selected state of the fictional examples (.sample-check). The
+implementation is adapted, not a verbatim copy: the tick keeps the app's own
+SVG check path and colours, and uses a short rotated pop (rotate -45deg -> 0,
+scale 0 -> 1) instead of the reference's glow/box-shadow treatment.
+Source component: https://github.com/uiverse-io/galaxy/blob/main/Checkboxes/AIVIIID_hungry-robin-21.html
+Author page: https://uiverse.io/AIVIIID
+Repo license: https://github.com/uiverse-io/galaxy/blob/main/LICENSE (MIT)
+Component attribution: "From Uiverse.io by AIVIIID"; MIT License.
+Uiverse Galaxy archive: Copyright (c) 2023 Uiverse.io, MIT.
+The MIT License text above (Uiverse.io) applies to this component as well.
+
+Original brand mark — 「香江明珠」 (Round 7)
+Files: brand/logo-mark.svg, brand/logo-mark.png, brand/logo-mark-preview.png,
+brand/lockup-preview.png, brand/README.txt.
+Author: 毛楚涵 (original work created for 智賦香江, 2026-12-29).
+Licence: original work of the project; may be used commercially, modified and
+reproduced without a third-party licence. No third-party trademark, stock logo,
+emoji or generated-image asset is used. This is not a trademark clearance or
+registration opinion; consult a professional before registering. The wordmark
+「智賦香江」is set in the app's ZFXJ Sans (Noto Sans HK subset, SIL OFL 1.1),
+which is a font licence, not part of the logo asset. This original logo is not
+a third-party component; it is listed here for provenance and licence clarity.
+
+7. pypdf 7.4.2（可选，仅用于本机 PDF 文字抽取）
    来源：https://github.com/py-pdf/pypdf ；本机以 pip 安装，未打包进 app/index.html；requirements 见 app/requirements-document.txt
    许可：BSD-3-Clause
    用途：POST /scan-document 读取 PDF 文字；未安装时 PDF 检查停用，TXT/DOCX 不受影响；PDF 只在内存解析，不写盘、不联网。

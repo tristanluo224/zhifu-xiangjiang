@@ -27,8 +27,6 @@
   --button: #1D1D1F;
   --button-hover: #333336;
   --button-text: #FFFFFF;
-  --seal: #A23628;
-  --seal-fg: #FFFDF8;
   --link: #0066CC;
   --focus: #0071E3;
   --danger: #B42318;
@@ -39,7 +37,6 @@
   --upload-soft: #EAF5EF;
   --upload-ink: #FFFFFF;
   --font-body: "ZFXJ Sans", "Noto Sans HK", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro TC", "PingFang HK", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  --font-seal: "Songti TC", "Noto Serif TC", "Noto Serif SC", "STSong", "PMingLiU", serif;
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 14px;
@@ -74,8 +71,6 @@ html.dark {
   --button: #F5F5F7;
   --button-hover: #FFFFFF;
   --button-text: #1D1D1F;
-  --seal: #C06352;
-  --seal-fg: #FFFDF8;
   --link: #2997FF;
   --focus: #64A8FF;
   --danger: #FDA29B;
@@ -167,21 +162,16 @@ button:disabled { cursor: not-allowed; }
   color: var(--ink);
   text-decoration: none;
 }
-.seal {
-  width: 36px;
-  height: 36px;
+.logo-mark {
+  width: 44px;
+  height: 44px;
   flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-xs);
-  background: var(--seal);
-  color: var(--seal-fg);
-  font-family: var(--font-seal);
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1;
-  user-select: none;
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .14));
 }
+.logo-mark svg { display: block; width: 100%; height: 100%; }
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
 .wordmark {
   font-family: var(--font-body);
@@ -222,7 +212,7 @@ button:disabled { cursor: not-allowed; }
 }
 .nav-link:hover, .nav-link:active { color: var(--ink); }
 .nav-link.active { color: var(--ink); font-weight: 600; }
-.nav-link.active::after {
+.nav-link::after {
   content: "";
   position: absolute;
   left: 0;
@@ -231,7 +221,11 @@ button:disabled { cursor: not-allowed; }
   height: 2px;
   border-radius: 2px;
   background: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .28s cubic-bezier(.22, 1, .36, 1);
 }
+.nav-link.active::after { transform: scaleX(1); }
 .nav-dot {
   width: 8px;
   height: 8px;
@@ -316,13 +310,21 @@ button:disabled { cursor: not-allowed; }
   z-index: 2;
   background: transparent;
 }
+.display-switches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+  margin-left: auto;
+}
 .theme-button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
   min-width: 44px;
-  margin-left: auto;
+  margin-left: 0;
   padding: 0 var(--space-1);
   border: 0;
   border-radius: var(--radius-sm);
@@ -358,6 +360,11 @@ button:disabled { cursor: not-allowed; }
 .theme-button[aria-checked="true"] .switch-thumb {
   background: var(--switch-thumb-on);
   transform: translateX(18px);
+}
+.theme-button.is-bouncing .switch { animation: switch-bounce .34s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes switch-bounce {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.09); }
 }
 
 /* Shared layout */
@@ -672,8 +679,12 @@ button:disabled { cursor: not-allowed; }
   line-height: 1.3;
   transition: border-color .16s ease, background-color .16s ease, transform .1s ease-out;
 }
-.sample-icon { color: var(--ink); }
+.sample-icon {
+  color: var(--ink);
+  transition: transform .26s cubic-bezier(.34, 1.56, .64, 1);
+}
 .sample-button:hover { border-color: var(--line-strong); background: var(--surface); }
+.sample-button:hover .sample-icon { transform: translateY(-2px) rotate(-4deg); }
 .sample-button:active { transform: scale(.985); }
 .sample-button.selected { border-color: var(--ink); background: var(--surface-2); }
 .sample-check {
@@ -685,9 +696,19 @@ button:disabled { cursor: not-allowed; }
   color: var(--ink);
   opacity: 0;
   pointer-events: none;
+  transform: rotate(-45deg) scale(.2);
   transition: opacity .12s ease;
 }
-.sample-button.selected .sample-check { opacity: 1; }
+/* Checkmark pop adapted from AIVIIID's Galaxy checkbox (MIT, Uiverse Galaxy):
+   the tick appears with a small rotated pop instead of just fading in. */
+.sample-button.selected .sample-check {
+  opacity: 1;
+  animation: sample-check-in .34s cubic-bezier(.25, .1, .25, 1) both;
+}
+@keyframes sample-check-in {
+  from { transform: rotate(-45deg) scale(0); }
+  to { transform: rotate(0deg) scale(1); }
+}
 
 /* Footer */
 .site-footer {
@@ -1212,21 +1233,53 @@ button:disabled { cursor: not-allowed; }
 .toc-list a.is-active { color: var(--ink); background: var(--surface-2); font-weight: 600; }
 .toc-list a.is-active::before { background: var(--upload); }
 .toc-hint { margin: var(--space-2) var(--space-2) 0; color: var(--muted); font-size: .76rem; line-height: 1.45; }
-.motion-note {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--link);
-  font-size: .84rem;
-  font-weight: 600;
-  cursor: pointer;
+/* Small icon nudges on hover/focus, matching the authored motion language
+   used by the selected font-size chip and the file dropzone. */
+.back-button .icon,
+.voice-button .icon,
+.guardian-link .icon,
+.handoff-button .icon,
+.toc-trigger .icon {
+  transition: transform .26s cubic-bezier(.34, 1.56, .64, 1);
 }
-.motion-note:hover { border-color: var(--link); }
-.motion-note[hidden] { display: none; }
+.back-button:hover .icon { transform: translateX(-3px); }
+.voice-button:hover .icon { transform: rotate(-8deg) scale(1.06); }
+.guardian-link:hover .icon { transform: translateY(-1px) rotate(-4deg); }
+.handoff-button:hover .icon { transform: translateY(-2px); }
+.toc-trigger:hover .icon { transform: rotate(-6deg); }
+
+/* Page switch: a fixed snapshot of the outgoing view fades/slides away while
+   the incoming view's content (plus its own header/icons) moves in. The clone
+   is aria-hidden, inert and has IDs stripped so it cannot steal focus. */
+.page-ghost {
+  position: fixed;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+.page-ghost .hover-toc,
+.page-ghost .press-ripple { display: none; }
+.page-ghost.is-forward { animation: page-leave-forward .26s cubic-bezier(.22, 1, .36, 1) both; }
+.page-ghost.is-back { animation: page-leave-back .26s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes page-leave-forward {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes page-leave-back {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(12px); }
+}
+
+/* The done tick draws itself instead of just swapping the icon. */
+.file-scan.is-done .drop-icon .icon path {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: check-draw .42s .06s ease-out forwards;
+}
+@keyframes check-draw {
+  to { stroke-dashoffset: 0; }
+}
 
 /* Guardian */
 .view-head {
@@ -1348,7 +1401,7 @@ button:disabled { cursor: not-allowed; }
     gap: var(--space-2) var(--space-4);
   }
   .brand { gap: var(--space-2); }
-  .seal { width: 32px; height: 32px; font-size: 1.05rem; }
+  .logo-mark { width: 36px; height: 36px; }
   .wordmark { font-size: 1.25rem; }
   .brand-sub { display: none; }
   .site-nav { gap: var(--space-6); height: 44px; }
@@ -1392,7 +1445,7 @@ button:disabled { cursor: not-allowed; }
   .bar { padding-left: var(--space-4); padding-right: var(--space-4); }
   .site-nav { height: auto; flex-wrap: wrap; gap: 0 var(--space-3); }
   .nav-link { padding: 0 var(--space-2); }
-  .seal { width: 32px; height: 32px; font-size: 1.05rem; }
+  .logo-mark { width: 36px; height: 36px; }
   .wordmark { font-size: 1.25rem; }
   .display-bar { gap: var(--space-2); }
   .display-label { font-size: .85rem; }
@@ -1433,16 +1486,19 @@ html.dark .size-button, html.dark .sample-button, html.dark .voice-button, html.
   will-change: transform, opacity;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html:not(.force-motion) *, html:not(.force-motion) *::before, html:not(.force-motion) *::after {
-    animation-duration: .001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .001ms !important;
-    scroll-behavior: auto !important;
-  }
-  html:not(.force-motion) .spinner { animation: none; }
-  html:not(.force-motion) .press-ripple { display: none !important; }
+/* Motion is ON by default (per the user's brief and Galaxy's animated
+   defaults). The visible 動效 switch adds html.motion-off; this is the single
+   switch that disables transitions, authored animations, ripples and page
+   transitions. It also replaces the previous OS-mechanical reduction. */
+html.motion-off *, html.motion-off *::before, html.motion-off *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
 }
+html.motion-off .spinner { animation: none; }
+html.motion-off .press-ripple { display: none !important; }
+html.motion-off .page-ghost { display: none !important; }
 </style>
 <style id="font-face">
 @font-face {
@@ -1456,17 +1512,21 @@ html.dark .size-button, html.dark .sample-button, html.dark .voice-button, html.
 <script>
 (function () {
   try {
-    if (localStorage.getItem('zfxj-force-motion') === '1') {
-      document.documentElement.classList.add('force-motion');
-      if (window.matchMedia) {
-        var nativeMatchMedia = window.matchMedia.bind(window);
-        window.matchMedia = function (query) {
-          if (String(query).indexOf('prefers-reduced-motion') !== -1) {
-            return { matches: false, media: query, onchange: null, addListener: function () {}, removeListener: function () {}, addEventListener: function () {}, removeEventListener: function () {}, dispatchEvent: function () { return false; } };
-          }
-          return nativeMatchMedia(query);
-        };
-      }
+    if (localStorage.getItem('zfxj-motion') === 'off') {
+      document.documentElement.classList.add('motion-off');
+    }
+    /* Motion is ON by default per the brief; the visible 動效 switch is the
+       single source of truth. Report no reduced-motion preference to the
+       vendored Motion runtime so its own reduced-motion check does not
+       silently mute transforms when the app's switch is still on. */
+    if (window.matchMedia) {
+      var nativeMatchMedia = window.matchMedia.bind(window);
+      window.matchMedia = function (query) {
+        if (String(query).indexOf('prefers-reduced-motion') !== -1) {
+          return { matches: false, media: query, onchange: null, addListener: function () {}, removeListener: function () {}, addEventListener: function () {}, removeEventListener: function () {}, dispatchEvent: function () { return false; } };
+        }
+        return nativeMatchMedia(query);
+      };
     }
     var size = localStorage.getItem('zfxj-text-size');
     if (size === 'standard' || size === 'large' || size === 'xlarge') {
@@ -1487,7 +1547,25 @@ html.dark .size-button, html.dark .sample-button, html.dark .voice-button, html.
 <header class="site-header">
   <div class="bar">
     <div class="brand">
-      <span class="seal" aria-hidden="true">香</span>
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" focusable="false">
+          <defs>
+            <linearGradient id="zfxj-mark-bg" x1="8" y1="6" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#1D4A40"/><stop offset=".55" stop-color="#123A31"/><stop offset="1" stop-color="#0B2722"/>
+            </linearGradient>
+            <radialGradient id="zfxj-mark-pearl" cx="0" cy="0" r="1" gradientTransform="translate(21 17) rotate(52) scale(14)" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FFF9EC"/><stop offset=".55" stop-color="#F0E1C4"/><stop offset="1" stop-color="#C6A462"/>
+            </radialGradient>
+          </defs>
+          <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#zfxj-mark-bg)"/>
+          <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="16.25" fill="none" stroke="#E3C98F" stroke-opacity=".38" stroke-width="1.5"/>
+          <circle cx="32" cy="26" r="9.4" fill="none" stroke="#E3C98F" stroke-opacity=".32" stroke-width="1.2"/>
+          <circle cx="32" cy="26" r="6.8" fill="url(#zfxj-mark-pearl)"/>
+          <circle cx="29.7" cy="23.6" r="1.7" fill="#FFFFFF" fill-opacity=".55"/>
+          <path d="M11 42c4.7-3.6 9.3 3.6 14 0s9.3 3.6 14 0 9.3 3.6 14 0" fill="none" stroke="#EAD9B6" stroke-width="2" stroke-linecap="round" stroke-opacity=".95"/>
+          <path d="M15 50c5.7-3.2 11.3 3.2 17 0s11.3 3.2 17 0" fill="none" stroke="#D8BD86" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".62"/>
+        </svg>
+      </span>
       <div class="brand-text">
         <span class="wordmark">智賦香江</span>
         <span class="brand-sub">香港長者防騙助手</span>
@@ -1510,11 +1588,16 @@ html.dark .size-button, html.dark .sample-button, html.dark .voice-button, html.
       <button type="button" class="size-button" data-size="xlarge" aria-pressed="false" onclick="setTextSize('xlarge')">特大</button>
     </div>
   </div>
-  <button type="button" class="theme-button" id="night" role="switch" aria-checked="false" aria-label="深色模式" onclick="toggleTheme()">
-    <span>深色</span>
-    <span class="switch" aria-hidden="true"><span class="switch-thumb"></span></span>
-  </button>
-  <button type="button" class="motion-note" id="motion-note" hidden onclick="enableMotion()">系統已停用動效 · 按此播放</button>
+  <div class="display-switches" role="group" aria-label="顯示與動效">
+    <button type="button" class="theme-button" id="night" role="switch" aria-checked="false" aria-label="深色模式" onclick="toggleTheme()">
+      <span>深色</span>
+      <span class="switch" aria-hidden="true"><span class="switch-thumb"></span></span>
+    </button>
+    <button type="button" class="theme-button" id="motion-toggle" role="switch" aria-checked="true" aria-label="動效" onclick="toggleMotion()">
+      <span>動效</span>
+      <span class="switch" aria-hidden="true"><span class="switch-thumb"></span></span>
+    </button>
+  </div>
   <span class="sr-only" id="display-status" role="status" aria-live="polite"></span>
 </div>
 <main id="app" tabindex="-1"></main>
@@ -1529,6 +1612,7 @@ html.dark .size-button, html.dark .sample-button, html.dark .voice-button, html.
   <h2 id="ht">檢查有甚麼限制？</h2>
   <p>每次檢查都在這部電腦上處理文字。系統會按需要檢查網址、比對本地案例和官方清單，不會開啟連結，也不會使用雲端模型。</p>
   <p>判斷由本地規則產生，結果可能有遺漏。系統未必認得所有個人資料；請勿輸入真實個人資料。守護人提示只在本頁模擬；粵語只用裝置的本地聲音讀出固定短句。</p>
+  <p>動效（波紋、回彈、頁面切換、上傳示範）預設開啟；可按上方「動效」開關隨時關閉。若你開啟了系統的減少動態效果，本頁仍以「動效」開關為準，請按需要使用。</p>
   <button type="button" class="primary-button" onclick="closeHelp()">知道了</button>
 </dialog>
 <template id="front">
@@ -1839,61 +1923,74 @@ function stopSpeech() {
   window.speechSynthesis?.cancel();
 }
 
-/* Motion layer: one authored moment on the readability controls, short
-   feedback ripples, and a restrained 3-item entrance. Content stays visible
-   if Motion fails; reduced motion keeps opacity feedback only. */
-const motionReduce = window.matchMedia
-  ? window.matchMedia('(prefers-reduced-motion: reduce)')
-  : { matches: false };
-let motionForced = false;
-const motionOff = () => motionReduce.matches && !motionForced;
+/* Motion layer: ON by default (Galaxy's animated components are the reference;
+   the visible 動效 switch is the one place to turn authored motion off). */
+const motionOff = () => document.documentElement.classList.contains('motion-off');
 const motionReady = () => Boolean(window.Motion && typeof window.Motion.animate === 'function');
-function enableMotion() {
-  try { localStorage.setItem('zfxj-force-motion', '1'); } catch (error) {}
-  document.documentElement.classList.add('force-motion');
-  const note = $('motion-note');
-  if (note) note.hidden = true;
-  const status = $('display-status');
-  if (status) status.textContent = '動效已開啟';
-  if (motionReduce.matches) {
-    location.reload();
-    return;
-  }
-  const scan = $('file-scan');
-  if (scan) hintDropzone(scan);
-  animateEntrance();
+let pageGhost = null;
+let pageGhostTimer = null;
+function clearPageGhost() {
+  if (pageGhostTimer) { clearTimeout(pageGhostTimer); pageGhostTimer = null; }
+  if (pageGhost && pageGhost.parentNode) pageGhost.remove();
+  pageGhost = null;
+}
+function bounceSwitch(button) {
+  if (!button || motionOff()) return;
+  const track = button.querySelector('.switch');
+  if (!track) return;
+  button.classList.remove('is-bouncing');
+  void track.offsetWidth;
+  button.classList.add('is-bouncing');
+  if (button._switchBounceTimer) clearTimeout(button._switchBounceTimer);
+  button._switchBounceTimer = setTimeout(() => button.classList.remove('is-bouncing'), 380);
+}
+function bounceSampleChoice(button) {
+  if (!button || !motionReady() || motionOff()) return;
+  const icon = button.querySelector('.sample-icon');
+  if (!icon) return;
+  try {
+    window.Motion.animate(icon, { y: [0, -3, 0], rotate: [0, -6, 0] }, {
+      duration: 0.42,
+      ease: [0.34, 1.56, 0.64, 1]
+    });
+  } catch (error) {}
+}
+function popIcons() {
+  if (!motionReady() || motionOff()) return;
+  const targets = app.querySelectorAll('.verdict-icon, .guardian-icon, .empty-symbol');
+  targets.forEach((el) => {
+    try {
+      window.Motion.animate(el, { scale: [0.82, 1.06, 1], y: [4, -2, 0], rotate: [-3, 0, 0] }, {
+        duration: 0.5,
+        delay: 0.12,
+        ease: [0.34, 1.56, 0.64, 1]
+      });
+    } catch (error) {}
+  });
 }
 function clearMotionStyles(el) {
   el.style.removeProperty('opacity');
   el.style.removeProperty('transform');
   el.style.removeProperty('will-change');
 }
-function animateEntrance() {
-  if (!motionReady()) return;
+function animateEntrance(direction = 'forward') {
+  if (!motionReady() || motionOff()) return;
   const els = [...app.querySelectorAll('[data-enter]')];
   if (!els.length) return;
   const animate = window.Motion.animate;
   const stagger = window.Motion.stagger;
-  const reduced = motionOff();
+  const startY = direction === 'back' ? -9 : 12;
   els.forEach((el) => {
     el.style.opacity = '0';
-    if (!reduced) {
-      el.style.transform = 'translateY(11px)';
-      el.style.willChange = 'opacity, transform';
-    }
+    el.style.transform = 'translateY(' + startY + 'px)';
+    el.style.willChange = 'opacity, transform';
   });
   try {
-    const animation = reduced
-      ? animate(els, { opacity: [0, 1] }, {
-          duration: 0.14,
-          ease: 'easeOut',
-          delay: stagger ? stagger(0.02) : 0
-        })
-      : animate(els, { opacity: [0, 1], y: [11, 0] }, {
-          duration: 0.42,
-          ease: [0.22, 1, 0.36, 1],
-          delay: stagger ? stagger(0.065) : 0
-        });
+    const animation = animate(els, { opacity: [0, 1], y: [startY, 0] }, {
+      duration: 0.42,
+      ease: [0.22, 1, 0.36, 1],
+      delay: stagger ? stagger(0.065) : 0
+    });
     const clear = () => els.forEach(clearMotionStyles);
     animation?.finished?.then(clear).catch(clear);
   } catch (error) {
@@ -2272,11 +2369,40 @@ function presentResult(data, options = {}) {
   result();
 }
 
-function draw(markup, tab = 'home') {
+function snapshotPage() {
+  if (motionOff() || firstDraw || !app.firstElementChild) return null;
+  const rect = app.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const ghost = document.createElement('div');
+  ghost.className = 'page-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  ghost.style.top = Math.max(0, rect.top) + 'px';
+  ghost.style.left = rect.left + 'px';
+  ghost.style.width = rect.width + 'px';
+  ghost.style.height = Math.max(0, window.innerHeight - Math.max(0, rect.top)) + 'px';
+  const clone = app.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  clone.querySelectorAll('button, input, textarea, select, a').forEach((el) => {
+    el.setAttribute('tabindex', '-1');
+  });
+  const liveAreas = [...app.querySelectorAll('textarea')];
+  [...clone.querySelectorAll('textarea')].forEach((area, index) => {
+    if (liveAreas[index]) area.value = liveAreas[index].value;
+  });
+  clone.style.width = rect.width + 'px';
+  clone.style.transform = 'translateY(' + Math.min(0, rect.top) + 'px)';
+  ghost.appendChild(clone);
+  return ghost;
+}
+function draw(markup, tab = 'home', direction = 'forward') {
   stopSpeech();
   cancelDocumentScan();
   closeToc();
   if (guideObserver) { guideObserver.disconnect(); guideObserver = null; }
+  clearPageGhost();
+  const ghost = snapshotPage();
   app.innerHTML = markup;
   for (const id of ['home', 'family', 'guide']) {
     const el = $(id);
@@ -2287,11 +2413,29 @@ function draw(markup, tab = 'home') {
     else el.removeAttribute('aria-current');
   }
   window.scrollTo(0, 0);
+  if (ghost) {
+    document.body.appendChild(ghost);
+    pageGhost = ghost;
+    // Start the leave animation after this synchronous render so a heavy
+    // render cannot consume the whole animation before the first paint.
+    requestAnimationFrame(() => {
+      if (pageGhost !== ghost) return;
+      ghost.classList.add(direction === 'back' ? 'is-back' : 'is-forward');
+      pageGhostTimer = setTimeout(() => {
+        if (pageGhost === ghost) {
+          if (ghost.parentNode) ghost.remove();
+          pageGhost = null;
+          pageGhostTimer = null;
+        }
+      }, 300);
+    });
+  }
   if (!firstDraw) app.focus({ preventScroll: true });
   firstDraw = false;
   setupDropzone();
   setupGuideToc();
-  animateEntrance();
+  animateEntrance(direction);
+  popIcons();
 }
 function syncDisplayControls() {
   const current = TEXT_SIZES.includes(document.documentElement.dataset.textSize)
@@ -2302,6 +2446,8 @@ function syncDisplayControls() {
   });
   const dark = document.documentElement.classList.contains('dark');
   $('night').setAttribute('aria-checked', String(dark));
+  const motionToggle = $('motion-toggle');
+  if (motionToggle) motionToggle.setAttribute('aria-checked', String(!motionOff()));
 }
 function setTextSize(size) {
   if (!TEXT_SIZES.includes(size)) return;
@@ -2318,8 +2464,34 @@ function toggleTheme() {
   const dark = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('zfxj-theme', dark ? 'dark' : 'light'); } catch (error) {}
   syncDisplayControls();
+  bounceSwitch($('night'));
   const status = $('display-status');
   if (status) status.textContent = dark ? '深色模式已開啟' : '深色模式已關閉';
+}
+function toggleMotion() {
+  const html = document.documentElement;
+  const willTurnOff = !html.classList.contains('motion-off');
+  html.classList.toggle('motion-off', willTurnOff);
+  try { localStorage.setItem('zfxj-motion', willTurnOff ? 'off' : 'on'); } catch (error) {}
+  syncDisplayControls();
+  const status = $('display-status');
+  if (status) status.textContent = willTurnOff ? '動效已關閉' : '動效已開啟';
+  if (willTurnOff) {
+    clearPageGhost();
+    document.querySelectorAll('.press-ripple').forEach((el) => el.remove());
+    document.querySelectorAll('.file-scan.is-hinting').forEach((el) => el.classList.remove('is-hinting'));
+    try { document.getAnimations().forEach((animation) => animation.finish()); } catch (error) {}
+    app.querySelectorAll('[data-enter]').forEach(clearMotionStyles);
+    document.querySelectorAll('.size-button, .sample-icon, .switch, .switch-thumb, .verdict-icon, .guardian-icon, .empty-symbol').forEach((el) => {
+      el.style.removeProperty('transform');
+    });
+    return;
+  }
+  bounceSwitch($('motion-toggle'));
+  const scan = $('file-scan');
+  if (scan) hintDropzone(scan);
+  animateEntrance('forward');
+  popIcons();
 }
 function update() {
   const value = $('msg').value;
@@ -2337,6 +2509,7 @@ function pick(index) {
   if (!SAMPLE_TEXTS[index]) return;
   $('msg').value = SAMPLE_TEXTS[index];
   update();
+  bounceSampleChoice(document.querySelectorAll('.samples .sample-button')[index]);
   $('msg').focus({ preventScroll: true });
   $('msg').scrollIntoView({ block: 'nearest' });
 }
@@ -2376,7 +2549,7 @@ function goHome(restore = false) {
     activeRequest.abort();
     activeRequest = null;
   }
-  draw(homeTemplate);
+  draw(homeTemplate, 'home', 'back');
   selectedIndex = -1;
   lastResult = null;
   currentVoice = '';
@@ -2668,10 +2841,6 @@ if (document.fonts?.ready) document.fonts.ready.then(positionSegmentThumb);
 if (window.ResizeObserver) {
   new ResizeObserver(positionSegmentThumb).observe(document.querySelector('.segmented'));
 }
-if (motionReduce.matches) {
-  const note = $('motion-note');
-  if (note) note.hidden = false;
-}
 ['dragover', 'drop'].forEach((type) => {
   window.addEventListener(type, (event) => {
     if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files')) {
@@ -2691,3 +2860,4 @@ goHome();
 </script>
 </body>
 </html>
+

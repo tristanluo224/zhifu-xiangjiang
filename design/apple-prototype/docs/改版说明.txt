@@ -78,6 +78,16 @@ Lookback：之前哪里不够
    - 修掉 `id="guide"` 與 template 重名（改用 `guide-template`）；修掉 320px 特大字時第三個導覽連結造成 400px 橫向溢出（窄屏導覽可換行）；Impeccable 的 `monotonous-spacing` warning 由 4px 泛用修正為 0，URL 只餘用戶要求的 `bounce-easing` advisory。
    - 靜態測試 21 項（20 通過、1 項 B 文案已知缺口 Skip）；新增文件上傳/指南/目錄/動作提示與 3 個 server 文件掃描測試（TXT caution/長文件/DOCX+PDF）；C 18/18、D 5/8/7 不變；Chrome/Edge 及 320/390 實測無橫向溢出。
 
+15. **Round 7（2026-12-29 深夜）：默认开启动效 + 动效开关 + 页切换 + 更多同类动效 + 新 Logo**：
+   - **默认开启动效**：顶部新增「動效」Switch（`#motion-toggle`，`aria-checked` 默认 `true`）；默认开启，记在 `zfxj-motion`；旧 `zfxj-force-motion` 与「按此播放」提示取消；系统 `prefers-reduced-motion` 不再自动关闭（head 脚本向 Motion 明确报告 no-preference；页面以「動效」开关为准，帮助与文档说明；如需减少动态请手动关闭）。关闭时 CSS 过渡/动画、波纹、页面切换、Motion 回弹即时停用；功能照常。
+   - **页面切换**：`snapshotPage()` 在离开前克隆旧视图为 `.page-ghost`（去 ID、`inert`、`aria-hidden`、`pointer-events:none`），新视图渲染后于下一帧开始 260ms 旧页淡出／上下位移，新页 `data-enter` 反向错峰进场；返回方向相反；`motion-off` 或首次载入无 ghost。
+   - **同类动效**：导览 active 底线 `scaleX` 滑动；示例选中勾改为 Galaxy / AIVIIID checkbox 的旋转弹入；示例图标、返回、语音、目录、下载、守护链接等 icon hover 微动；深色与动效 Switch 轨道回弹；文件读取完成勾号 `stroke-dashoffset` 描画；结果 / 守护 / 空态图标弹入；原有波纹、字号选中片滑动与字号回弹保留。全部 `html.motion-off` 一键关闭；`prefers-reduced-motion` 只在文档说明，不作自动开关。
+   - **品牌標誌**：頁首紅色「香」印換成原創「香江明珠」：深松綠圓角底、暖金珍珠＋光環、香江海浪；不用 emoji、不用現成品牌/圖庫 logo、不用盾牌/鎖頭/機器人。向量 `brand/logo-mark.svg`、512 PNG、`lockup-preview.png`、`README.txt`（原創、可商用、無第三方商標）；header inline SVG；無外部圖片請求；`#night` 等互動不變。
+   - **Galaxy 来源**：繼續用 Galaxy 的 Cksunandh Toggle Switch（字号选中片）＋新增 Galaxy AIVIIID checkbox 的勾號彈入（MIT；見 `第三方许可.txt`）；Galaxy 组件本身默认动画开启，本页也默认开启，不静音；Motion 12.23.26 仍内联。
+   - 测试仍 21 项（20 通过、1 Skip）；浏览器实测：默认 checked=true、关闭后无波纹/回弹/ghost/页切换、重开恢复；页面切换 ghost 可见、返回 `is-back`；主题/動效开关回弹、示例勾/图标、结果图标、勾号描画；OS reduce 下默认仍开启、回弹 1.143；320/390 无横向溢出；Chrome/Edge；Taste 五宽度 No findings；Impeccable 仅 bounce advisory（用户要求）；13 张预览图全部重拍（新 logo＋動效开关）；新增 `brand/` 资产与 `brand/README.txt`。
+   - 页面高度（新开关后）：首页 1280×1266（特大 1434，深色 1266）；高风险 1280×1732；正常 1280×1661；防騙指南 1280×3841；手机首页 390×1445（特大 1745）；手机高风险 390×2095；320 特大高风险 320×3297；守护页 900 锚底。
+   - 边界：系统减少动态不再自动生效（明确以页内开关为准）；页面切换为 260ms 旧页快照 + 新页动画，不是原生 View Transition API；不做 emoji/现成品牌 logo；许可/限制见 `brand/README.txt` 与 `第三方许可.txt`。
+
 18 点逐项检查
 见同目录「去AI味18点对照.txt」。
 
@@ -97,7 +107,8 @@ Lookback：之前哪里不够
 - Taste Skill 2.6（Leonxlnx/taste-skill，MIT）：`design-taste-frontend`；核心 SKILL/参考与 `look.mjs` 已下载并运行；`look.mjs --kind dashboard --full` 在 1440/390/1024/768/320 五个宽度返回 "No findings in these samples"。只把其当审计标尺，不套用其营销页模板。
 - Impeccable（pbakaus/impeccable）：skill 4.13.21；detector 4.13.22 扫描 app/index.html 为 0 findings；桌面/手机 URL 各有 1 条 `bounce-easing` advisory（exit 0）——这是用户明确要求「弹动」后保留的回弹曲线，不是未发现；其余无问题。动效按 animate 指引限制为少量有目的的交互。
 - Chrome / Edge 实测：字体加载、三档字号、字号与深色刷新保持、四示例、自填、空白输入、加载/取消、服务器失败、结果页深色、守护人提示/空态/清除、说明框开关/Esc/焦点返回、初始 Tab 顺序、390/320/760/1280 无横向溢出；所有可见控件 ≥44px；页面无外部请求；动效帧序列、深色波纹、键盘触发、reduced-motion、390px 结果页与家人守護卡预览/下载另测通过；本轮另测上传示范（13%→24%→41%→59%→100%→已讀取→結果）、PDF/DOCX/中文 PDF、拖放、防騙指南與懸停目錄、減少動效 opt-in；Edge 159 复测上传、目录 hover、弹动、选中片与下载正常。
-- 页面高度：首页 1280×1266（特大 1280×1434，深色 1280×1266）；高风险结果 1280×1732（深色 1280×1732）；正常结果 1280×1661；防騙指南 1280×3841；手机首页 390×1389（特大 390×1689）；手机高风险结果 390×2039；320 特大高风险 320×3293；守护人页在 900px 视口下页脚锚底。指南与首页变高来自新增的 8 节文件/防骗内容与文件上传区，不是装饰。
+- 页面高度（Round 7，新增「動效」开关后）：首页 1280×1266（特大 1280×1434，深色 1280×1266）；高风险结果 1280×1732（深色 1280×1732）；正常结果 1280×1661；防騙指南 1280×3841；手机首页 390×1445（特大 390×1745）；手机高风险结果 390×2095；320 特大高风险 320×3297；守护人页在 900px 视口下页脚锚底。指南与首页变高来自 8 节文件/防骗内容与文件上传区；手机变高来自「動效」开关换行。
+- Round 7 浏览器实测：首頁 `motion-toggle` 默认 `aria-checked=true`、`motion-off` 不存在；关闭后 `zfxj-motion=off`、过渡 `.001ms`、字号按钮无回弹、页面切换无 ghost、Demo `:focus` 正常；重开恢复；页面切换 home→guide 的 `.page-ghost.is-forward` 可见（约 23% 不透明度时已上移 9px）、约 300ms 后移除，guide→home 为 `.is-back`；主题/動效开关 `switch-bounce` 峰值约 1.10；示例勾 `sample-check-in`、图标 y 约 -2px；结果图标 Motion 弹入；320/390 无横向溢出；OS reduce 下默认 `aria-checked=true`、字号回弹峰值 1.143、可手动关闭；无 console/pageerror、无外部请求。
 
 本机预览图
 - 首页预览.png（桌面，标准字号）
@@ -113,8 +124,9 @@ Lookback：之前哪里不够
 - 守护人空态预览.png（无卡片空态）
 - 320特大分析预览.png（320px 特大字号高风险结果）
 - 防騙指南预览.png（桌面，目錄展開）
+- 品牌資產（不在 13 張截圖內）：`brand/logo-mark.svg`、`brand/logo-mark.png`、`brand/logo-mark-preview.png`、`brand/lockup-preview.png`、`brand/README.txt`
 
 怎么看
-双击「启动智赋香江.cmd」。不要直接打开 app/index.html。顶部「字體」可直接切换標準 / 大 / 特大；右侧「深色」Switch 切换深浅；首頁上方可拖放文件或按「想睇示範？用虛構示範文件試一次」看完整上傳/檢查動效；「防騙指南」右側目錄可懸停/聚焦展開；结果页展开「查看檢查詳情」。原版、优化版与精修版都保留，可对照。
+双击「启动智赋香江.cmd」。不要直接打开 app/index.html。顶部「字體」可直接切换標準 / 大 / 特大；右侧「深色」「動效」Switch 切换深浅与动效（動效默认开启，可关闭）；首頁上方可拖放文件或按「想睇示範？用虛構示範文件試一次」看完整上傳/檢查動效；切换頁面時會看到舊頁淡出、新頁進場；「防騙指南」右側目錄可懸停/聚焦展開；结果页展开「查看檢查詳情」。原版、优化版与精修版都保留，可对照。
 
 
