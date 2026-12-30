@@ -7,7 +7,7 @@
 ## 交接狀態（2026-12-29，round 2，e91bf5b）
 
 - C 的 PR #19 已合併；本分支收口交接內容，並在本輪（round 2）加入：**轉帳 caution 安全網**與**家人守護卡（可下載）**，重拍截圖、更新測試與本 README。
-- C 已完成：A 的 2000 字上限對齊、A 的繁體文案、C 截圖、C 語音樣本、C 交接文件；round 2 的 caution 安全網、家人守護卡與 18 項 C 測試；C 一頁 PPT 素材（`deliverables/C_模块一页素材_毛楚涵.pptx/.pdf`）；全倉庫姓名已統一更正為「毛楚涵」；Apple 式靜態原型已作為設計檔案上傳（`design/apple-prototype/`，PR #22，非主線；12 預覽、15 測試、Motion 12.23.26 + Cksunandh 選中片動效、家人守護卡預覽/下載；Taste Skill 2.6 × Impeccable 自檢見設計目錄 `docs/Taste×Impeccable自检记录.txt`）。
+- C 已完成：A 的 2000 字上限對齊、A 的繁體文案、C 截圖、C 語音樣本、C 交接文件；round 2 的 caution 安全網、家人守護卡與 18 項 C 測試；caution 語音與畫面一致（2026-12-30，C 仍 18/18）；C 一頁 PPT 素材（`deliverables/C_模块一页素材_毛楚涵.pptx/.pdf`，2026-12-30 更新至 PR #21 `4823cf3` 並補 caution 語音）；全倉庫姓名已統一更正為「毛楚涵」；Apple 式靜態原型已作為設計檔案上傳（`design/apple-prototype/`，PR #22，非主線；13 預覽、21 測試、Round 7 預設開啟動效＋「動效」開關、頁切換、Cksunandh + AIVIIID 動效、原創「香江明珠」Logo；Taste Skill 2.6 × Impeccable 自檢見設計目錄 `docs/Taste×Impeccable自检记录.txt`）。
 - **P0 根因仍在 A**：A 的 mock 仍把「換號＋急用錢＋轉帳＋唔好打」判為 `NO_OBVIOUS_RISK`、`guardian_alert=false`。C 的 caution 只是介面二審，會保留並顯示 A 原判；它不新增風險等級、不觸發模擬守護人，也不能取代 A 的規則修正。
 - 尚待他人：**A** 修 P0 風險規則；**B** 修 `tools/url_check.py` 與 `tools/official_lookup.py` 摘要簡體；**B/D** 對齊 5 條 `expected_evidence_types`；**D** 更新正式測試報告、提案、狀態文件與驗收；正式 Demo 錄影及字幕對時由 C/D 完成。
 - 2000 字口徑：A 按原文長度驗，C 先 `strip()` 再驗；接近上限且含首尾空白時提示可能不同，D 已列入文案複核。
@@ -63,7 +63,7 @@ python -m venv .venv
 
 ## 一頁 PPT 素材
 
-- [C_模块一页素材_毛楚涵.pptx](../deliverables/C_模块一页素材_毛楚涵.pptx) 與 [PDF](../deliverables/C_模块一页素材_毛楚涵.pdf)：供 D 合併提案的 C 模組一頁素材（16:9；含 caution 與家人守護卡實截、18/18 測試、72 項指定測試、578 B 安全摘要、0 外部發送）。已用本機 Chrome／office render 檢查版面。
+- [C_模块一页素材_毛楚涵.pptx](../deliverables/C_模块一页素材_毛楚涵.pptx) 與 [PDF](../deliverables/C_模块一页素材_毛楚涵.pdf)：供 D 合併提案的 C 模組一頁素材（16:9；含 caution 與家人守護卡實截、18/18 測試、72 項指定測試、578 B 高風險守護卡、0 外部發送；2026-12-30 更新為 PR #21 `4823cf3`，並註明 caution 時語音用核實短句）。已用 office render 檢查版面。
 - 內容以繁體對齊 v0.3 提案；姓名為毛楚涵。C 的個人職責 PDF 見 `deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf`。
 
 ## 自測
@@ -76,6 +76,19 @@ python -m venv .venv
 本輪復測：C 模組 **18/18**；D 首頁檢查 **5/5**、D 預檢 **8/8**、`check_agent_ui` **7/7**；B **18/18**；A 16 項中 1 項 CLI stdout 捕獲 error（帶 `-X utf8` 時；去掉 `-X utf8` 後 16/16，直接 CLI 正常）。指定測試合計 **72 項**：帶 `-X utf8` 為 71 pass + 1 error，去掉後 72/72。`tests/e2e/run_regression.py` 仍有 B 樣本 `expected_evidence_types` 5 項差異（T-CHECK-002 缺 `scam_db`；T-NORM-001、002、004、005 缺 `url_check`、`scam_db`），屬 B/D 的測試預期對齊，C 頁面會如實顯示未命中提示。C 未修改 B 的測試資料。
 
 C 自測本輪新增：A 的 `summary` 與大字文案相同時，風險卡只顯示一次；不同時保留「系統摘要」；caution 只在 A 低風險 + 窄 pattern 時出現，保留 A 原判、不觸發守護人；**caution 時語音改用核實短句、不出現 A 低風險語音，無 caution 時保留 A `voice_text`（2026-12-30，測試加在既有 caution 用例，C 測試仍 18/18）**；家人守護卡不含原文／連結／證據、演示模式有標示、下載可按。實際瀏覽器下載檔名 `zfxj_guardian_card.txt`，內容 578 bytes，無原文。
+
+## 2026-12-30 交付前功能復核（Demo 已錄）
+
+- **PR #21**：head `4823cf3`，GitHub 狀態 `OPEN`、`MERGEABLE`、`mergeStateStatus=CLEAN`；未見 review／CI；等 D 驗收合併。
+- **自動測試**（本機 .venv，2026-12-30）：C **18/18**；D `preflight` 8/8、`smoke_home` 5/5、`check_agent_ui` 7/7；B 18/18；A 帶 `-X utf8` 16 項有 1 項已知 CLI 捕獲環境 error，去掉 `-X utf8` 後 16/16；`pip check` OK；`demo_offline` 通過（HIGH → NO_OBVIOUS_RISK → HIGH）。合計 72 項（A 環境說明見下）；`run_regression` 仍 5/19 證據類型差異、19/19 等級一致（B/D 待對齊，非 C 回歸）。
+- **C 瀏覽器實測**（Chrome + 實際 Streamlit）：換號催轉帳案例 → caution 卡在 A 風險卡之前、A 原判保留、「粵語短提示」顯示並以 `CAUTION_VOICE` 合成（不再出現 A 低風險語音）、不觸發守護人、原文不回顯；家人守護卡下載 `zfxj_guardian_card.txt` 841 B（caution），不含原文／URL，18222 一次；正常自訂訊息保留 A `voice_text`；空白輸入有錯誤提示且清舊結果；無 console/pageerror。在線 TTS 以 `CAUTION_VOICE` 實測成功（30,384 B MP3；首次網絡失敗，重試成功；界面失敗時仍回退文字）。
+- **靜態第三版**（PR #22 / 發群包）：21 項（20 通過、1 Skip）；本機 Edge 重測首頁新 Logo、動效開關、虛擬示範上傳（68 字 → 高度可疑）、8 節指南/目錄 hover、動效關閉後仍可檢查、無外部請求和 console error；發群包 57 檔（3,466,026 B），內含 `brand/` 與 13 張預覽。
+- **C 材料**：`ui/screenshots/mock_caution.png` 已重拍（1120×3060，新語音）；`C_模块一页素材_毛楚涵.pptx/.pdf` 已更新至 `4823cf3`、補「caution 時用核實短句」與 2026-12-30 日期；`ui/README.md`、`deliverables/RESOURCES.md`、`docs/14_PROJECT_LOG.md` 同步。
+- **待外部／需確認（不冒充完成）**：
+  - 本工作區未找到 2026-12-30 錄好的 Demo 影片；未能核對音畫、字幕對時、分享權限與是否使用第三版畫面。
+  - 倉庫內 `deliverables/DEMO_SCRIPT.md` 仍為 2026-12-29 主線 v0.3、`proposal_draft_v0.3.pptx` 仍為 12/28（ec52071）、`SUBMISSION_CHECKLIST.md` 仍寫「待錄製」、`TEST_REPORT.md` 仍寫 C 14/70 項 — 這些屬 D/共用材料，未由 C 擅自覆寫；需要 D/你確認更新版是否已提交。
+  - `毛楚涵-C模块职责与完成情况-2026-12-29.pdf` 是 12/29 的歷史快照（仍寫 e6075dc、Demo 未錄）；未改源檔；如要作為最終交付，需用 12/30 狀態重生成或附補遺。
+  - A 的 P0 根因仍未修；C 的 caution 只是二審。B 的簡體摘要、5 條證據預期、2000 字首尾空白口徑仍未由 A/B/D 收口；真機/讀屏/長者測試未做。
 
 ## 尚未完成／下一步（不含 Demo）
 
