@@ -355,8 +355,8 @@ def _tools(result: dict[str, Any]) -> None:
     st.markdown(f'<div class="tool-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
-def _voice(result: dict[str, Any]) -> None:
-    value = formats.voice_text(result)
+def _voice(result: dict[str, Any], *, caution: bool = False) -> None:
+    value = formats.voice_text(result, caution=caution)
     if not value:
         return
     _section_title(SECTION_VOICE)
@@ -432,7 +432,7 @@ def render_result(result: dict[str, Any], text: str = "") -> None:
     _recommendations(result)
     _limitations(result)
     _tools(result)
-    _voice(result)
+    _voice(result, caution=caution)
     _guardian(result)
     _handoff_card(result, caution=caution)
 

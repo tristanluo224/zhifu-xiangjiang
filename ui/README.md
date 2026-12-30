@@ -43,7 +43,8 @@ python -m venv .venv
 
 ## 語音
 
-- 結果會顯示 A 返回的 `voice_text`，並提供「播放粵語提示」按鈕。
+- 一般結果會顯示 A 返回的 `voice_text`，並提供「播放粵語提示」按鈕。
+- **caution 時語音要跟畫面一致（2026-12-30 修正）**：當 `caution_should_show()` 成立，顯示與朗讀的短句改用 `CAUTION_VOICE`「先唔好過數，用原本嘅電話號碼搵返屋企人。」，不再讀出 A 低風險的「暫時睇唔到明顯風險…」，避免畫面提醒先核實、語音卻說未見風險。A 原判「暫未發現明顯風險」仍保留在風險卡與 caution 註解；不新增風險等級、不觸發守護人。無 caution 時仍用 A 的 `voice_text`。
 - 語音由 `voice/tts.py` 使用可選的 `edge-tts` 合成，只讀取短提示，不讀原始訊息；失敗時顯示「暫時未能播放，請看文字提示」。
 - 根目錄 `requirements.txt` 由 D 管理，尚未加入 `edge-tts`；如需語音：
   ```powershell
@@ -55,10 +56,10 @@ python -m venv .venv
 ## 截圖（e91bf5b + C round 2）
 
 - [ui/screenshots/mock_high.png](screenshots/mock_high.png)：目前高風險示例（三項離線工具均已完成，包含本地案例、網址檢查、官方來源證據、演示模式、粵語短提示、模擬守護人卡片，以及家人守護卡與下載按鈕；大字風險卡只顯示一次結論）。1120×3086。
-- [ui/screenshots/mock_caution.png](screenshots/mock_caution.png)：round 2 轉帳 caution 安全網示例（「換號＋急用錢＋轉帳＋唔好打」）：上方先顯示「轉帳前請先核實」，下方保留 A 原判「暫未發現明顯風險」；家人守護卡採用核實提醒與熱線。1120×3060。
+- [ui/screenshots/mock_caution.png](screenshots/mock_caution.png)：轉帳 caution 安全網示例（「換號＋急用錢＋轉帳＋唔好打」）：上方先顯示「轉帳前請先核實」，下方保留 A 原判「暫未發現明顯風險」；**粵語短提示已改為「先唔好過數，用原本嘅電話號碼搵返屋企人。」（2026-12-30 重拍）**；家人守護卡採用核實提醒與熱線。1120×3060。
 - [ui/screenshots/mock_normal.png](screenshots/mock_normal.png)：目前正常訊息示例（工具成功但未命中時顯示提示，不當成安全；大字風險卡只顯示一次結論；家人守護卡）。1120×2660。
 
-截圖於 2026-12-29 在本機 Chrome、無 Key 的 Mock 環境擷取，輸入均為虛構；後端文字由 A 提供，B 的網址摘要仍有簡體。截圖對應 `e91bf5b` 加本分支 C 收口與 round 2；`mock_high.png` 的 C 風險卡與家人守護卡只顯示一次摘要。
+截圖於 2026-12-29 在本機 Chrome、無 Key 的 Mock 環境擷取；`mock_caution.png` 於 2026-12-30 因 caution 語音修正重拍（其餘兩張不用改）。輸入均為虛構；後端文字由 A 提供，B 的網址摘要仍有簡體。截圖對應 `e91bf5b` 加本分支 C 收口與 round 2；`mock_high.png` 的 C 風險卡與家人守護卡只顯示一次摘要。
 
 ## 一頁 PPT 素材
 
@@ -74,7 +75,7 @@ python -m venv .venv
 
 本輪復測：C 模組 **18/18**；D 首頁檢查 **5/5**、D 預檢 **8/8**、`check_agent_ui` **7/7**；B **18/18**；A 16 項中 1 項 CLI stdout 捕獲 error（帶 `-X utf8` 時；去掉 `-X utf8` 後 16/16，直接 CLI 正常）。指定測試合計 **72 項**：帶 `-X utf8` 為 71 pass + 1 error，去掉後 72/72。`tests/e2e/run_regression.py` 仍有 B 樣本 `expected_evidence_types` 5 項差異（T-CHECK-002 缺 `scam_db`；T-NORM-001、002、004、005 缺 `url_check`、`scam_db`），屬 B/D 的測試預期對齊，C 頁面會如實顯示未命中提示。C 未修改 B 的測試資料。
 
-C 自測本輪新增：A 的 `summary` 與大字文案相同時，風險卡只顯示一次；不同時保留「系統摘要」；caution 只在 A 低風險 + 窄 pattern 時出現，保留 A 原判、不觸發守護人；家人守護卡不含原文／連結／證據、演示模式有標示、下載可按。實際瀏覽器下載檔名 `zfxj_guardian_card.txt`，內容 578 bytes，無原文。
+C 自測本輪新增：A 的 `summary` 與大字文案相同時，風險卡只顯示一次；不同時保留「系統摘要」；caution 只在 A 低風險 + 窄 pattern 時出現，保留 A 原判、不觸發守護人；**caution 時語音改用核實短句、不出現 A 低風險語音，無 caution 時保留 A `voice_text`（2026-12-30，測試加在既有 caution 用例，C 測試仍 18/18）**；家人守護卡不含原文／連結／證據、演示模式有標示、下載可按。實際瀏覽器下載檔名 `zfxj_guardian_card.txt`，內容 578 bytes，無原文。
 
 ## 尚未完成／下一步（不含 Demo）
 

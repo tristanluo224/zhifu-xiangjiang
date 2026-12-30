@@ -103,6 +103,11 @@ CAUTION_ACTIONS = (
     "用原有通訊錄致電對方，確認身分及借款原因。",
     "請勿按訊息提供的新號碼回撥，亦不要交出驗證碼。",
 )
+# Spoken caution must agree with the verify-first card. A's low-risk
+# voice_text ("暫時睇唔到明顯風險…") would contradict the caution; use the same
+# short Cantonese phrase as the third-edition local prototype instead. A's
+# original judgement still stays visible in the risk card and caution note.
+CAUTION_VOICE = "先唔好過數，用原本嘅電話號碼搵返屋企人。"
 
 # User-initiated handoff card: the elder downloads or shows this to family.
 # It intentionally contains only the risk notice, next steps and hotline; no

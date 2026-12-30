@@ -14,6 +14,7 @@ from .texts import (
     CAUTION_DETAIL,
     CAUTION_NOTE,
     CAUTION_TITLE,
+    CAUTION_VOICE,
     CONFIDENCE_LABELS,
     EMPTY_INPUT_MESSAGE,
     HANDOFF_DEMO,
@@ -144,7 +145,15 @@ def limitations(result: Mapping[str, Any]) -> list[str]:
     return [str(value) for value in values if str(value).strip()]
 
 
-def voice_text(result: Mapping[str, Any]) -> str:
+def voice_text(result: Mapping[str, Any], *, caution: bool = False) -> str:
+    """Return the short Cantonese prompt that matches what is on screen.
+
+    On a caution card, A's low-risk voice_text would say "no obvious risk" and
+    contradict the verify-first notice, so the spoken line switches to the
+    caution phrase. Without caution, A's own voice_text is used unchanged.
+    """
+    if caution:
+        return CAUTION_VOICE
     value = result.get("voice_text")
     return str(value).strip() if isinstance(value, str) else ""
 

@@ -25,6 +25,7 @@ from ui.texts import (  # noqa: E402
     CAUTION_LABEL,
     CAUTION_NOTE,
     CAUTION_TITLE,
+    CAUTION_VOICE,
     DEMO_NOTICE,
     EMPTY_INPUT_MESSAGE,
     HANDOFF_BUTTON,
@@ -133,6 +134,17 @@ class HelperTests(unittest.TestCase):
         )
         self.assertFalse(formats.caution_should_show("", low))
         self.assertFalse(formats.caution_should_show(None, low))
+        # Spoken prompt must agree with the caution card instead of repeating
+        # A's low-risk line; without a caution A's own prompt is untouched.
+        low_voice = {
+            "risk_level": "NO_OBVIOUS_RISK",
+            "voice_text": "暫時睇唔到明顯風險，記得核對邊個發畀你。",
+        }
+        self.assertEqual(formats.voice_text(low_voice, caution=True), CAUTION_VOICE)
+        self.assertEqual(
+            formats.voice_text(low_voice, caution=False),
+            "暫時睇唔到明顯風險，記得核對邊個發畀你。",
+        )
 
     def test_handoff_card_is_safe_and_family_readable(self):
         with patch.dict(os.environ, mock_env()):
@@ -260,6 +272,15 @@ class AppTests(unittest.TestCase):
         self.assertIn(formats.risk_copy("NO_OBVIOUS_RISK"), rendered)
         self.assertNotIn("模擬守護人提示", rendered)
         self.assertNotIn(CAUTION_TEXT, rendered)
+        # The spoken/displayed Cantonese prompt follows the caution, not A's
+        # low-risk voice_text; the original A judgement stays visible above.
+        self.assertIn(CAUTION_VOICE, rendered)
+        self.assertNotIn("暫時睇唔到明顯風險", rendered)
+        # The playback button must synthesize the same caution phrase, not A's
+        # low-risk line (TTS is mocked; no network call in tests).
+        with patch("ui.render.synthesize_cantonese", return_value=b"mp3") as synth:
+            at.button(key="c_play_voice").click().run()
+        synth.assert_called_once_with(CAUTION_VOICE)
         caution_index = next(
             i for i, item in enumerate(at.markdown) if 'class="caution-card"' in item.value
         )
