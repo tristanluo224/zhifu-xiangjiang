@@ -826,6 +826,26 @@ button:disabled { cursor: not-allowed; }
   overflow-wrap: anywhere;
 }
 .document-note .icon { margin-top: 2px; flex: none; color: var(--ink); }
+.document-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgba(181, 71, 8, .32);
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  color: var(--ink);
+  font-size: .9rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+html.dark .document-warning { border-color: rgba(254, 200, 75, .3); }
+.document-warning > .icon { flex: none; margin-top: 2px; width: 20px; height: 20px; color: var(--warn); }
+.document-warning strong { display: block; color: var(--warn); font-weight: 700; }
+.document-warning ul { margin: 4px 0 0; padding-left: 1.15em; }
+.document-warning li { margin: 0 0 2px; }
+.document-warning p { margin: 4px 0 0; color: var(--muted); }
 .result-card {
   background: var(--surface);
   border: 1px solid var(--card-border);
@@ -2701,8 +2721,18 @@ function result() {
     ? '<p class="demo-note" role="note" data-enter><span class="demo-dot" aria-hidden="true"></span>演示模式 · 以下為模擬結果</p>'
     : '';
   const doc = r.document;
+  const docPages = doc && Number.isFinite(Number(doc.pages))
+    ? ` · 已讀 ${esc(String(doc.pages_scanned ?? '?'))}/${esc(String(doc.pages))} 頁`
+    : '';
+  const docChars = doc && Number.isFinite(Number(doc.chars))
+    ? Number(doc.chars).toLocaleString('en-US')
+    : String(doc && doc.chars !== undefined ? doc.chars : '');
   const documentNote = doc
-    ? `<p class="document-note" role="note" data-enter>${ICONS.fileText}<span>文件檢查：<strong>${esc(doc.name)}</strong> · ${esc(String(doc.format || '').toUpperCase())} · 已讀 ${esc(String(doc.chars))} 字${doc.chunks > 1 ? ' · 分 ' + esc(String(doc.chunks)) + ' 段' : ''}${doc.truncated ? ' · 只讀前 20,000 字' : ''}</span></p>`
+    ? `<p class="document-note" role="note" data-enter>${ICONS.fileText}<span>文件檢查：<strong>${esc(doc.name)}</strong> · ${esc(String(doc.format || '').toUpperCase())} · 已讀 ${esc(docChars)} 字${docPages}${doc.chunks > 1 ? ' · 分 ' + esc(String(doc.chunks)) + ' 段' : ''}${doc.truncated ? ' · 只讀前 20,000 字' : ''}</span></p>`
+    : '';
+  const docNotices = doc && Array.isArray(doc.notices) ? doc.notices.filter(Boolean) : [];
+  const documentWarning = docNotices.length
+    ? `<div class="document-warning" role="alert" data-enter>${ICONS.warning}<div><strong>文件未全部檢查</strong><ul>${docNotices.map((note) => `<li>${esc(note)}</li>`).join('')}</ul><p>以下結果只代表已檢查部分；未檢查部分未知。</p></div></div>`
     : '';
   const action = meta.action;
   const steps = actions.map((item) => `<li>${esc(item)}</li>`).join('');
@@ -2724,6 +2754,7 @@ function result() {
       </div>
       ${demoNote}
       ${documentNote}
+      ${documentWarning}
       <section class="result-card tone-${meta.tone}" aria-labelledby="result-title" data-enter>
         <div class="verdict-icon" aria-hidden="true">${ICONS[meta.icon]}</div>
         <h1 class="verdict-title" id="result-title">${meta.title}</h1>

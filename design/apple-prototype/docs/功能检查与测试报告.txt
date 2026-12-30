@@ -5,13 +5,15 @@
 
 **Round 3 更新（2026-12-29 晚，C 模块）**：全仓库姓名统一为「毛楚涵」；9 个文本文件、3 个提案 PPTX 与 3 个 PDF 已更正/重生成；新增 C 一页 PPT 素材与个人职责 PDF（`deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf`）；commit `06d865c` / `141a10e`。C 18/18、D 5/8/7 复测通过；Demo、真机/读屏/长者测试仍未开始。
 
-**Round 4 更新（2026-12-29 晚，第三版动效）**：内联 Motion 12.23.26（MIT）；新增按压波纹、错峰进入、Cksunandh / Uiverse Galaxy Toggle Switch 改装的字号选中片滑动与明显回弹（0.88→1.12→1，峰值约 1.14，500ms；上一版 5% 太轻）；reduced-motion 下只保留短淡入，无位移/弹动/波纹。本地黑盒测试 21 项（20 通过、1 Skip）；浏览器帧序列/深色/键盘/390px 实测通过；HTML 约 514KB；`动效说明.txt` 记录选型与参数。设计档案同步到 PR #22（design/apple-prototype）。
+**Round 4 更新（2026-12-29 晚，第三版动效）**：内联 Motion 12.23.26（MIT）；新增按压波纹、错峰进入、Cksunandh / Uiverse Galaxy Toggle Switch 改装的字号选中片滑动与明显回弹（0.88→1.12→1，峰值约 1.14，500ms；上一版 5% 太轻）；reduced-motion 下只保留短淡入，无位移/弹动/波纹。本地黑盒测试 21 项（20 通过、1 Skip）；浏览器帧序列/深色/键盘/390px 实测通过；HTML 约 513KB；`动效说明.txt` 记录选型与参数。设计档案同步到 PR #22（design/apple-prototype）。
 
 **Round 5 更新（2026-12-29 深夜，Taste Skill × Impeccable 自检 + 家人守護卡）**：下载 Taste Skill 2.6（`design-taste-frontend`，Leonxlnx/taste-skill，MIT）并运行 `look.mjs --kind dashboard --full`（1440/390/1024/768/320），返回 "No findings in these samples"；结合 Impeccable 复核，最大缺口是静态版没有家人守護卡（C 主线已有）。本轮已补：预览 + 用户下载，只含风险提示/下一步/热线，不含原文、个人资料、来源链接、证据/工具/限制；caution 保留 A 原判；下载不自动发送；测试 21 项（20 通过、1 Skip）；浏览器实测下载 608/841/525 B，无原文/URL/证据，18222 一次；320/390 无溢出；无外部请求。记录见 `Taste×Impeccable自检记录.txt`。
 
 **Round 6 更新（2026-12-29 深夜，上传动效复刻 + 文件防騙 + 防騙指南/懸停目錄）**：按用户提供的 592×1280 影片（11.7s）复刻「拖放/上傳」流程；新增文件防詐騙掃描（PDF/DOCX/TXT/MD/CSV/JSON，≤5MB、约 20,000 字，1,800 字分段、最高风险段落；本机处理、不存原文）；新增「防騙指南」8 節與桌面懸停/手機展開目錄；首頁載入有文件圖示落入與提示脈衝，並有「用虛構示範文件試一次」真檢查流程；修掉 reduced-motion 提示在正常頁顯示的 CSS bug、`guide` id 重名、320px 導覽溢出、Impeccable `monotonous-spacing` warning。測試 21 項（20 通過、1 Skip）；Chrome/Edge、320/390、PDF 中文/英文、拖放、目錄、reduced-motion opt-in 實測通過；Taste 最新 `look.mjs --kind dashboard --full` 五寬度 No findings；Impeccable 僅餘用戶要求的 `bounce-easing` advisory。详见 `Taste×Impeccable自检记录.txt` 与 `动效说明.txt`。
 
 **Round 7 更新（2026-12-29 深夜，默认开启动效 + 動效开关 + 頁面切換 + 更多同類動效 + 新 Logo）**：按用户要求，動效改为**預設開啟**，頂部新增「動效」Switch 可隨時關閉／開啟並記住（`zfxj-motion`）；系統 reduce 不再自動關閉（head 明確向 Motion 報告 no-preference；幫助與文檔說明取捨）。新增頁面切換動效（舊頁快照 260ms 淡出／上下位移 + 新頁反向錯峰進場；返回 `is-back`）；同類動效擴展：導覽底線滑動、Galaxy/AIVIIID 勾號彈入、Switch 軌道回彈、上傳完成勾號描畫、結果／守護／空態圖示彈入、icon hover 微動。頁首 Logo 換成原創「香江明珠」（深松綠＋暖金珍珠＋海浪；非 emoji／非現成品牌；`brand/` 向量、PNG、lockup、README；原創可商用）。測試 21 項（20 通過、1 Skip）；Chrome/Edge、320/390、頁切換、開關關閉／重開、OS reduce、示例勾、開關回彈、結果圖標均實測通過；Taste 五寬度 No findings；Impeccable 文件 0 findings、URL 僅 bounce advisory（用戶要求）。舊的「系統已停用動效 · 按此播放」與 `zfxj-force-motion` 已取消；詳見 `動效說明.txt` 第八節。
+
+**Round 8 更新（2026-12-30，D 验收复测两项）**：① PR #21 caution 语音与画面不一致 → C `ui/texts.py` 加 `CAUTION_VOICE`，`formats.voice_text(caution=True)`、`render._voice(caution=caution)` 同步；A 原判保留、不触发守护人；C 18/18；PR #21 head `4823cf3`（后 `f5cf6bc` 更新 C 材料）。② 静态版 PDF 只读前 40 页但未提示剩余页 → `_extract_pdf` 记录总页／已处理页／失败页；`scan_document` 新增 `pages_scanned`、`pages_skipped`、`page_truncated`、`failed_pages`、`partial`、`notices`；结果卡上方新增「文件未全部檢查」琥珀警示（未检查页/字 + 只代表已读部分）；文档标头加「已讀 X/Y 頁」；恰好 40 页不误报；高风险仍保留；超 20,000 字同样警示。回归置于现有 PDF 用例：40 页风险在第 40 页、41 页风险在第 40/41 页、超 20,000 字；静态测试仍 21 项（20 通过、1 Skip）；本机 Chrome 复测四种情况 + 40 页无警示，无 console error。详见 `改版说明.txt` 第 16 项。
 
 一、结论（先看这 5 条）
 1. 本地静态版从前端到后端已跑通；共同后端文件（agent/ui/tools/data/privacy/schemas 共 19 个）与队内主线完全一致；差异只在入口（本地 index.html + serve.py；队内 Streamlit app.py + ui/render.py）。
@@ -42,8 +44,8 @@ G 未覆盖/建议补测：Safari/iOS、真实读屏、1–2 位长者任务测�
 4.1 本地自动化（本轮新增）
 - tests/test_local_stack.py（标准库为主；PDF 测试用可选 pypdf，未安装时 Skip）21 项：**20 通过，1 项 Skip**（B url_check 简体，已知缺口）。
 - 运行：python -X utf8 -B tests/test_local_stack.py -v，或双击「运行测试.cmd」。
-- 覆盖：服务器绑定/HTML/CSP/安全头、Host/Origin/类型、错误路径/方法、空/坏 JSON/2000/2001、四等级契约、is_mock/voice_text、caution、XSS/PII、Unicode/重复、前端自包含/无外链/演示/语音/隐私/字号记忆、Motion 内联/默认开启/動效开关/页切换/勾号/AIVIIID 契约、家人守護卡安全/下载契约、文件上传/指南/目录/动作提示契约、`/scan-document`（TXT caution/无原文、长文件分段、DOCX、PDF、坏输入）、启动入口。
-- 动效专项（浏览器）：首页/结果/守护人错峰帧序列；Cksunandh 风格选中片「標準→大」X 约 4→20→42→59→69→68→64px（约 +5px 过冲后回收）、宽 52→44px；字号回弹 0.88→1.12→1（峰值约 1.143、上提约 2.2px、500ms 后清除 transform）；浅色/深色按钮波纹可见且 520ms 后清除；键盘 Enter 触发滑动+回弹且不产生波纹；上传示范帧 80ms 13%、180ms 24%、350ms 41%、650ms 59%、900ms 100%、约 1.4s 出结果；拖放时 `is-dragging` 与「放開即可讀取文件」；Round 7：motion 默认 checked、关闭后 `motion-off`/无回弹/无 ghost、重开恢复；页面切 ghost 可见/反向/移除；开关回弹 1.10；示例勾弹入；结果图标弹入；OS reduce 默认仍开启、回弹 1.143；无 console/pageerror；无外部请求。
+- 覆盖：服务器绑定/HTML/CSP/安全头、Host/Origin/类型、错误路径/方法、空/坏 JSON/2000/2001、四等级契约、is_mock/voice_text、caution、XSS/PII、Unicode/重复、前端自包含/无外链/演示/语音/隐私/字号记忆、Motion 内联/默认开启/動效开关/页切换/勾号/AIVIIID 契约、家人守護卡安全/下载契约、文件上传/指南/目录/动作提示/「文件未全部检查」契约、`/scan-document`（TXT caution/无原文、长文件分段、DOCX、PDF 40/41 页、风险在 40/41 页、超 20,000 字、坏输入）、启动入口。
+- 动效专项（浏览器）：首页/结果/守护人错峰帧序列；Cksunandh 风格选中片「標準→大」X 约 4→20→42→59→69→68→64px（约 +5px 过冲后回收）、宽 52→44px；字号回弹 0.88→1.12→1（峰值约 1.143、上提约 2.2px、500ms 后清除 transform）；浅色/深色按钮波纹可见且 520ms 后清除；键盘 Enter 触发滑动+回弹且不产生波纹；上传示范帧 80ms 13%、180ms 24%、350ms 41%、650ms 59%、900ms 100%、约 1.4s 出结果；拖放时 `is-dragging` 与「放開即可讀取文件」；Round 7：motion 默认 checked、关闭后 `motion-off`/无回弹/无 ghost、重开恢复；页面切 ghost 可见/反向/移除；开关回弹 1.10；示例勾弹入；结果图标弹入；OS reduce 默认仍开启、回弹 1.143；Round 8：41 页风险在第 41 → 「暫未發現明顯風險」+ 顶部警示；风险在第 40 → 「高度可疑」+ 警示；恰好 40 → 「高度可疑」无警示；超 20,000 字 → 警示 +「只代表已检查部分」；无 console/pageerror；无外部请求。
 - 空白 body → 413；错误 Host/Origin/Content-Type/路径 → 403；空/空白/非字符串/超长 → 400；均无 5xx；坏文件/坏 base64 → 400，文件超 5MB → 413。
 
 4.2 浏览器（Chrome 159 无头 + Edge 159 复测）
@@ -59,6 +61,7 @@ G 未覆盖/建议补测：Safari/iOS、真实读屏、1–2 位长者任务测�
 - Taste Skill 2.6 `look.mjs --kind dashboard --full`（1440/390/1024/768/320）最新（Round 7）复跑返回 "No findings in these samples"；见 `Taste×Impeccable自检记录.txt`。
 - 页面无外部请求；Impeccable 检测器文件 0 findings；桌面/手机 URL 仅 1 条 `bounce-easing` advisory（用户明确要求弹动，知情保留；`monotonous-spacing` warning 已修掉，0 warning）。
 - 品牌：页首新「香江明珠」原創標誌；inline SVG；`brand/` 向量/PNG/lockup/README；無 emoji、無現成品牌、無圖片請求；320/390 無溢出；logo 36px（手机）44px（桌面）；README 說明原創可商用（非註冊商標意見）。
+- 文件上限（Round 8）：41 页 PDF 风险在第 41 页 → 只显示已读部分（NO_OBVIOUS_RISK）+ 顶部「文件未全部檢查」+「第 41 頁未檢查」+「只代表已檢查部分」；风险在第 40 页 → HIGH 仍保留 + 警示；恰好 40 页 → HIGH 且无警示；超过 20,000 字（1 页）→ 警示 +「前 20,000 字」；警示位于 `result-card` 之前；`document` 字段含 `pages_scanned=40`、`pages_skipped=1`、`page_truncated=true`、`partial=true`、`notices`；无 console error。
 
 4.3 队内主线（Round 2，2026-12-29 复跑）
 - 72 个指定测试：C 18/18；D smoke 5/5；D preflight 8/8；check_agent_ui 7/7；B 18/18；A 16 项中 1 项 CLI stdout 捕获 error（带 -X utf8 时；去掉 -X utf8 后 16/16；直接 `python -m agent.cli --sample` 正常）。总：带 -X utf8 为 71 pass + 1 error，去掉后 72/72。

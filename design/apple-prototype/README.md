@@ -31,6 +31,7 @@ python -X utf8 -B app\serve.py
 - 已实现：四示例、自填、三档字号、深色、加载/取消/失败恢复、风险/证据/工具状态、转帐 caution、模拟守护人、说明限制。
 - 家人守護卡：结果页「查看檢查詳情」下方展示完整预览与「下載家人守護卡（.txt）」；只含风险提示/下一步/热线 18222，不含原文、个人资料、来源链接、证据/工具/限制；演示模式有标示；用户自行下载/转交，**不自动发送**；caution 用核实步骤并保留 A 原判；正常结果不写「安全」。
 - 文件防騙（Round 6）：首頁可拖放/選擇 PDF、DOCX、TXT、MD、CSV、JSON（≤5MB、約 20,000 字）；本機抽取、1,800 字分段、取最高風險段落；不返回原文/證據/連結，不存檔、不寫 log；PDF 用可選 `pypdf`（未安裝時 PDF 停用，TXT/DOCX 不受影響；`app/requirements-document.txt`）；截圖 OCR 未提供；PDF 掃描圖片/密碼保護可能讀不到。虛構示範文件 68 字 → 高度可疑（真檢查，非假動畫）。
+- PDF 上限提示（Round 8，D 驗收復測 #2）：PDF 最多檢查前 40 頁、20,000 字；超頁／超字／頁面抽取失敗各自標記（`pages_scanned`、`pages_skipped`、`page_truncated`、`failed_pages`、`partial`、`notices`）；結果卡上方顯示琥珀色「文件未全部檢查」，列明未檢查頁／字並註明「以下結果只代表已檢查部分；未檢查部分未知」；文件標頭加「已讀 X/Y 頁」；已讀部分高風險仍保留警告；恰好 40 頁不誤報；超 20,000 字同樣警示。`tests/fixtures/risk_page.pdf` 為原創虛構單頁；40／41 頁、風險在第 40／41 頁、超字數已在現有 PDF 測試覆蓋（靜態測試仍 21 項）。
 - 防騙指南（Round 6）：頂部「防騙指南」8 節內容；桌面右側「目錄」懸停/聚焦展開、手機按目錄展開；點擊跳轉、IntersectionObserver 標示目前章節；Esc/外部點擊收起；目錄只導覽、不開連結。
 - 品牌標誌（Round 7）：頁首紅色「香」印已換成原創「香江明珠」——深松綠圓角底、暖金珍珠 + 光環、香江海浪；不是 emoji、不是現成品牌/圖庫 logo、不用盾牌/鎖頭/機器人；inline SVG，無外部圖片。資產：`brand/logo-mark.svg`、`brand/logo-mark.png`（512 透明）、`brand/logo-mark-preview.png`、`brand/lockup-preview.png`、`brand/README.txt`（原創、可商用、無第三方商標；非註冊意見）；字標仍為 ZFXJ Sans。
 - 動效（Round 7，**預設開啟**）：頂部新增「動效」Switch，可關／開並記住（`zfxj-motion`、`html.motion-off`）；系統 `prefers-reduced-motion` 不再自動關（按用戶要求以頁內開關為準；幫助與文檔說明）。頁面切換：舊頁快照 `.page-ghost` 260ms 淡出/上下位移 + 新頁反向錯峰（返回 `is-back`）；同類動效：導覽底線滑動、示例勾 Galaxy/AIVIIID 旋轉彈入 + 示例 icon 微動、深色/動效 Switch 軌道回彈、上傳完成勾號描畫、結果/守護/空態圖示彈入、返回/語音/目錄/下載圖示 hover 微動；原有按壓波紋、字號選中片滑動（Cksunandh / Galaxy Toggle Switch）與字號回彈（0.88→1.12→1、峰值約 1.14）、上傳示範（圖示落入/提示脈衝/拖近/進度/已讀取）保留；全部由「動效」一鍵開關控制。Motion 12.23.26（MIT，內聯）；Galaxy AIVIIID checkbox（MIT）用於勾號；詳見 `docs/動效說明.txt`。影片底部 StatCard 代碼與上傳按鈕無關，未抄用、未加假統計卡。
@@ -42,7 +43,7 @@ python -X utf8 -B app\serve.py
 python -X utf8 -B tests\test_local_stack.py
 ```
 
-本地黑盒测试 **21 项：20 通过、1 项 Skip**（B 的 `url_check` 摘要仍为简体，已知缺口；PDF 测试使用可选 pypdf，未安装时 Skip）。覆盖：本地绑定、CSP/安全头、Host/Origin/Content-Type、2000/2001 字、四等级、`is_mock`/`voice_text`、caution、XSS/PII 不回显、演示披露、隐私、字号记忆、Motion 内联/默认开启/動效开关/页切换/勾号/AIVIIID 契约、家人守護卡安全/下载契约、文件上传/指南/目录/动作提示契约、`/scan-document`（TXT caution/无原文、长文件、DOCX、PDF、坏输入）、启动入口等。浏览器另做过 390/320/760/1280、深色、特大字、语音回退、无外部请求、家人守護卡预览/下载、上傳示範/PDF/拖放、防騙指南/目錄 hover、動效默认开启/关闭/重开、页切换 ghost、OS reduce、示例勾、开关回弹、结果图标检查，并记录动效帧序列/键盘/降级，详见 `docs/功能检查与测试报告.txt`、`docs/动效说明.txt` 与 `docs/Taste×Impeccable自检记录.txt`。
+本地黑盒测试 **21 项：20 通过、1 项 Skip**（B 的 `url_check` 摘要仍为简体，已知缺口；PDF 测试使用可选 pypdf，未安装时 Skip）。覆盖：本地绑定、CSP/安全头、Host/Origin/Content-Type、2000/2001 字、四等级、`is_mock`/`voice_text`、caution、XSS/PII 不回显、演示披露、隐私、字号记忆、Motion 内联/默认开启/動效开关/页切换/勾号/AIVIIID 契约、家人守護卡安全/下载契约、文件上传/指南/目录/动作提示/「文件未全部檢查」契约、`/scan-document`（TXT caution/无原文、长文件、DOCX、PDF 40/41 页、风险在第 40/41 页、超 20,000 字、坏输入）、启动入口等。浏览器另做过 390/320/760/1280、深色、特大字、语音回退、无外部请求、家人守護卡预览/下载、上傳示範/PDF/拖放、防騙指南/目錄 hover、動效默认开启/关闭/重开、页切换 ghost、OS reduce、示例勾、开关回弹、结果图标检查，并记录动效帧序列/键盘/降级，详见 `docs/功能检查与测试报告.txt`、`docs/动效说明.txt` 与 `docs/Taste×Impeccable自检记录.txt`。
 
 ## 已知边界（不夸大）
 
@@ -62,7 +63,7 @@ python -X utf8 -B tests\test_local_stack.py
 - `brand/`：原創「香江明珠」Logo 資產（`logo-mark.svg`、`logo-mark.png`、`logo-mark-preview.png`、`lockup-preview.png`、`README.txt`）
 - `previews/`：13 张 1280/390/320 预览图（首页、特大字、深色、风险、正常、守护人、手机、320、防騙指南等；全部含新 Logo 与「動效」开关）
 - `docs/`：改版说明、设计规范对照、去 AI 味 18 点对照、组件来源与测试、使用说明、第三方许可、功能检查与测试报告、前端突围巧思、动效说明、Taste×Impeccable 自检记录、C 模块 round 2 待办
-- `tests/test_local_stack.py`：本地全栈黑盒测试
+- `tests/test_local_stack.py`：本地全栈黑盒测试；`tests/fixtures/risk_page.pdf` 為原創虛構測試頁（PDF 40 頁上限／未讀提示回歸）
 - `启动智赋香江.cmd` / `运行测试.cmd`：启动与测试入口
 
 ## 与主线的关系

@@ -320,7 +320,83 @@ class ServerCase(unittest.TestCase):
         payload = json.loads(data)
         self.assertEqual(payload["document"]["format"], "pdf")
         self.assertEqual(payload["document"]["pages"], 1)
+        self.assertEqual(payload["document"]["pages_scanned"], 1)
+        self.assertFalse(payload["document"]["partial"])
         self.assertGreater(payload["document"]["chars"], 10)
+
+        # PDF page cap: 40 pages are read; page 41 must be reported as
+        # unchecked rather than silently ignored (review 2026-12-30).
+        from pypdf import PdfReader, PdfWriter
+        fixture = ROOT / "tests" / "fixtures" / "risk_page.pdf"
+        risk_bytes = fixture.read_bytes()
+
+        def paged_pdf(total_pages, risk_positions):
+            writer = PdfWriter()
+            base_page = PdfReader(io.BytesIO(make_pdf("Meeting tomorrow at 3 pm."))).pages[0]
+            risk_page = PdfReader(io.BytesIO(risk_bytes)).pages[0]
+            for number in range(1, total_pages + 1):
+                if number in risk_positions:
+                    writer.add_page(risk_page)
+                elif number == 1:
+                    writer.add_page(base_page)
+                else:
+                    writer.add_blank_page(width=612, height=792)
+            buffer = io.BytesIO()
+            writer.write(buffer)
+            return buffer.getvalue()
+
+        status, _, data = self.upload_doc("pages40.pdf", paged_pdf(40, {40}))
+        self.assertEqual(status, 200, data[:300])
+        payload = json.loads(data)
+        self.assertEqual(payload["level"], "HIGH")
+        self.assertEqual(payload["document"]["pages"], 40)
+        self.assertEqual(payload["document"]["pages_scanned"], 40)
+        self.assertEqual(payload["document"]["pages_skipped"], 0)
+        self.assertFalse(payload["document"]["page_truncated"])
+        self.assertFalse(payload["document"]["partial"])
+        self.assertEqual(payload["document"]["notices"], [])
+
+        status, _, data = self.upload_doc("pages41-risk40.pdf", paged_pdf(41, {40}))
+        self.assertEqual(status, 200, data[:300])
+        payload = json.loads(data)
+        self.assertEqual(payload["level"], "HIGH")
+        self.assertEqual(payload["document"]["pages"], 41)
+        self.assertEqual(payload["document"]["pages_scanned"], 40)
+        self.assertEqual(payload["document"]["pages_skipped"], 1)
+        self.assertTrue(payload["document"]["page_truncated"])
+        self.assertTrue(payload["document"]["partial"])
+        self.assertIn(
+            "只檢查了前 40 頁，第 41 頁未檢查，請拆分後再試。",
+            payload["document"]["notices"],
+        )
+
+        status, _, data = self.upload_doc("pages41-risk41.pdf", paged_pdf(41, {41}))
+        self.assertEqual(status, 200, data[:300])
+        payload = json.loads(data)
+        self.assertEqual(payload["level"], "NO_OBVIOUS_RISK")
+        self.assertEqual(payload["document"]["pages"], 41)
+        self.assertEqual(payload["document"]["pages_scanned"], 40)
+        self.assertEqual(payload["document"]["pages_skipped"], 1)
+        self.assertTrue(payload["document"]["page_truncated"])
+        self.assertTrue(payload["document"]["partial"])
+        self.assertIn(
+            "只檢查了前 40 頁，第 41 頁未檢查，請拆分後再試。",
+            payload["document"]["notices"],
+        )
+
+        # Over the 20,000-character cap without exceeding the page cap.
+        long_pdf = make_pdf("A" * 20100)
+        status, _, data = self.upload_doc("long.pdf", long_pdf)
+        self.assertEqual(status, 200, data[:300])
+        payload = json.loads(data)
+        self.assertTrue(payload["document"]["truncated"])
+        self.assertEqual(payload["document"]["pages"], 1)
+        self.assertEqual(payload["document"]["pages_scanned"], 1)
+        self.assertFalse(payload["document"]["page_truncated"])
+        self.assertTrue(payload["document"]["partial"])
+        self.assertTrue(
+            payload["document"]["notices"][0].startswith("只檢查了前 20,000 字")
+        )
 
     def test_scan_document_rejects_bad_input(self):
         status, _, data = self.upload_doc("bad.exe", b"x")
@@ -425,6 +501,9 @@ class ServerCase(unittest.TestCase):
         self.assertIn("file-demo", HTML)
         self.assertIn("drop-progress", HTML)
         self.assertIn("下載家人守護卡", HTML)
+        self.assertIn("document-warning", HTML)
+        self.assertIn("文件未全部檢查", HTML)
+        self.assertIn("以下結果只代表已檢查部分；未檢查部分未知。", HTML)
         self.assertNotIn("本機", HTML)
         # The upload animation is a local reading/checking flow, not a fake
         # "uploaded" success state.

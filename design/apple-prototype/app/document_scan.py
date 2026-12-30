@@ -139,10 +139,12 @@ def _extract_pdf(data: bytes) -> tuple[str, int]:
     total_pages = len(reader.pages)
     pages = min(total_pages, MAX_PDF_PAGES)
     texts = []
+    failed_pages = 0
     for index in range(pages):
         try:
             page_text = reader.pages[index].extract_text() or ""
         except Exception:
+            failed_pages += 1
             page_text = ""
         if page_text.strip():
             texts.append(page_text)
@@ -150,7 +152,7 @@ def _extract_pdf(data: bytes) -> tuple[str, int]:
         raise DocumentError(
             "PDF 沒有可抽取的文字（可能是掃描圖片或密碼保護）；請複製文字，或改用 DOCX / TXT。"
         )
-    return "\n\n".join(texts), total_pages
+    return "\n\n".join(texts), total_pages, pages, failed_pages
 
 
 def extract_document(name: Any, data: bytes) -> tuple[str, str, dict[str, int]]:
@@ -170,8 +172,12 @@ def extract_document(name: Any, data: bytes) -> tuple[str, str, dict[str, int]]:
         return text, extension.lstrip("."), {}
     if extension == ".docx":
         return _extract_docx(data), "docx", {}
-    text, total_pages = _extract_pdf(data)
-    return text, "pdf", {"pages": total_pages}
+    text, total_pages, pages_scanned, failed_pages = _extract_pdf(data)
+    return text, "pdf", {
+        "pages": total_pages,
+        "pages_scanned": pages_scanned,
+        "failed_pages": failed_pages,
+    }
 
 
 def _normalise(text: str) -> str:
@@ -268,23 +274,69 @@ def scan_document(name: Any, data: bytes, check_fn: Callable[[str], dict[str, An
     top_index = max(range(len(results)), key=score)
     out = dict(results[top_index])
     out["caution"] = bool(flags[top_index] and out.get("level") == "NO_OBVIOUS_RISK")
+
+    pages_total = extra.get("pages")
+    pages_scanned = extra.get("pages_scanned")
+    failed_pages = int(extra.get("failed_pages", 0))
+    page_truncated = bool(
+        isinstance(pages_total, int) and isinstance(pages_scanned, int)
+        and pages_total > pages_scanned
+    )
+    notices: list[str] = []
+    if page_truncated:
+        first_skipped = pages_scanned + 1
+        last_skipped = pages_total
+        skipped_label = (
+            f"第 {first_skipped} 頁" if first_skipped == last_skipped
+            else f"第 {first_skipped}–{last_skipped} 頁"
+        )
+        notices.append(
+            f"只檢查了前 {pages_scanned} 頁，{skipped_label}未檢查，請拆分後再試。"
+        )
+    if truncated:
+        notices.append(
+            f"只檢查了前 {MAX_TEXT_CHARS:,} 字，其餘未檢查，請拆分後再試。"
+        )
+    if failed_pages:
+        notices.append(
+            f"有 {failed_pages} 頁未能抽取文字，該部分未檢查；"
+            "請改用可選取文字的 PDF 或拆分後再試。"
+        )
+    partial = bool(page_truncated or truncated or failed_pages)
+
     out["document"] = {
         "name": display_name,
         "format": file_format,
         "chars": len(text),
         "chunks": len(chunks),
         "truncated": truncated,
+        "partial": partial,
+        "notices": notices,
     }
     if "pages" in extra:
-        out["document"]["pages"] = extra["pages"]
+        out["document"].update({
+            "pages": extra["pages"],
+            "pages_scanned": extra.get("pages_scanned", 0),
+            "pages_skipped": max(0, extra["pages"] - extra.get("pages_scanned", 0)),
+            "page_truncated": page_truncated,
+            "failed_pages": failed_pages,
+        })
 
     limits = list(out.get("limits") or [])
     limits.append(
         f"文件按 {len(chunks)} 段檢查（每段最多 {CHUNK_CHARS} 字；全文最多 {MAX_TEXT_CHARS} 字）；"
         "以上為最高風險段落的結果。"
     )
+    if page_truncated:
+        limits.append(
+            f"只檢查了前 {pages_scanned} 頁；{skipped_label}未檢查，請拆分後再試。"
+        )
     if truncated:
         limits.append(f"文件較長，只讀取前 {MAX_TEXT_CHARS} 字；未讀部分未檢查。")
+    if failed_pages:
+        limits.append(f"有 {failed_pages} 頁未能抽取文字；該部分未檢查。")
+    if partial:
+        limits.append("文件未全部檢查；以上結果只代表已檢查部分，未檢查部分未知。")
     if file_format == "pdf":
         limits.append("PDF 文字由本機解析；掃描圖片、密碼保護或特殊字型可能無法讀取。")
     if file_format == "docx":

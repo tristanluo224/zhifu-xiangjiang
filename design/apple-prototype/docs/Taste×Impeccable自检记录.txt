@@ -64,3 +64,9 @@
 - Galaxy：Cksunandh Toggle Switch（既有）+ AIVIIID checkbox 勾號（新增）；兩者 MIT/Uiverse Galaxy；Galaxy 元件本身默認有動畫，本頁也默認開啟；未使用 loader/tooltip/input/form 等其他元件。許可更新。
 - 回歸：靜態 21 項（20 通過、1 Skip）；C 18/18、D 5/8/7 不變；Chrome/Edge；320/390 無溢出；Taste 五寬度 No findings；Impeccable 文件 0 findings、URL 僅 bounce-easing advisory（用戶要求，保留）；無 console/pageerror、無外部請求；13 張預覽重拍；品牌資產另存。
 - 已知取捨：OS reduce 不再自動關（手動可關）；頁切換用自製 ghost 不是 View Transition API；os reduce 下 Motion 仍會播放（頁內開關可關）；新 Logo 未做商標註冊檢索；Demo/真機/長者測試未做。
+
+八、Round 5（2026-12-30，D 验收复测两项修复）
+- #1 PR #21 caution 语音：见 C PR #21 `4823cf3`；静态版原本已正确；C 18/18；A 原判保留；不触发守护人。
+- #2 静态版 PDF 页数上限未提示（D 复测 41 页）：修正为「有未读内容必须明示。结果顶部琥珀警示（角色 alert）在风险卡之前；列明未检查页/字；注明只代表已检查部分；高风险仍保留；恰好 40 页不误报；超 20,000 字同样警示；文档标头显示「已讀 40/41 頁」。`document` 字段新增 `pages_scanned`、`pages_skipped`、`page_truncated`、`failed_pages`、`partial`、`notices`；`limits` 同步；`tests/fixtures/risk_page.pdf` 为原创虚构单页；测试放在既有 PDF 用例（仍 21 项）；Chrome 四种情况复测通过。
+- 视觉：警示用现有 warn-soft/amber，和既有 caution 色系一致，不平添新色；位置在结果卡上方，未遮挡主结论；未新增预览图（13 张不变）；Taste 首页五宽度复跑 No findings；Impeccable 文件 0 findings、URL 仅 bounce-easing advisory（警示页不参与 URL 抽样，由浏览器复测覆盖）。
+- 边界：仍不做截图 OCR；扫描图片 PDF 可能读不到；40 页/20,000 字上限保留；未读部分不能推断安全；失败页提示已实现但未构造 PDF 失败 fixture；其余旧缺口不变。
