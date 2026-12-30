@@ -1,0 +1,64 @@
+智赋香江 离线版 V2 · 前端第三版  |  2026-12-29
+
+前端文件 app/index.html 为单文件内嵌 CSS/JS、字体与 Motion 动效库（当前约 513KB）；后端沿用 app/serve.py、agent、ui、tools、data，并新增 `app/document_scan.py`（文件抽取/分段扫描）；PDF 解析使用可选 `pypdf`（BSD-3-Clause，本机 7.4.2；未安裝时 PDF 停用，TXT/DOCX 不受影响；`app/requirements-document.txt`）；前端内联 Motion 12.23.26（MIT），字号选中片参考 Cksunandh / Uiverse Galaxy Toggle Switch（MIT，未整体复制），均不联网。app/serve.py 的 CSP 仅新增 font-src data:，其余安全头不变。原版、第一轮优化版、第二轮精修版分别保留在 CLYM-V2、CLYM-V2-优化版、CLYM-V2-精修版。
+
+设计依据
+- GitHub emilkowalski/skills 的 apple-design（MIT）：即时反馈、克制、触控目标、可读性、减少动态；字号/字重/行距成套的层级方法。
+- Impeccable（pbakaus/impeccable，Apache-2.0）：skill 4.13.21 已安装到 ~/.dsh/skills/impeccable 与项目 .dsh/skills/impeccable；detector 4.13.22 用于检查。
+- 图标沿用 Lucide（ISC / MIT）；全部是线性图标，不使用 Emoji。没有引入 React、图片素材；动效只内联 Motion 12.23.26，选中片参考 Cksunandh 的 Galaxy Toggle Switch（MIT），详见「第三方许可.txt」。
+- Taste Skill 2.6（Leonxlnx/taste-skill，MIT）：下载 `design-taste-frontend` 核心文件并运行 `look.mjs --kind dashboard --full`；与 Impeccable 一起作为本轮审计标尺，不套用其营销页模板；记录见「Taste×Impeccable自检记录.txt」。
+- 18 点去 AI 味与 Apple 参考方向：浅灰背景、白/深色卡片、无卡片投影、Segmented Control、Switch、Apple 蓝链接、SF Symbols 式线性图标、克制圆角；本轮未收到用户参考图，未复制或嵌入任何 Apple 图片、图标、字体。
+
+字体来源与授权
+- ZFXJ Sans：Noto Sans HK 的子集。来源为 Google Fonts / @fontsource-variable/noto-sans-hk@6.0.1（SIL OFL 1.1，Copyright 2014-2021 Adobe，Reserved Font Name 'Source'）。
+- 用 HarfBuzz 的 subset-font 2.10.0 从 noto-sans-hk-chinese-hongkong-wght-normal.woff2 按本页与本地后端实际字符生成子集，重命名为 ZFXJ Sans；238,576 bytes WOFF2，以 base64 内嵌在 app/index.html 的 @font-face 中，font-weight 100 900，font-display: swap。
+- 只有品牌「香」印单字使用本机宋体类字体（Songti TC / Noto Serif TC / STSong / PMingLiU），不加载额外文件。
+- 许可全文与版权说明见 第三方许可.txt；字体不联网，不新增服务器路由。
+
+本轮设计规格
+- 字体：ZFXJ Sans 统一页头、标题、正文、按钮、数字；不再使用 Noto Serif SC 与系统正黑体作为主字体；大标题字距约 -0.025em，问号做视觉收紧。
+- 层级：首页单行主标题（桌面约 65px / 700）+ 引句（约 25px / 500）；删掉重复的第二句说明。结果标题约 51px / 700；行动句 500；标签/按钮 600；正文 400。
+- 字号：默认根字号桌面 19px、手机 18px；三档「標準 / 大 / 特大」桌面 19 / 22 / 25px、手机 18 / 21 / 24px；正文约 20px / 19px（默认）。辅助字号最小 0.86rem；--muted 对背景约 5.5:1；数字 tabular-nums。
+- 控件：字号为 Segmented Control（轨道 12px、选中片 8px、白底选中、aria-pressed）；选中片由 Cksunandh Toggle Switch 滑块节奏改装，滑动 + 按钮回弹；深色为 Switch（role="switch"/aria-checked，轨道 13px、圆钮 20px）；两者均 ≥44px、可键盘操作；不产生新的按钮墙。
+- 圆角：8px（文字按钮/链接、印章、Segmented 选中片）、12px（Segmented 轨道、语音）、14px（输入框/主按钮/示例）、20px（卡片/对话框）；无胶囊按钮。
+- 间距：4 / 8 / 12 / 16 / 24 / 32 / 48px；页头→字号条 16；字号条→标题 32；卡片内 24；表单→示例 32；隐私说明在按钮后。
+- 阴影：卡片无投影；只有对话框保留功能性投影；Switch、Segmented 无投影。
+- 图标：示例/行内 20px；结果与守护提示 28px；空态 32px；描边 1.8（空态 1.7）；无彩色图标底；关键动作不 icon-only。
+- 颜色：浅灰/白卡、深色/黑底；朱红只用于印章与高风险；注意琥珀；链接 Apple 蓝 #0066CC（深色 #2997FF）+ 下划线；主按钮黑/白；无渐变、发光、彩色光晕。
+- 布局：页头只留品牌与两个导航；字号/深色移入页头下独立工具条；结果页状态图标 + 标题 + 行动句同一左线；守护人空态不套卡片；全部内容继续共用 760px 左线。
+- 文案：可见界面不再用「本機」，统一「這部電腦」；错误、加载、帮助、页脚、示例标题均收短；删除结果页「本機檢查」；隐私与错误恢复保留。
+- 交互：字号立即生效并写入本机；深色也记住；错误聚焦输入框；取消/失败保留输入；结果返回保留原讯息；再检查清空；守护人和说明框沿用原有行为。
+- 演示披露：serve.py 返回 is_mock；结果页显示「演示模式 · 以下為模擬結果」；不再只在折叠的限制中披露。
+- 语音：serve.py 返回 voice_text；优先读 A 的短句；caution 用介面固定的核实提示；装置没有粤语声音时显示文字与提示。
+- 隐私：help 说明「系統未必認得所有個人資料；請勿輸入真實個人資料」；原文不进入响应 JSON，不在本机以外的存储，不自动打开来源链接。
+- 安全网与一致性：本地 isCautionMessage 收窄「換號／急用錢／轉帳／唔好打」提示，修掉「唔急」「換領會員證」误报；CHECK/UNKNOWN 文案对齐队内 RISK_COPY；失败/取消恢复后聚焦输入框；守护时间标签改为「上次高風險檢查」。
+- 仍存 P0：A 的 mock 仍把「換號＋急用錢＋轉帳＋唔好打」判 NO_OBVIOUS_RISK；本地静态仅 caution 提醒、不触发 guardian；队内 C 已在 PR #21 e6075dc 加同一窄 caution（保留 A 原判），但根因需 A 补规则；详见 功能检查与测试报告.txt / C模块round2推进与后续待办.txt。
+- 动效（Round 7）：Motion 12.23.26（MIT；GitHub motiondivision/motion；82,149 bytes UMD，内联）驱动按压波纹、错峰进入、字号回弹、文件上传反馈与图标弹入；字号选中片参考 Cksunandh / Uiverse Galaxy Toggle Switch（MIT，`uiverse-io/galaxy` 的 `Cksunandh_massive-firefox-41.html`），把滑块位移改装为「標準 / 大 / 特大」三档文字选中片；示例选中勾参考 Galaxy AIVIIID checkbox（MIT）的旋转弹入；深色/動效两个 Switch 用同一 Cksunandh 节奏并加轨道回弹。Galaxy 组件本身默认动画开启，本页也**默认开启动效**。只用 transform/opacity；不用 OS 自动降级；输入、焦点、布局和业务逻辑不变。参数、选型与实测见「动效说明.txt」；许可见「第三方许可.txt」。
+- 页切换动效（Round 7）：`snapshotPage()` 克隆旧视图为 `.page-ghost`（去 ID、inert、aria-hidden、pointer-events none），新视图渲染后 rAF 启动 260ms 淡出/上下位移；新内容反向错峰进场；home 返回为 `is-back`，其他为 `is-forward`；关闭動效或首次载入时不做 ghost。導覽 active 底线 scaleX 滑动；示例勾旋转弹入、icon 微动、上传完成勾号描画、结果/守护图标弹入、Switch 回弹、返回/语音/目录/下载图标 hover 微动。全部受 `html.motion-off` 一键关闭。
+- 品牌標誌（Round 7）：页首红色「香」印换成原创「香江明珠」——深松绿圆角底、暖金珍珠 + 光环、香江海浪；不用 emoji、不用现成品牌/图库 logo、不用盾牌/锁头/机器人；header inline SVG，无外部图片。资产：`brand/logo-mark.svg`（向量）、`brand/logo-mark.png`（512 透明）、`brand/logo-mark-preview.png`、`brand/lockup-preview.png`、`brand/README.txt`（原创、可商用、无第三方商标；非注册意见）；字标仍为 ZFXJ Sans（OFL）。
+- 上传动效：按参考视频复刻「文件图标落入 → 拖近提示放開 → 檔名/百分比/進度 → 100% 綠色已讀取 → 顯示結果」；是**本機讀取/檢查**，不是雲端上載；頁面載入有圖示落入與提示脈衝，另設「用虛構示範文件試一次」跑真檢查。影片底部代碼是 StatCard（framer-motion/lucide）示例，與上傳按鈕無關；未抄用、未加入假統計卡。
+- 文件檢查：首頁拖放/選擇 PDF、DOCX、TXT、MD、CSV、JSON（≤5MB、約 20,000 字）；`document_scan.py` 抽取文字後按 1,800 字分段呼叫同一 `/check` 規則，取最高風險段落；caution 保留 A 原判；回應不含原文/證據/連結；不存檔、不寫 log、不外部連線；掃描圖片 PDF 與截圖 OCR 限制明示。**PDF 最多檢查前 40 頁**；`document` 新增 `pages_scanned`、`pages_skipped`、`page_truncated`、`failed_pages`、`partial`、`notices`（保留 `pages`）；超頁、超 20,000 字、頁面抽取失敗各自標記；結果卡上方顯示「文件未全部檢查」警示（未檢查頁／字 + 「以下結果只代表已檢查部分；未檢查部分未知」），文件標頭顯示「已讀 X/Y 頁」；高風險仍保留警告；恰好 40 頁不誤報（D 驗收復測 #2，2026-12-30）。測試涵蓋 TXT caution、長文件分段、DOCX、PDF、壞輸入，以及 40／41 頁、風險在第 40／41 頁、超字數、坏輸入；fixture `tests/fixtures/risk_page.pdf` 為原創虛構單頁。
+- 防騙指南與懸停目錄：新增 `guide-template` 8 節內容與「防騙指南」導覽/頁腳入口；桌面右側 `hover-toc` 懸停/聚焦展開、點擊/鍵盤可用，手機靜態展開；IntersectionObserver 標示目前章節；Esc/點擊外部收起；目錄只作導覽、不開連結。
+- 動效開關（Round 7，取代舊 reduced opt-in）：頂部「動效」Switch 預設開啟（`aria-checked=true`），存 `zfxj-motion`；關閉加 `html.motion-off`，CSS 一鍵停用過渡/動畫/波紋/頁面切換；開啟恢復並重播入場與提示。head 腳本向 Motion 回報 no-preference、CSS 不再用 `prefers-reduced-motion` 自動關閉（按用戶要求「默認就是要開啟動效」）；說明框與文件明示以頁内開關為準，如需減少動態可手動關閉。舊 `zfxj-force-motion`、`motion-note`、`html:not(.force-motion)` 已移除。
+- 家人守護卡：结果页「查看檢查詳情」下方展示完整预览与下载按钮；仅风险提示、下一步、热线 18222；不含原文、个人资料、来源链接、证据/工具/限制；演示模式有标示；用户自行下载、不自动发送；`zfxj_guardian_card.txt`；预览与下载字节一致；caution 用核实步骤并保留 A 原判；正常结果不写「安全」。浏览器实测无原文/URL/证据，18222 一次，320/390 无溢出。
+
+测试
+- 本机 Chrome / Edge 实测通过：四个示例（高度可疑、转账前核实、暂未发现明显风险、需要进一步核实）、自填文本、空白输入、加载、取消、服务器失败、深色、结果页深色、守护人空态/提示态/清除、说明框开关/Esc/焦点返回、初始 Tab 顺序、390/320/760/1280 视口；页面无外部请求。
+- Round 7 实测：`motion-toggle` 默认 `aria-checked=true`、无 `motion-off`；关闭后 `motion-off`、`zfxj-motion=off`、过渡 `.001ms`、字号按钮无回弹、页切换无 ghost；重开恢复；home→guide ghost `is-forward`（opacity≈0.23 时已上移 9px），约 300ms 移除；guide→home `is-back`；主题/動效开关 `switch-bounce` 峰值约 1.10；示例勾 `sample-check-in`；结果图标 Motion 弹入；OS reduce 默认仍开启、字号回弹 1.143、可手动关闭；320/390 无横向溢出；无 console/pageerror、无外部请求；新 logo 可见且无 `<img>` 请求。
+- 文件扫描/指南实测：虚構示範文件 68 字（TXT）→ 高度可疑、文件標記、守護提示與守護卡；中文 PDF 53 字 → 高度可疑；英文 PDF 90 字 → 暫未發現明顯風險；拖放 TXT 21 字 → 需要核實；`.exe` 被拒；`.docx` 與 PDF 經 server tests；防騙指南 8 節、目錄 hover/click、目前章節、Esc/外部點擊收起、手機目錄展開；320/390 無橫向溢出；無 console/pageerror、無外部請求。
+- 家人守護卡实测：高风险 608 B、caution 841 B、正常 525 B；高风险/正常/ caution 三态下载成功，文件名 `zfxj_guardian_card.txt`；预览与下载一致；无原文片段/URL/证据；18222 只出现一次；无自动请求；无 console/pageerror；Edge 159 同样通过；320/390 无横向溢出。
+- 动效实测：首页/结果/守护人入场帧序列（y 11px→0、opacity 0→1，420ms，65ms 错峰）；选中片「標準→大」X 约 4→20→42→59→69→68→64px（约 +5px 过冲后回收），宽 52→44px；字号回弹峰值约 1.143、上提约 2.2px、500ms 后 transform none；浅色/深色按钮波纹 z-index 0 可见、520ms 后节点清除；键盘 Enter 触发滑动+回弹且无波纹；上传示範帧：80ms 13%、180ms 24%、350ms 41%、650ms 59%、900ms 100%（已讀取）、約 1.4s 後結果；拖放時 class 轉 is-dragging、文案變「放開即可讀取文件」；页切换 ghost 可见/移除/方向；开关回弹 1.10；勾号弹入；结果图标弹入；動效关闭后无动画但功能正常；OS reduce 下默认仍开；無 console/pageerror。
+- 自动化测试：tests/test_local_stack.py（标准库为主；PDF 测试用可选 pypdf，未安装时 Skip）共 21 项：20 通过、1 项因 B 的 url_check 简体摘要已知缺口而 Skip。覆盖：本地服务器绑定、CSP/安全头、Host/Origin/Content-Type、错误路径/方法、坏大小/坏 JSON/空值/2000/2001 字、四等级契约、is_mock/voice_text、caution、XSS/个人资料不回显、Unicode/重复请求、前端自包含/本地请求/演示披露/语音/隐私/字号记忆、Motion 内联/默认开启/動效开关/页切换/勾号/AIVIIID 契约、家人守護卡安全/下载契约、文件上傳/指南/目錄/動作提示/「文件未全部檢查」契约、scan-document（TXT caution/無原文、長文件分段、DOCX、PDF 40/41 頁、風險在第 40/41 頁、超 20,000 字、壞輸入）、启动入口。运行：python -X utf8 -B tests/test_local_stack.py -v，或双击「运行测试.cmd」。
+- 已知未通过/缺口：A mock 的親友換號借錢低报（P0）；B 的 tools/url_check.py 与 official_lookup.py 摘要仍有简体；队内 5/19 回归证据预期差异由 B/D 对齐；2000 字首尾空白口径由 D 确认；Demo 未录；本地缺 UNKNOWN 示例按钮；HTTP 方法/慢请求等低优先硬化为后续项。详见 功能检查与测试报告.txt。
+- 字号：根字号桌面标准/大/特大 = 19/22/25px，手机 = 18/21/24px；390 三档与 320 特大无横向溢出；390/320 结果页、守护人页、说明框及 390 空态特大无横向溢出；刷新后字号与深色均保持；按钮 aria-pressed / Switch aria-checked 与隐藏状态区同步。
+- 键盘：Tab 可到三档字号、深色与動效 Switch、文件方框、示範文件、輸入框；Space/Enter 可切字号、深色、動效、選擇文件；防騙指南的目錄可 Tab 聚焦、Enter 展開、Esc 收起；焦点可见；首页初始 Tab 顺序为导航 → 三檔字號 → 深色 → 動效 → 文件方框 → 示範文件 → 輸入框 → 清除 → 開始檢查。
+- 触控目标：首页、结果页、守护人空态/提示态、说明框、防騙指南/目錄的可见控件最小 44px；主检查按钮 60px；文件方框 76px；守護卡下載 54px（320 特大 60px）。
+- 字体：document.fonts 显示 ZFXJ Sans 已加载；静态与后端动态字符均已覆盖；未发现缺字方框；用户自填的页面之外字符会回退到系统字体。
+- Impeccable detector 4.13.22：app/index.html exit 0、0 findings；桌面/手机 URL 仅 1 条 `bounce-easing` advisory（exit 0），来源是用户明确要求的弹动曲线，属于知情保留；Round 7 复跑仍 0 warning；`monotonous-spacing` 在 Round 6 已修。
+- Taste Skill 2.6：`look.mjs --kind dashboard --full` 跑 1440/390/1024/768/320 五宽度，约 12s，Round 7 复跑返回 "No findings in these samples"；人工按 dashboard 口径复核任务先行、答案配证据、成组标签、不造成功/命令、不加装饰和卡片三连。新 Logo 为深绿/暖金、非 AI 蓝紫；動效开关与页面切换未引入滚动/视差/假状态。
+- 页面高度：首页 1280×1266（特大 1280×1434，深色 1280×1266）；高风险结果 1280×1732（深色 1280×1732）；正常结果 1280×1661；防騙指南 1280×3841；手机首页 390×1445（特大 390×1745）；手机高风险结果 390×2095；320 特大高风险 320×3297；守护人页 900px 视口下页脚锚底。
+- 预览图 13 张（全部为 Round 7 重拍，含新 logo 与動效开关；防騙指南目录展开）；品牌资产另见 `brand/`；Taste×Impeccable 完整记录见 `Taste×Impeccable自检记录.txt`；18 点逐项检查见 去AI味18点对照.txt；25 条与专项见 设计规范对照.txt；改版理由与预览见 改版说明.txt。
+
+
+
+

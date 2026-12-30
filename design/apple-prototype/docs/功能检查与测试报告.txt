@@ -1,0 +1,129 @@
+智赋香江 · 全链路功能检查与测试报告
+2026-12-29 ｜ 对象：第三版本地静态演示 + 队内 e91bf5b 主线 ｜ 目标人群：香港长者
+
+**Round 2 更新（2026-12-29，C 模块）**：队内 C 已补窄的「轉帳前請先核實」安全網（保留 A 原判、不新增風險等級、不觸發守護人）與「家人守護卡」可下載（只含風險提示／下一步／熱線，不含原文、個人資料、來源連結或證據）；C 測試 18/18，指定測試合計 72 項（帶 `-X utf8` 71 pass + 1 A CLI 環境 error，去掉後 72/72）；PR #21 已更新至 `e6075dc`，待 D review。P0 的**隊內 UI 缺口已緩解，A 的根因仍未修**；D 的 TEST_REPORT／狀態／提案截圖仍未更新。详见 `C模块round2推进与后续待办.txt`。
+
+**Round 3 更新（2026-12-29 晚，C 模块）**：全仓库姓名统一为「毛楚涵」；9 个文本文件、3 个提案 PPTX 与 3 个 PDF 已更正/重生成；新增 C 一页 PPT 素材与个人职责 PDF（`deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf`）；commit `06d865c` / `141a10e`。C 18/18、D 5/8/7 复测通过；Demo、真机/读屏/长者测试仍未开始。
+
+**Round 4 更新（2026-12-29 晚，第三版动效）**：内联 Motion 12.23.26（MIT）；新增按压波纹、错峰进入、Cksunandh / Uiverse Galaxy Toggle Switch 改装的字号选中片滑动与明显回弹（0.88→1.12→1，峰值约 1.14，500ms；上一版 5% 太轻）；reduced-motion 下只保留短淡入，无位移/弹动/波纹。本地黑盒测试 21 项（20 通过、1 Skip）；浏览器帧序列/深色/键盘/390px 实测通过；HTML 约 513KB；`动效说明.txt` 记录选型与参数。设计档案同步到 PR #22（design/apple-prototype）。
+
+**Round 5 更新（2026-12-29 深夜，Taste Skill × Impeccable 自检 + 家人守護卡）**：下载 Taste Skill 2.6（`design-taste-frontend`，Leonxlnx/taste-skill，MIT）并运行 `look.mjs --kind dashboard --full`（1440/390/1024/768/320），返回 "No findings in these samples"；结合 Impeccable 复核，最大缺口是静态版没有家人守護卡（C 主线已有）。本轮已补：预览 + 用户下载，只含风险提示/下一步/热线，不含原文、个人资料、来源链接、证据/工具/限制；caution 保留 A 原判；下载不自动发送；测试 21 项（20 通过、1 Skip）；浏览器实测下载 608/841/525 B，无原文/URL/证据，18222 一次；320/390 无溢出；无外部请求。记录见 `Taste×Impeccable自检记录.txt`。
+
+**Round 6 更新（2026-12-29 深夜，上传动效复刻 + 文件防騙 + 防騙指南/懸停目錄）**：按用户提供的 592×1280 影片（11.7s）复刻「拖放/上傳」流程；新增文件防詐騙掃描（PDF/DOCX/TXT/MD/CSV/JSON，≤5MB、约 20,000 字，1,800 字分段、最高风险段落；本机处理、不存原文）；新增「防騙指南」8 節與桌面懸停/手機展開目錄；首頁載入有文件圖示落入與提示脈衝，並有「用虛構示範文件試一次」真檢查流程；修掉 reduced-motion 提示在正常頁顯示的 CSS bug、`guide` id 重名、320px 導覽溢出、Impeccable `monotonous-spacing` warning。測試 21 項（20 通過、1 Skip）；Chrome/Edge、320/390、PDF 中文/英文、拖放、目錄、reduced-motion opt-in 實測通過；Taste 最新 `look.mjs --kind dashboard --full` 五寬度 No findings；Impeccable 僅餘用戶要求的 `bounce-easing` advisory。详见 `Taste×Impeccable自检记录.txt` 与 `动效说明.txt`。
+
+**Round 7 更新（2026-12-29 深夜，默认开启动效 + 動效开关 + 頁面切換 + 更多同類動效 + 新 Logo）**：按用户要求，動效改为**預設開啟**，頂部新增「動效」Switch 可隨時關閉／開啟並記住（`zfxj-motion`）；系統 reduce 不再自動關閉（head 明確向 Motion 報告 no-preference；幫助與文檔說明取捨）。新增頁面切換動效（舊頁快照 260ms 淡出／上下位移 + 新頁反向錯峰進場；返回 `is-back`）；同類動效擴展：導覽底線滑動、Galaxy/AIVIIID 勾號彈入、Switch 軌道回彈、上傳完成勾號描畫、結果／守護／空態圖示彈入、icon hover 微動。頁首 Logo 換成原創「香江明珠」（深松綠＋暖金珍珠＋海浪；非 emoji／非現成品牌；`brand/` 向量、PNG、lockup、README；原創可商用）。測試 21 項（20 通過、1 Skip）；Chrome/Edge、320/390、頁切換、開關關閉／重開、OS reduce、示例勾、開關回彈、結果圖標均實測通過；Taste 五寬度 No findings；Impeccable 文件 0 findings、URL 僅 bounce advisory（用戶要求）。舊的「系統已停用動效 · 按此播放」與 `zfxj-force-motion` 已取消；詳見 `動效說明.txt` 第八節。
+
+**Round 8 更新（2026-12-30，D 验收复测两项）**：① PR #21 caution 语音与画面不一致 → C `ui/texts.py` 加 `CAUTION_VOICE`，`formats.voice_text(caution=True)`、`render._voice(caution=caution)` 同步；A 原判保留、不触发守护人；C 18/18；PR #21 head `4823cf3`（后 `f5cf6bc` 更新 C 材料）。② 静态版 PDF 只读前 40 页但未提示剩余页 → `_extract_pdf` 记录总页／已处理页／失败页；`scan_document` 新增 `pages_scanned`、`pages_skipped`、`page_truncated`、`failed_pages`、`partial`、`notices`；结果卡上方新增「文件未全部檢查」琥珀警示（未检查页/字 + 只代表已读部分）；文档标头加「已讀 X/Y 頁」；恰好 40 页不误报；高风险仍保留；超 20,000 字同样警示。回归置于现有 PDF 用例：40 页风险在第 40 页、41 页风险在第 40/41 页、超 20,000 字；静态测试仍 21 项（20 通过、1 Skip）；本机 Chrome 复测四种情况 + 40 页无警示，无 console error。详见 `改版说明.txt` 第 16 项。
+
+一、结论（先看这 5 条）
+1. 本地静态版从前端到后端已跑通；共同后端文件（agent/ui/tools/data/privacy/schemas 共 19 个）与队内主线完全一致；差异只在入口（本地 index.html + serve.py；队内 Streamlit app.py + ui/render.py）。
+2. 本轮修复：演示模式结果页可见、语音改用 A 的 voice_text、帮助补隐私覆盖、本地 caution 误报收窄、CHECK/UNKNOWN 文案对齐队内、错误恢复聚焦输入框、守护时间标签改成「上次高風險檢查」；并新增 21 项本地黑盒测试。
+3. **最严重缺口（P0，Round 2 后状态）**：「換號／急用錢／轉帳／唔好打」親友借錢话术，A 的 mock 仍判 NO_OBVIOUS_RISK、guardian=false；本地静态 UI 靠客户端 caution 显示「轉帳前請先核實」；队内 C 在本轮（PR #21 e6075dc）也加了同一窄 caution，保留 A 原判、不觸發守護人。**根因仍在 A**；C 的 caution 只能作安全网，不能取代 A 的規則修正。
+4. 队内主线仍有 B 的 url_check / official_lookup 简体、B/D 5 条证据预期、D 报告／狀態／提案截图未更新、Demo 未录；C 的 PR #21（e6075dc）待 D review。
+5. 战略缺口：最像成品的 Apple 式前端是独立本地评审稿，不在队内主线。若最终 Demo/提交不用它，UX 优势不会自动变成成绩；是否接入/双轨需你拍板。
+
+二、系统地图与后端对齐
+- 本地静态版：app/index.html → app/serve.py → app/agent（orchestrator/mock/provider）→ privacy/schemas → tools/url_check、scam_db、official_lookup → data。
+- 队内主线：app.py → ui/render.py（Streamlit）→ ui/backend.py → agent → tools/data；另有测试与 deliverables。
+- 对齐：agent 5、tools 4、data 4、privacy.py、schemas.py 与队内 e91bf5b 完全一致；ui 共有的 formats.py / mock_data.py / texts.py 在 round 2 前一致；round 2 后队内 C 的 formats.py / render.py / texts.py 新增了 caution 与家人守護卡；本地静态版原只有 caution，**本轮已按同一安全规则补家人守護卡**（仅风险提示/下一步/热线，无原文、个人资料、链接或证据；用户自行下载，不自动发送）；本地没有 render.py 对应物。
+- 本地 /check 强制 mock，并 fail-closed（is_mock 非 true 则 503）；队内可切真实 provider。本地返回适配字段 level/summary/is_mock/voice_text/tools/evidence/actions/limits/guardian；队内使用 A 九字段原名。
+- 本地语音用浏览器 speechSynthesis + localService 粤语声；队内用 voice/tts.py（可选 edge-tts，可能联网）。
+- 本地静态前端未使用 ui/mock_data；示例写在 index.html 的 SAMPLE_TEXTS。
+
+三、测试设计
+A 启动/打包：启动脚本、serve.py --test、只绑 127.0.0.1、字体内嵌、目录齐全、无外部请求。
+B HTTP/安全：GET/POST、错误路径、Host/Origin/Content-Type、CSP/no-store/nosniff、无 CORS、Content-Length、坏 JSON、空/空白/非字符串/缺字段/2000/2001/Unicode、非法 UTF-8、XSS/PII 不回显、重复/并发、慢请求、503。
+C 前端状态：Tab 顺序、三档字号、深色、刷新记忆、四示例、自填 unknown、空白校验、加载/取消、失败恢复聚焦、结果返回、再检查、守护提示/空态/清除、帮助、TTS 回退、演示提示、caution 真/假阳性。
+D 可达性/视觉：390/320/760/1280、特大字、控件 ≥44、键盘、焦点、对比度、状态不只靠颜色、无外部资源、无 Emoji/渐变/假数字。
+E 后端/数据：四等级、工具状态、证据、limits、guardian、is_mock、voice_text、caution 边界、PII 脱敏、B 文案语言、回归 19 行。
+F 队内主线：A/B/C 单测、D 首页/预检/联调、run_regression、PR、Demo/提交。
+G 未覆盖/建议补测：Safari/iOS、真实读屏、1–2 位长者任务测试；真实 provider；外部 TTS 网络；HTTP 503/慢请求；>32KB body；localStorage 禁用；恶意后端 XSS；并发压力；正式录音对时。
+
+四、实际执行结果
+
+4.1 本地自动化（本轮新增）
+- tests/test_local_stack.py（标准库为主；PDF 测试用可选 pypdf，未安装时 Skip）21 项：**20 通过，1 项 Skip**（B url_check 简体，已知缺口）。
+- 运行：python -X utf8 -B tests/test_local_stack.py -v，或双击「运行测试.cmd」。
+- 覆盖：服务器绑定/HTML/CSP/安全头、Host/Origin/类型、错误路径/方法、空/坏 JSON/2000/2001、四等级契约、is_mock/voice_text、caution、XSS/PII、Unicode/重复、前端自包含/无外链/演示/语音/隐私/字号记忆、Motion 内联/默认开启/動效开关/页切换/勾号/AIVIIID 契约、家人守護卡安全/下载契约、文件上传/指南/目录/动作提示/「文件未全部检查」契约、`/scan-document`（TXT caution/无原文、长文件分段、DOCX、PDF 40/41 页、风险在 40/41 页、超 20,000 字、坏输入）、启动入口。
+- 动效专项（浏览器）：首页/结果/守护人错峰帧序列；Cksunandh 风格选中片「標準→大」X 约 4→20→42→59→69→68→64px（约 +5px 过冲后回收）、宽 52→44px；字号回弹 0.88→1.12→1（峰值约 1.143、上提约 2.2px、500ms 后清除 transform）；浅色/深色按钮波纹可见且 520ms 后清除；键盘 Enter 触发滑动+回弹且不产生波纹；上传示范帧 80ms 13%、180ms 24%、350ms 41%、650ms 59%、900ms 100%、约 1.4s 出结果；拖放时 `is-dragging` 与「放開即可讀取文件」；Round 7：motion 默认 checked、关闭后 `motion-off`/无回弹/无 ghost、重开恢复；页面切 ghost 可见/反向/移除；开关回弹 1.10；示例勾弹入；结果图标弹入；OS reduce 默认仍开启、回弹 1.143；Round 8：41 页风险在第 41 → 「暫未發現明顯風險」+ 顶部警示；风险在第 40 → 「高度可疑」+ 警示；恰好 40 → 「高度可疑」无警示；超 20,000 字 → 警示 +「只代表已检查部分」；无 console/pageerror；无外部请求。
+- 空白 body → 413；错误 Host/Origin/Content-Type/路径 → 403；空/空白/非字符串/超长 → 400；均无 5xx；坏文件/坏 base64 → 400，文件超 5MB → 413。
+
+4.2 浏览器（Chrome 159 无头 + Edge 159 复测）
+- 已通过：字体加载、三档字号与刷新记忆、深色与记忆、初始 Tab（导航→三档→Switch→文件方框→示範文件→输入框）、四示例、自填、空白、加载/取消、失败恢复、结果返回/再检查、守护提示/空态/清除、帮助开关/Esc/焦点返回、390/320/760/1280 无横向溢出、结果/守护/说明框/空态特大字、所有可见控件 ≥44px、键盘 Space 切换字号与深色、焦点可见。
+- 文件上传/指南：示范 68 字 → 高度可疑 + 文件标记 + 守護提示/卡；中文 PDF 53 字 → 高度可疑；英文 PDF 90 字 → 正常；拖放 TXT 21 字 → 需要核實；`.exe` 被拒；指南 8 節、標題/內容/目錄 hover、點擊跳轉與 active、Esc/外部點擊收起、手機目錄展開；320 大特字導覽換行且 `scrollWidth=320`；無 pageerror。
+- 家人守護卡：高风险/正常/caution 三态预览与下载一致；文件名 `zfxj_guardian_card.txt`；608/841/525 B；无原文片段、无 URL、无证据/工具/限制；18222 只出现一次；caution 有「系統原本判斷：暫未發現明顯風險」；正常不写「安全」；无自动网络请求；预览/下载按钮 54px（320 特大 60px）；320/390 无横向溢出；下载状态 `aria-live` 显示「已開始下載」。
+- 演示模式：结果页显示「演示模式 · 以下為模擬結果」（role=note），深色下可见；is_mock 现在从后端返回，不再只藏在折叠限制。
+- 语音：高风险管理结果显示 A 的 voice_text「呢個訊息好可疑，唔好撳連結，唔好過數。」；caution 用固定「先唔好過數，用原本嘅電話號碼搵返屋企人。」；无粤语声音时回退文字。TTS 只选 localService，无外部请求。
+- 隐私/安全：localStorage 只有 zfxj-text-size / zfxj-theme / zfxj-motion（Round 7；不再有 zfxj-force-motion）；无外部 a[href]/img/新 logo 图片请求；XSS 尝试（<img onerror>）无 img、window.__xss=null；原值不在响应；文件扫描不回传原文；无 pageerror；取消保留输入。
+- 页面高度：首页 1280×1266（特大 1434，深色 1266）；高风险 1280×1732（深色 1280×1732）；正常 1280×1661；防騙指南 1280×3841；手机首页 390×1445（特大 1689）；手机高风险 390×2095；320 特大高风险 320×3297；守护页 900 视口锚底。结果页增量来自家人守護卡预览与下载；首页/指南增量来自文件上传与 8 節指南内容，不是装饰。
+- 动效（Round 7）：默认开启 + 顶部「動效」开关；页面切换旧页 ghost 260ms + 新页反向错峰；圆角/字號選中片/字號回彈/上傳示範/示例勾/開關回彈/勾號描畫/圖示彈入/icon hover/導覽底線；OS reduce 不自動關，可手動關；關閉後無 ghost/回彈/波紋、功能正常；不影響輸入、焦點、字號記憶與 44px 觸控（詳見 動效說明.txt 第八節）。
+- Edge 159 复测：Motion 正常；特大回弹峰值约 1.128；选中片滑动与刷新保持正常；上传示範（33%→完成→高度可疑）、目录 hover、守護卡下载/预览、320/390 无溢出；无 console/pageerror。
+- Taste Skill 2.6 `look.mjs --kind dashboard --full`（1440/390/1024/768/320）最新（Round 7）复跑返回 "No findings in these samples"；见 `Taste×Impeccable自检记录.txt`。
+- 页面无外部请求；Impeccable 检测器文件 0 findings；桌面/手机 URL 仅 1 条 `bounce-easing` advisory（用户明确要求弹动，知情保留；`monotonous-spacing` warning 已修掉，0 warning）。
+- 品牌：页首新「香江明珠」原創標誌；inline SVG；`brand/` 向量/PNG/lockup/README；無 emoji、無現成品牌、無圖片請求；320/390 無溢出；logo 36px（手机）44px（桌面）；README 說明原創可商用（非註冊商標意見）。
+- 文件上限（Round 8）：41 页 PDF 风险在第 41 页 → 只显示已读部分（NO_OBVIOUS_RISK）+ 顶部「文件未全部檢查」+「第 41 頁未檢查」+「只代表已檢查部分」；风险在第 40 页 → HIGH 仍保留 + 警示；恰好 40 页 → HIGH 且无警示；超过 20,000 字（1 页）→ 警示 +「前 20,000 字」；警示位于 `result-card` 之前；`document` 字段含 `pages_scanned=40`、`pages_skipped=1`、`page_truncated=true`、`partial=true`、`notices`；无 console error。
+
+4.3 队内主线（Round 2，2026-12-29 复跑）
+- 72 个指定测试：C 18/18；D smoke 5/5；D preflight 8/8；check_agent_ui 7/7；B 18/18；A 16 项中 1 项 CLI stdout 捕获 error（带 -X utf8 时；去掉 -X utf8 后 16/16；直接 `python -m agent.cli --sample` 正常）。总：带 -X utf8 为 71 pass + 1 error，去掉后 72/72。
+- 直接运行 `python tests/test_agent.py` 会 ModuleNotFoundError；按文档用 `-m unittest discover -s tests -p test_agent.py`。这是测试启动方式，不是业务失败。
+- run_regression：5/19 差异；风险等级 19/19 一致；差异均 expected_evidence_types（T-CHECK-002 缺 scam_db；T-NORM-001/002/004/005 缺 scam_db、url_check）。B/D 对齐，未改 B 数据。
+- PR #19/#15/#20 已合并；C PR #21（`e6075dc`）open、CLEAN，已请求 tristanluo224 review，待 D；无 CI。demo_offline.py 未跑；Demo 未录；TEST_REPORT/提案/提交清单待 D。
+- D 文档仍滞后：TEST_REPORT 写 C 10/10、主线 ec52071、旧测试数字；00_PROJECT_STATUS 与 root README 仍停 ec52071；D 必须更新后才能提交。
+
+五、审计发现与处理
+
+P0｜親友換號借錢被低报（Round 2：C 已加安全网；A 根因未修）
+- 输入：「【虛構】媽，我換咗電話，急住用錢，請立即轉帳畀我，唔好打嚟。」
+- 后端：NO_OBVIOUS_RISK；guardian=false；工具 status 未有足够高风险证据。
+- 本地静态：客户端 isCautionMessage 命中 → 「轉帳前請先核實」；注明后端原判；不触发守护提示。
+- 队内 C（Round 2）：`caution_should_show` 命中 → 结果最上方「轉帳前請先核實」；下方保留 A 原判「暫未發現明顯風險」；不新增风险等级、不触发守护人；测试覆盖「唔急」「換領會員證」误报。截图 `ui/screenshots/mock_caution.png`。
+- 原因：A 的 mock 高中风险线索未覆盖「換號＋急用錢＋轉帳＋唔好打」组合；不是 C 的后端问题。
+- 建议：A 在 risk rules 增加该类组合（或 B 案例命中）；补 test_agent/test_ui；C 保留 narrowed caution 作二审。不要仅靠前端美化掩盖。C 的 caution 仍未解决 A/CLI/其他调用方的低报。
+
+P1｜本地 caution 误报（已修）
+- 原正则 `換|急` 使「長者中心提醒：換領會員證，切勿轉帳給陌生人」及「我聽日轉帳畀你，唔急」误判。
+- 现 isCautionMessage 要求：转账词 +（换号码短语 或 不含否定的紧急词）；「唔急」「換領」不命中；「換咗電話、急住用錢、立即轉帳、唔好打」仍命中。浏览器测试通过；固定文案与 API 测试覆盖。
+
+P1｜B 工具简体（未修，B）
+- url_check.py：文本中未检测到 / 共检测到…请勿直接点击 / 暂未命中…；official_lookup.py：仅核对本地已登记官方来源表…未在本地官方来源表中找到…请通过独立官方渠道核实。
+- 本地高风险详情实际可见；队内 TEST_REPORT 已记。C 不自行改 B 文本。
+
+P2｜本地结果文案与队内不一致（已修）
+- 响应 summary 仍未被前端直接使用，但 CHECK/UNKNOWN 的标题/行动句已对齐队内 RISK_COPY：CHECK「需要核實 / 官方電話查詢」；UNKNOWN「暫時無法判斷 / 請先暫停操作，找可信任的人幫忙核實」。HIGH/NORMAL 本已一致；caution 为本地补充。
+- 仍建议未来让前端消费 A 的 summary，避免硬编码漂移。
+
+P2｜后端错误/取消后未聚焦输入框（已修）
+- goHome(true) 恢复输入后现在会 focus 输入框；失败/取消/Tab 回退都聚焦；空输入校验原本已聚焦。浏览器与代码检查。
+
+P2｜守护时间标签易误读（已修）
+- 「最近一次檢查」实际是上次高风险时间，即使之后做过正常检查；改为「上次高風險檢查」。
+
+P2｜本地示例集与队内不同（未改，报告）
+- 本地 4 示例：high / 親友借錢(caution) / 活動通知(normal) / 陌生通知(check)；队内：high / check / normal / unknown。
+- 本地无 UNKNOWN 按钮（手填「【通知】詳情請聯絡我們。」可出）；缺 team 的「陌生帳戶通知」check 示例，但「陌生通知」为 check。若用于对齐队内验收，建议统一示例或增加 unknown；本轮保留 caution 示例以便演示安全网。
+
+P2｜HTTP/边界（未修，低优先）
+- HEAD/OPTIONS/PUT 返回 501 HTML，无统一安全头/405/Allow；可用但不够整齐。
+- 空 body → 413、超长 → 400、错误 Origin/Type → 403；body 空错误，前端拿不到「訊息太長」等可读信息；2001 只能绕过 maxlength 触发。
+- 慢请求：声明 100 字节只发 10 字节，约 11.6s 静默断开（无 408）；服务存活，但这是 12s socket timeout；无日志。
+- localhost Host 会被 404（只接受 127.0.0.1:port）；启动打印正确地址；可接受。
+- 畸形 URL（如 https://<img...>.example）会让 lookup_official 假 failed；无 URL 时 url_check 备注「本地清單未匹配」与「未檢測到網址」不一致；「最近一次檢查」已修。 
+- Server: BaseHTTP/0.6 Python/3.12.10 泄露运行时版本；低。
+- 以上不阻断主流程，列作后续 hardening。
+
+已修复汇总
+演示模式可见（is_mock + 结果页提示）；语音用 A voice_text；隐私覆盖说明；本地 caution 误报收窄；CHECK/UNKNOWN 文案对齐；失败/取消聚焦；守护时间标签；新增 21 项本地测试与运行脚本。
+
+六、建议补测/下一步
+1. 先定前端路线：本地 Apple 式前端只作 demo/提案，还是迁移进队内主线？若不用它，设计优势对评委不可见；迁移涉及架构/验收冻结，需 D/团队同意，不建议无声替换。
+2. A 补 P0 风险规则；B 修 url_check/official_lookup 简体；B/D 对齐 5 条；D 更新报告/状态/提案/截图/提交清单；C/D 录 Demo 并对 31 条字幕；详见 `C模块round2推进与后续待办.txt`（不含 Demo 的清单）。
+3. 新功能优先做「守護交接卡」；详见 前端突围巧思.txt（另有「一步一步做」「可疑點放大鏡」「聽下一步」）。
+4. 补测：真实手机/Safari、读屏、长者任务测试；503/慢请求；32KB body；localStorage 禁用；真实 provider；恶意后端 XSS；并发。
+5. 不要外推：68 个指定测试与本地 HTTP/UI 测试只证明工程路径；不代表真实诈骗识别率或真实防骗效果。
+
+七、文件
+- 自动化测试：tests/test_local_stack.py、运行测试.cmd
+- 设计/说明：改版说明.txt、设计规范对照.txt、去AI味18点对照.txt、组件来源与测试.txt、使用说明.txt、先读我.txt
+- 前端突围建议：前端突围巧思.txt
+- 本报告：功能检查与测试报告.txt
+

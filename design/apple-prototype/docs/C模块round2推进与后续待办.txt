@@ -1,0 +1,83 @@
+C 模块 round 2 推进与后续待办（不含 Demo）
+2026-12-29 ｜ 对象：队内 C（长者互动与语音）＋本地第三版静态评审稿 ｜ 分支：feature/3-handoff-cleanup
+
+**追加更新（2026-12-29 晚）**：C 一页 PPT 素材、全文件姓名统一（毛楚涵）、个人职责 PDF 已完成；PR #21 新增 commit `06d865c`、`141a10e`、`6d6886b`、`b36acb9`（已 push；个人 PDF 见 `deliverables/毛楚涵-C模块职责与完成情况-2026-12-29.pdf` 与 Downloads）。Demo 录制/剪辑、真机/读屏/长者测试仍未开始，已在新增 PDF 中打叉。
+
+**追加更新 2（动效与设计档案）**：第三版新增 Motion 12.23.26（MIT，内联）与 Cksunandh / Uiverse Galaxy Toggle Switch（MIT）改装动效：按压波纹、错峰进入、字号选中片滑动（0.45s back-out）、字号按钮明显回弹（0.88→1.12→1，500ms，峰值约 1.14；上一版 5% 太轻）；`prefers-reduced-motion` 下无位移/弹动/波纹；本地测试 21 项（20 通过、1 Skip）；详见 `动效说明.txt`。Apple 式静态原型与全部设计/审查文档已上传为 GitHub `design/apple-prototype/`（PR #22，设计稿，非主线）；C 主线 PR #21 同步记录。
+
+一、Round check 结论
+1. PR #21 已从「C 收口交接」推进到 round 2：新增 commit e6075dc（轉帳 caution 安全网、家人守護卡、测试、截图、README）；PR 状态 OPEN / CLEAN，已请求 tristanluo224 review，尚无 review、无 CI。
+2. 测试：C 18/18；D 5/5 + 8/8 + 7/7；B 18/18；A 去掉 -X utf8 后 16/16（带 -X utf8 时 1 项 CLI stdout 捕获环境 error，直接 CLI 正常）；指定测试合计 72 项；run_regression 仍 5/19 证据预期差异（等级 19/19 一致）。
+3. 浏览器实测：C UI 高风险 / caution / 正常三态；caution 在 A 风险卡之前；家人守護卡下载成功（zfxj_guardian_card.txt，578 bytes；无原文）；390px 无横向溢出；无 pageerror。D 的 Streamlit AppTest 全过。
+4. 本地静态版：21 项黑盒测试（20 通过、1 项 B 文案已知缺口 Skip）；无回归。**新一轮已补家人守護卡**（下载/预览/无原文/不自动发送），与 C 主线在 caution、守护人、家人守護卡上对齐；静态版另有 Cksunandh 选中片与明显回弹动效。
+5. 文档滞后：D 的 deliverables/TEST_REPORT.md 仍写 C 10/10、主线 ec52071、旧测试数字；docs/00_PROJECT_STATUS.md 与 root README 的「当前进度」仍停在 ec52071；提案 v0.3 未含 round 2 截图/说明。这些不阻断 C，但提交前必须由 D 更新。
+6. 安全：P0 的 C UI 缺口已缓解（caution 保留 A 原判、不新增风险等级、不触发守护人）；**A 的 mock 根因仍未修**，A API/CLI 与其他调用方仍会低报。B 的 url_check/official_lookup 简体仍在（截图可见）。
+
+二、C 本轮实际推进（已提交/push）
+- 转帳 caution 安全网：只在 A 判 NO_OBVIOUS_RISK 且输入命中窄的「轉帳＋（換號或催促）」时显示；「唔急」「換領會員證」不誤报；A 原判仍显示在下方。
+- 家人守護卡：结果最下方可下载；只含风险提示（caution 时用核實提醒）、下一步与热线；不含原文、个人资料、来源链接、证据细节；演示模式有标示；由使用者下载/转交，不自动发送。源码由 A 九字段结果与介面规则衍生，不改 A JSON。
+- 测试 14 → 18：caution 窄规则/误报、A 原判保留与顺序、守護卡无原文/无链接/演示标示/下载按钮、摘要去重、家人卡热线只出现一次。
+- 截图：mock_high.png 1120×3086；mock_normal.png 1120×2660；新增 mock_caution.png 1120×3060。
+- 文档：ui/README.md、root README 的 C 截圖/round 2 说明；PR #21 title/body 更新。
+- 没有修改：A 风险规则/JSON、B 工具与数据、D 的 TEST_REPORT/提案、B 测试数据。
+
+三、后续还需要做什么（不含 Demo 录制/剪辑/字幕）
+按优先级：
+
+P0｜安全与口径（A/B/D）
+1. A：补「换号＋急用钱＋转账＋唔好打」组合风险规则与测试；目标是 A 至少 CHECK/HIGH（是否触发 guardian 由 A/D 决定）。C 的 caution 只是二审，不能替代。
+2. A：顺手修 Windows 下 test_agent.py 带 -X utf8 时 CLI stdout 捕获 error（测试环境/编码，不是业务断言）；或把团队命令统一为不含 -X utf8 的写法并记录。
+3. B：修 tools/url_check.py 与 tools/official_lookup.py 的简体摘要；B/D 对齐 5 条 expected_evidence_types（T-CHECK-002；T-NORM-001/002/004/005）并复跑 run_regression 至 0/19（不能靠虚构证据）。
+4. D：确认 2000 字首尾空白口径（A 原文长度 vs C strip；本地静态版发送前 trim），统一文案/测试。
+
+P1｜D 交付与 C 合并（不含 Demo）
+5. D：review PR #21（已请求）；确认是否合并；合并后主线为 C round 2。
+6. D：更新 deliverables/TEST_REPORT.md（C 18、总 72、A CLI 环境、regression 5/19、round 2 安全网与守護卡）、docs/00_PROJECT_STATUS.md、root README 当前进度。
+7. D：更新提案（至少 v0.4）与截图：加入 mock_caution.png / 家人守護卡；修正 C 测试数字、主线 hash/PR 状态；检查是否把「家人守護卡」写入创新点/方案说明。
+8. D：提交清单/资源与原创性/贡献/姓名/学生证明/报名信息核对；来源登记与案例逐条复核（B 负责来源，D 验收）；提交邮件与回执；仓库访问权限。
+9. C：若 D 更新提案，提供 mock_caution / 家人守護卡说明和数字；确认 PR #21 合并后的 C README 与主线一致。
+
+P1｜前端路线（你/D 决策，建议 12/30 前定）
+10. 本地 Apple 式静态版已作为设计档案上传 `design/apple-prototype/`（PR #22，非主线）；现已补家人守護卡，是否采用三条路：
+    A) 只作 Demo/提案视觉参考（C 主线继续 Streamlit；风险最低）；
+    B) 作为第二个可选演示入口/附录（需说明非主线、需 C/D 同意）；
+    C) 迁移进队内主线替代 Streamlit（最符合「更苹果」目标，但涉及 D 的测试/提案/验收冻结，风险最高，不建议截止前无声切换）。
+11. 若选 B/C：家人守護卡已移植到静态版并加测试（21 项）、320/390 截图与下载验证；后续只需同步协议文案与最终演示口径。动效已按 PR #22 同步。
+12. 本地静态版与新 C 主线的功能差异（静态版有 Cksunandh/Motion 动效与本地静态入口；C 主线仍是 Streamlit；两边都有 caution 与家人守護卡；静态版无真实家庭通知、无真实模型）要在最终说明中写清，避免评审误以为两套完全同一实现。
+
+P1｜可达性与验证（非 Demo）
+13. 真机/跨浏览器：iPhone Safari、Android Chrome、Edge；320px；读屏（VoiceOver/TalkBack/NVDA）走一遍 caution 与守護卡下载。
+14. 找 1–2 位长者（或代际测试者）用虚构资料完成：收到可疑短信 → 看结果 → 下载/交给家人；记录卡在哪一步；不要用真实个人资料。
+15. 真实 provider smoke（若决定用）：模型区域、价格、JSON 稳定性、隐私条款；外部 TTS 是否启用、联网提示；否则在提交中明确仅 Mock。
+16. CI/回归门禁（可选）：至少把 A/B/C/D 测试与 run_regression 变成一条命令；若来不及，在 TEST_REPORT 写清手工命令与结果。
+
+P2｜产品/工程卫生（有余力再做）
+17. A/B：工具无 URL 时 url_check 的「本地清單未匹配」与「未檢測到網址」不一致；畸形 URL 可能令 lookup_official 假 failed；A 的方法/慢请求/503 错误文案；本地静态版 HTTP 501 方法与安全头等低优先项。
+18. C：Streamlit UI 的可读性/去 emoji/更接近 Apple 语言（若 D 同意且时间允许；不要动已冻结的验收路径）；演示路径上的 external TTS 网络失败文案。
+19. 团队：算力申请/模型供应商（若尚未定）；确认是否已完成最终提交；截止日期时区；仓库私有时的评审访问方式。
+
+四、建议的 12/30–1/2 顺序（除 Demo）
+- 12/30：A 修 P0；B 修简体 + B/D 对 5 条；D review/merge PR #21；你/D 定前端路线。
+- 12/31：D 更新 TEST_REPORT/状态/提案/截图/提交清单；C 补提案说明；复跑 72 项 + regression；真实设备/读屏检查。
+- 1/1：长者任务测试（如能安排）；真实 provider smoke（如决定）；修发现的问题；冻结内容。
+- 1/2：最终复核与提交（Demo 另按你的安排）；不要在这一天改风险规则或架构。
+
+五、本轮没有做的事（避免误读）
+- 没有修改 A 的 mock 风险规则；P0 根因仍需 A。
+- 没有修改 B 工具、B 数据或 run_regression 预期。
+- 没有更新 D 的 TEST_REPORT/提案/状态/提交清单；这些必须在提交前由 D 处理。
+- 没有把本地 Apple 式静态版迁入队内 C；静态版已补家人守護卡，但 C 主线仍用 Streamlit，两边不自动同步。
+- 没有做 Demo 录制/剪辑/字幕对时（按你的要求排除）。
+
+**追加更新 3（Round 6，2026-12-29 深夜，静态版文件防騙與動效）**：
+- 用户要求：复刻参考视频的上传动效、增加文件内容防诈骗识别、增加悬停目录。
+- 静态版新增：首頁文件方框（PDF/DOCX/TXT/MD/CSV/JSON，≤5MB、約20,000字；1,800字分段；本机、不存原文；PDF 用可选 pypdf，DOCX 用标准库）；「防騙指南」8 節 + 桌面懸停/手機展開目錄；上傳動效（圖示落入/提示脈衝 → 拖近「放開即可讀取文件」 → 檔名/百分比/進度 → 100%「已讀取」 → 結果）及「用虛構示範文件試一次」真檢查；減少動效「按此播放」opt-in（Round 7 已改為預設開啟＋頁內「動效」開關）。
+- 測試：本地 21 項（20 通過、1 B 文案 Skip）；C 18/18、D 5/8/7 不變；C 主線未改。PR #22 更新靜態版、文件掃描與指南；PR #21 只同步 C 文檔中的靜態版說明與測試數，不改 C 代碼。
+- 影片底部代碼是 StatCard（framer-motion/lucide），與上傳按鈕無關；未抄用、未加假統計卡。此點已寫入 Taste/動效/改版記錄。
+- 仍未做：截圖 OCR、真實上傳/模型/家庭通知、Demo 錄影、真機/長者測試；PDF 掃描圖片/密碼保護仍有限。
+
+**追加更新 4（Round 7，2026-12-29 深夜，默认开启动效、页切换、更多同类动效、新 Logo）**：
+- 按用户要求：動效預設開啟，並加「動效」開關可關／開；增加頁面切換動效（舊頁 ghost 淡出、新頁反向錯峰）；在類似位置加同類動效（導覽底線、示例勾/圖示、Switch 軌道、上傳勾號描畫、結果/守護圖示、icon hover）；頁首 Logo 換成原創「香江明珠」（非 emoji、非現成品牌；`brand/` 向量/PNG/lockup/README，可商用）。
+- Galaxy：Cksunandh Toggle Switch + AIVIIID Checkbox 勾號改裝（MIT）；Galaxy 組件默認有動畫，本頁也默認開啟；未使用其他 Galaxy 元件。
+- 取捨：OS reduce 不再自動關（按用戶要求以頁內開關為準；說明框/文件明示，可手動關）；舊「按此播放」/`zfxj-force-motion` 已移除；頁切換是自製 260ms ghost，不是 View Transition API；Logo 未做商標註冊檢索。
+- 回歸：21 項（20 通過、1 Skip）；C 18/18、D 5/8/7 不變；Taste 五寬度 No findings；Impeccable 文件 0 findings、URL 僅 bounce advisory；Chrome/Edge、320/390 無溢出；13 張預覽重拍；新品牌資產另存。C 主線代碼未改，PR #21 只同步文檔；PR #22 更新設計稿。

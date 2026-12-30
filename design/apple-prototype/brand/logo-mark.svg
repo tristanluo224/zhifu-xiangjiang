@@ -1,0 +1,22 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-label="智賦香江 香江明珠標誌">
+  <title>智賦香江 · 香江明珠</title>
+  <defs>
+    <linearGradient id="zfxj-mark-bg" x1="8" y1="6" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1D4A40"/>
+      <stop offset=".55" stop-color="#123A31"/>
+      <stop offset="1" stop-color="#0B2722"/>
+    </linearGradient>
+    <radialGradient id="zfxj-mark-pearl" cx="0" cy="0" r="1" gradientTransform="translate(21 17) rotate(52) scale(14)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9EC"/>
+      <stop offset=".55" stop-color="#F0E1C4"/>
+      <stop offset="1" stop-color="#C6A462"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#zfxj-mark-bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="16.25" fill="none" stroke="#E3C98F" stroke-opacity=".38" stroke-width="1.5"/>
+  <circle cx="32" cy="26" r="9.4" fill="none" stroke="#E3C98F" stroke-opacity=".32" stroke-width="1.2"/>
+  <circle cx="32" cy="26" r="6.8" fill="url(#zfxj-mark-pearl)"/>
+  <circle cx="29.7" cy="23.6" r="1.7" fill="#FFFFFF" fill-opacity=".55"/>
+  <path d="M11 42c4.7-3.6 9.3 3.6 14 0s9.3 3.6 14 0 9.3 3.6 14 0" fill="none" stroke="#EAD9B6" stroke-width="2" stroke-linecap="round" stroke-opacity=".95"/>
+  <path d="M15 50c5.7-3.2 11.3 3.2 17 0s11.3 3.2 17 0" fill="none" stroke="#D8BD86" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".62"/>
+</svg>

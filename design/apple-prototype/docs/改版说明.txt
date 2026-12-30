@@ -1,0 +1,138 @@
+智赋香江 · 前端第三版（字体、层级、字号与 Apple 式精修）
+2026-12-29
+
+版本位置
+- 本轮第三版：C:\Users\jerry\Downloads\CLYM-V2-第三版
+- 第二轮精修版：C:\Users\jerry\Downloads\CLYM-V2-精修版（保留对照）
+- 第一轮优化版：C:\Users\jerry\Downloads\CLYM-V2-优化版（保留对照）
+- 原版：C:\Users\jerry\Downloads\CLYM-V2（未改动，保留对照）
+
+这一轮反馈
+“字体不够美观，主次不够分明，不够简洁高端；要更加适老年人；添加字号调节功能，供使用者自己调节。”
+追加 18 条去 AI 味检查：删多余说明、删标题小标签、布局表达关系、能用图就用图、把选择可视化、一屏一重点、标签只给特别信息、别框套框、卡片不要一样大、设计呼应产品、去无用阴影、文案写处境、去渐变发光、去装饰 Emoji、去编造数字、圆角别太圆、间距别一样、给 AI 看参考图；目标人群是长者，整体要更 Apple、更高级。
+
+Lookback：之前哪里不够
+1. 字体是“系统正黑体 + Noto Serif SC”两套气质的拼接；标题、整句朱红、朱红印章、页头按钮同时抢重点，显得装饰多而不精。
+2. 首页两行大标题几乎等大；没有中间层引句；表单 label、输入、按钮大多在 18–19px，结果页的小标题、步骤、摘要也在同一档，主次主要靠颜色和粗细分。
+3. 顶部只有「大字」一个二选一开关；不能逐级调，不记住选择；手机页头拥挤。
+4. 一些通用组件感的小东西：示例上方操作提示、按钮前隐私说明、灰圆底步骤序号；卡片有投影，圆角偏大；缺视觉图标，整体偏“纯文字 UI”。
+5. 去 AI 味与 Apple 式的关键是“少、准、有层级、有触感”；上一版更多是“干净”，还没有到“Apple Support 产品页”的克制与秩序。
+
+这一轮做了什么
+1. 字体：内嵌 ZFXJ Sans（Noto Sans HK 子集，SIL OFL 1.1）；标题、正文、按钮、数字、导航统一一套无衬线；只有品牌「香」印单字保留宋体类。不再使用 Noto Serif SC 与系统正黑体作主字体；大标题字距约 -0.025em，问号另做视觉收紧。字体内嵌，不联网加载。
+2. 层级：首页只留一个主标题「收到可疑訊息？」（桌面约 65px / 700）+ 引句「先睇清楚，再決定下一步。」（约 25px / 500）；删掉与输入框重复的第二句说明。结果标题约 51px / 700；行动句 500；标签/按钮 600；正文 400；形成 65 / 25 与 51 / 20 / 19 的明确台阶。
+3. 更 Apple 的选择控件：字号从三个散落文字按钮改成 Segmented Control（白底选中片）；深色从小按钮改成 Switch（role="switch"，轨道+圆钮，开时黑色轨道）；两者都支持键盘、aria、读屏状态；仍是 44px 触控目标。
+4. 字号调节：三档「標準 / 大 / 特大」，默认标准；桌面根字号 19 / 22 / 25px，手机 18 / 21 / 24px；点击即生效；结果页、守护人看板、说明框同样可用。手机大字号时页头或控件条自然换行；320px 特大不横向溢出。
+5. 字号与主题记忆：只写本机 localStorage 的 zfxj-text-size 与 zfxj-theme；head 内小脚本在首屏绘制前套用，避免闪动；不保存输入原文；关闭存储时仍可用，只是不记忆。
+6. 去 AI 味与减噪：
+   - 删掉示例操作提示、结果页「本機檢查」小标签、首页重复说明；页脚缩短；帮助标题缩短；示例标题收成「虛構示例」。
+   - 可见界面不再用「本機」等术语，统一用「這部電腦」；错误提示改成「請先停手，稍後再試，或重新開啟這個工具」。
+   - 卡片投影全部移除；圆角 24 → 20（卡片/对话框）、16 → 14（输入/主按钮/示例）；字号条 12/8；印章 8。
+   - 链接采用 Apple 式蓝（#0066CC / 深色 #2997FF）+ 下划线；主按钮保持黑色；风险仍用红/琥珀；形成更清楚的功能色层级。
+   - 增加有语义的视觉：4 个示例图标（包裹、纸钞、日历、铃铛）、结果状态图标（警示/注意/搜索/帮助）、守护提示警示图标、空态家人图标；不使用 Emoji、不使用彩色图标底、关键操作不 icon-only。
+   - 守护人空态改成无卡片空态（图标 + 标题 + 说明 + 操作）；卡片不再“一个模子”；结果页与表单卡体量不同；详情仍是行与分隔线，不堆卡片。
+7. 适老与可达：
+   - 默认字号更大（桌面正文约 20px、手机约 19px）；三档可选并记住；320px 特大仍可读、无横向溢出。
+   - 可见控件 ≥44px，主检查按钮 60px；蓝色链接有下划线；风险状态有文字 + 图标，不只靠颜色。
+   - 初始 Tab 顺序：导航 → 標準 → 大 → 特大 → 深色 Switch → 输入框；Switch 与 Segmented 可键盘操作。
+   - 保留隐私提示、错误恢复、取消/失败保留输入、结果返回保留原讯息等原有行为。
+8. 参考方向：本轮没有收到你的参考图；按 Apple 官网 / Apple Support 的网页语言处理（浅灰背景、纯白/深色卡片、无多余投影、系统无衬线、Segmented Control、Switch、Apple 蓝链接、SF Symbols 式线性图标、克制圆角）。没有复制或嵌入任何 Apple 图片、图标或字体。
+9. 全栈功能补强（本轮检查发现后修复）：
+   - 演示模式可见：serve.py 现在返回 is_mock；结果页顶部显示「演示模式 · 以下為模擬結果」，不再只藏在「查看檢查詳情」的限制里。
+   - 语音对齐：serve.py 返回 voice_text；「聽粵語提示」优先读 A 的短句，只有 caution 使用介面固定的核實提示；语音失败/无粤语声音仍回退文字。
+   - 隐私覆盖：帮助说明补上「系統未必認得所有個人資料；請勿輸入真實個人資料」；保留原有本机处理提示。
+   - 本地 caution 误报收窄：「唔急」「換領會員證」不再误触发「轉帳前請先核實」；真正的換號＋急用錢＋轉帳＋唔好打仍会提醒。
+   - CHECK / UNKNOWN 文案对齐队内 RISK_COPY；后端失败/取消后恢复输入聚焦；守护时间标签改为「上次高風險檢查」（原「最近一次檢查」易误读）。
+   - 新增 tests/test_local_stack.py（21 项黑盒测试；20 通过、1 项因 B 的 url_check 简体摘要而 Skip）与「运行测试.cmd」；浏览器回归继续覆盖全状态。
+   - 审计另发现 P0（親友換號借錢被 A mock 判低风险）；本地静态版与队内 C 均已加窄的 caution 安全网（队内见 PR #21 e6075dc），但 A 的根因仍未修。详见「功能检查与测试报告.txt」与「C模块round2推进与后续待办.txt」。
+10. 动效（2026-12-29 追加；Motion 12.23.26 MIT 内联；字号选中片参考 Cksunandh / Uiverse Galaxy Toggle Switch）：
+   - 按压波纹：主要按钮、示例、字号、语音与家人守護卡下载按钮；pointerdown 起点扩张淡出；520ms；深色/浅色各用对应 ripple 色；reduced-motion 不产生。
+   - 错峰进入：首页 3 块、结果页 3 块、守护人页 2 块；y 6px→0、opacity 0→1、320ms、每项 45ms；不弹跳、不阻塞、只在视图切换时播放；reduced-motion 只留 140ms 淡入。
+   - 字号选中片：把 Cksunandh 的 Toggle Switch 滑块节奏（原 0.45s ease）改装成「標準 / 大 / 特大」三档滑动选中片；0.45s back-out、约 +5px 过冲后回收；选中按钮背景改为透明，由选中片承担。
+   - 字号回弹：被点选的「標準 / 大 / 特大」按钮 scale 0.88→1.12→1、上提 2px、500ms；实测峰值约 1.143；上一版约 +5% 太轻，已加大；键盘 Enter 也触发；不抖动整条 segmented、不重播页面入场。
+   - 未加滚动视差、循环动画、悬浮位移、入口弹跳、Switch 弹动、帮助弹窗动画；不改布局/焦点/文案/业务逻辑。
+   - 选型：Cksunandh 在 Galaxy 的 8 个组件里选 Toggle Switch；不采用 Loader（等待语义）、Tooltip（悬停浮层）、Input/Form（焦点/装饰阴影）。详细参数、候选对比与实测见「动效说明.txt」；Motion 与 Cksunandh 许可见「第三方许可.txt」。
+11. **家人守護卡（本轮补，静态版对齐 C 主线）**：
+   - 结果页「查看檢查詳情」下方新增「家人守護卡」区域：完整内容预览 + 「下載家人守護卡（.txt）」按钮；下载由用户触发，不自动发送。
+   - 内容只含风险提示、下一步与热线 18222；**不含原文、个人资料、来源链接、证据、工具状态或检查限制**；含演示模式声明、隐私说明与「不能代替報警或專業意見」。
+   - caution 情况使用「轉帳前請先核實」与核实步骤，并保留 A 原判「暫未發現明顯風險」；正常结果用「暫未發現明顯風險」，不写「安全」。
+   - 下载文件名 `zfxj_guardian_card.txt`；预览文字与下载文件完全一致；按钮有 `aria-describedby` 指向说明，下载状态用 `aria-live`；不加边框卡片嵌套，用浅灰文字面板 + 次级描边按钮。
+   - 浏览器实测：高风险 608 B、caution 841 B、正常 525 B；无原文片段、无 URL、无证据；18222 只出现一次；320/390 无横向溢出；无外部请求。
+   - 测试：静态黑盒 21 项（20 通过、1 项 B 文案已知缺口 Skip）；其中新增家人守護卡安全/下载契约；C 18/18 与 D 5/8/7 不受影响。
+12. **Taste Skill × Impeccable 自检（2026-12-29）**：
+   - 下载 Taste Skill 2.6（`design-taste-frontend`，Leonxlnx/taste-skill，MIT），结合 Impeccable 4.13.21/4.13.22 按「dashboard/tool」口径检查：任务优先、答案配证据、成组标签、不造卖点、不堆装饰、不加卡片三连、不发明命令/成功。
+   - 运行 Taste `look.mjs --kind dashboard --full`（1440/390/1024/768/320，5 个宽度，约 10s）：**No findings in these samples**；运行 Impeccable detector：文件 0 findings，URL 仅保留用户明确要求的 `bounce-easing` advisory。
+   - 最大缺口是静态版没有家人守護卡（C 主线已有）；本轮已补并验证。其余改动属于防重复、层级、可访问性与诚实文案收口，未为审美增加空壳或无关动画。
+   - 完整记录见「Taste×Impeccable自检记录.txt」。
+13. **文件內容防詐騙檢查（2026-12-29 深夜新增）**：
+   - 首頁新增文件方框：拖放或選擇 PDF / DOCX / TXT / MD / CSV / JSON（最多 5MB、約 20,000 字）；文件只在這一部電腦讀取及檢查，不上載、不寫入硬碟。
+   - 新增 `app/document_scan.py` 與 `POST /scan-document`：TXT/CSV/JSON 用標準庫解碼；DOCX 用標準庫 ZIP+XML 抽取正文；PDF 用可選 `pypdf`（`app/requirements-document.txt`；未安裝時 PDF 停用，TXT/DOCX 不受影響）；`啟動智赋香江.cmd` 會提示。
+   - 反詐騙檢查沿用同一 `/check` 規則與 A mock：文件按 1,800 字分段（最多 20,000 字），以最高風險段落為準；窄「轉帳＋換號/催促」caution 會保留原判；長文件與格式限制寫入結果的「檢查的限制」。
+   - 回應不含原文、工具、證據或連結；只回傳風險結果與檔名/格式/字數/段數；不寫 log、不存檔、不外部連線。截圖 OCR 未提供；掃描圖片 PDF 讀不到文字會清楚說明。
+   - 瀏覽器實測：虛構示範文件 68 字 → 高度可疑；中文 PDF 53 字 → 高度可疑；英文 PDF 90 字 → 正常；拖放 TXT 21 字 → 需要核實；壞格式會出錯；檔名/結果可顯示；無 console/pageerror。
+14. **拖放上傳動效復刻 + 防騙指南 + 懸停目錄（2026-12-29 深夜新增）**：
+   - 按影片（592×1280、約 11.7 秒）復刻上傳按鈕流程：文件圖示落下 → 拖近變「放開即可讀取文件」→ 放手顯示檔名/百分比/進度 → 100% 綠色「已讀取文件」→ 顯示結果；本工具是**本機讀取/檢查**，唔係雲端上載，文案冇寫「Uploaded」或「已上載」。
+   - 影片底部代碼其實是 `StatCard`（framer-motion / lucide）示例，與上傳按鈕無關；本工具沒有抄用或加入假統計卡，而是以 Motion + CSS 實作可見的上傳互動。頁面載入有文件圖示落下與方框提示脈衝；另設「想睇示範？用虛構示範文件試一次」按鈕，跑真檢查、非假動畫。
+   - 新增「防騙指南」頁（8 節：先停一停、常見手法、連結、轉帳/驗證碼、文件檢查、已轉帳、家人/熱線、工具限制），頂部導覽與頁腳可達；桌面右側「目錄」懸停/聚焦展開，手機按「目錄」展開；點擊跳轉並以 IntersectionObserver 標示目前章節；Esc/點擊外部收起。
+   - 「減少動效」：正常頁不顯示提示；若系統開啟減少動態，方框上方會顯示「系統已停用動效 · 按此播放」；按一次會寫入 `zfxj-force-motion` 並重新載入，讓 Motion/ CSS 動效生效（明確 opt-in，不偷偷覆蓋系統設定）。修掉 `.motion-note[hidden]` 被作者 CSS 覆蓋而正常頁也顯示提示的 bug。
+   - 修掉 `id="guide"` 與 template 重名（改用 `guide-template`）；修掉 320px 特大字時第三個導覽連結造成 400px 橫向溢出（窄屏導覽可換行）；Impeccable 的 `monotonous-spacing` warning 由 4px 泛用修正為 0，URL 只餘用戶要求的 `bounce-easing` advisory。
+   - 靜態測試 21 項（20 通過、1 項 B 文案已知缺口 Skip）；新增文件上傳/指南/目錄/動作提示與 3 個 server 文件掃描測試（TXT caution/長文件/DOCX+PDF）；C 18/18、D 5/8/7 不變；Chrome/Edge 及 320/390 實測無橫向溢出。
+
+15. **Round 7（2026-12-29 深夜）：默认开启动效 + 动效开关 + 页切换 + 更多同类动效 + 新 Logo**：
+   - **默认开启动效**：顶部新增「動效」Switch（`#motion-toggle`，`aria-checked` 默认 `true`）；默认开启，记在 `zfxj-motion`；旧 `zfxj-force-motion` 与「按此播放」提示取消；系统 `prefers-reduced-motion` 不再自动关闭（head 脚本向 Motion 明确报告 no-preference；页面以「動效」开关为准，帮助与文档说明；如需减少动态请手动关闭）。关闭时 CSS 过渡/动画、波纹、页面切换、Motion 回弹即时停用；功能照常。
+   - **页面切换**：`snapshotPage()` 在离开前克隆旧视图为 `.page-ghost`（去 ID、`inert`、`aria-hidden`、`pointer-events:none`），新视图渲染后于下一帧开始 260ms 旧页淡出／上下位移，新页 `data-enter` 反向错峰进场；返回方向相反；`motion-off` 或首次载入无 ghost。
+   - **同类动效**：导览 active 底线 `scaleX` 滑动；示例选中勾改为 Galaxy / AIVIIID checkbox 的旋转弹入；示例图标、返回、语音、目录、下载、守护链接等 icon hover 微动；深色与动效 Switch 轨道回弹；文件读取完成勾号 `stroke-dashoffset` 描画；结果 / 守护 / 空态图标弹入；原有波纹、字号选中片滑动与字号回弹保留。全部 `html.motion-off` 一键关闭；`prefers-reduced-motion` 只在文档说明，不作自动开关。
+   - **品牌標誌**：頁首紅色「香」印換成原創「香江明珠」：深松綠圓角底、暖金珍珠＋光環、香江海浪；不用 emoji、不用現成品牌/圖庫 logo、不用盾牌/鎖頭/機器人。向量 `brand/logo-mark.svg`、512 PNG、`lockup-preview.png`、`README.txt`（原創、可商用、無第三方商標）；header inline SVG；無外部圖片請求；`#night` 等互動不變。
+   - **Galaxy 来源**：繼續用 Galaxy 的 Cksunandh Toggle Switch（字号选中片）＋新增 Galaxy AIVIIID checkbox 的勾號彈入（MIT；見 `第三方许可.txt`）；Galaxy 组件本身默认动画开启，本页也默认开启，不静音；Motion 12.23.26 仍内联。
+   - 测试仍 21 项（20 通过、1 Skip）；浏览器实测：默认 checked=true、关闭后无波纹/回弹/ghost/页切换、重开恢复；页面切换 ghost 可见、返回 `is-back`；主题/動效开关回弹、示例勾/图标、结果图标、勾号描画；OS reduce 下默认仍开启、回弹 1.143；320/390 无横向溢出；Chrome/Edge；Taste 五宽度 No findings；Impeccable 仅 bounce advisory（用户要求）；13 张预览图全部重拍（新 logo＋動效开关）；新增 `brand/` 资产与 `brand/README.txt`。
+   - 页面高度（新开关后）：首页 1280×1266（特大 1434，深色 1266）；高风险 1280×1732；正常 1280×1661；防騙指南 1280×3841；手机首页 390×1445（特大 1745）；手机高风险 390×2095；320 特大高风险 320×3297；守护页 900 锚底。
+   - 边界：系统减少动态不再自动生效（明确以页内开关为准）；页面切换为 260ms 旧页快照 + 新页动画，不是原生 View Transition API；不做 emoji/现成品牌 logo；许可/限制见 `brand/README.txt` 与 `第三方许可.txt`。
+
+16. **Round 8（2026-12-30）：D 验收复测两项修复**：
+   - **#1 caution 语音**（PR #21 `4823cf3`）：`CAUTION_VOICE`、`formats.voice_text(caution=True)`、`_voice(caution=caution)`；画面与播放按钮同用「先唔好過數，用原本嘅電話號碼搵返屋企人。」；A 原判保留、不触发守护人；C 18/18；已回 PR #21。
+   - **#2 PDF 40 页上限未提示**（静态版）：`_extract_pdf` 记录总页数／已处理页数／失败页；`scan_document` 新增 `pages_scanned`、`pages_skipped`、`page_truncated`、`failed_pages`、`partial`、`notices`，保留 `pages`；超页、超字数（20,000）、提取失败分别标记并生成提示；`limits` 加对应说明；结果页在结果卡上方新增琥珀色「文件未全部檢查」警示（`role=alert`），显示未检查页／字，并注明「以下結果只代表已檢查部分；未檢查部分未知」；文档标头加「已讀 40/41 頁」；已读部分高风险保留警告；恰好 40 页不显示警示。
+   - 回归：`tests/fixtures/risk_page.pdf`（原創虚构单页）+ `test_scan_document_docx_and_pdf` 内新增 40 页风险在第 40 页、41 页风险在第 40／41 页、超过 20,000 字但未超页数；静态测试仍 **21 项（20 通过、1 Skip）**；本机 Chrome 复测 41 页风险在 41 → 正常 + 顶部警示、风险在 40 → 高度可疑 + 警示、恰好 40 页 → 无警示、超字数 → 警示；无 console error；Taste/Impeccable 复跑见审计记录。新增 `tests/fixtures/README.txt`，发群包 59 檔（含 fixture）；预览仍 13 张（警示画面由测试与浏览器复测覆盖，未另拍预览）。
+   - 说明：本次只修静态版／设计分支（PR #22）；C 主线不包含文件扫描器，无代码改动；C PR #21 只同步文档。
+
+18 点逐项检查
+见同目录「去AI味18点对照.txt」。
+
+字体、动效与许可
+- 字体来源：Noto Sans HK（Google Fonts，SIL Open Font License 1.1），经 @fontsource-variable/noto-sans-hk@6.0.1 取得；按页面与本地后端实际字符做子集（238,576 bytes WOFF2），重命名为 ZFXJ Sans 后以 base64 内嵌在 app/index.html。
+- 动效运行时：Motion 12.23.26（MIT，GitHub motiondivision/motion）UMD 82,149 bytes 内联在 app/index.html；不新增网络请求。按压波纹为本地实现，未复制 HapticRipple 或其他库代码；字号选中片参考 Cksunandh 的 Uiverse Galaxy Toggle Switch（MIT，`uiverse-io/galaxy`），滑块节奏改装为三档文字选中片，未整体复制组件；来源与许可见「第三方许可.txt」。
+- Cksunandh 来源：https://github.com/uiverse-io/galaxy/blob/main/Toggle-switches/Cksunandh_massive-firefox-41.html；作者页 https://uiverse.io/Cksunandh；Galaxy 归档 MIT。
+- PDF 解析：可選 `pypdf`（BSD-3-Clause；本機已安裝 7.4.2；`app/requirements-document.txt`）；未安裝時 PDF 停用，TXT/DOCX 不受影響；許可見「第三方许可.txt」。
+- Taste Skill 2.6（Leonxlnx/taste-skill，MIT）只用於審計，不進入運行時；其參考/許可見 `Taste×Impeccable自检记录.txt`。
+- 不新增网络请求；app/serve.py 的 CSP 只增加 font-src data:。
+- 许可全文与版权说明见「第三方许可.txt」（含 Motion MIT 与 SHA-256、Cksunandh/Uiverse Galaxy MIT、pypdf BSD-3-Clause）。
+
+设计工具与校验
+- Apple Design Skill（emilkowalski/skills，MIT）：即时反馈、克制、触控目标、可读性、减少动态；字号/字重/行距成套的层级方法。
+- Motion 12.23.26（MIT）：内联；提供 animate / stagger / 回弹曲线；按压波纹、错峰入场与字号回弹由本地 helper 组合；只用 transform/opacity。
+- Cksunandh / Uiverse Galaxy（MIT）：只采用 Toggle Switch 的滑块位移节奏，改装成三档文字选中片；未采用 loader / tooltip / input / form。
+- Taste Skill 2.6（Leonxlnx/taste-skill，MIT）：`design-taste-frontend`；核心 SKILL/参考与 `look.mjs` 已下载并运行；`look.mjs --kind dashboard --full` 在 1440/390/1024/768/320 五个宽度返回 "No findings in these samples"。只把其当审计标尺，不套用其营销页模板。
+- Impeccable（pbakaus/impeccable）：skill 4.13.21；detector 4.13.22 扫描 app/index.html 为 0 findings；桌面/手机 URL 各有 1 条 `bounce-easing` advisory（exit 0）——这是用户明确要求「弹动」后保留的回弹曲线，不是未发现；其余无问题。动效按 animate 指引限制为少量有目的的交互。
+- Chrome / Edge 实测：字体加载、三档字号、字号与深色刷新保持、四示例、自填、空白输入、加载/取消、服务器失败、结果页深色、守护人提示/空态/清除、说明框开关/Esc/焦点返回、初始 Tab 顺序、390/320/760/1280 无横向溢出；所有可见控件 ≥44px；页面无外部请求；动效帧序列、深色波纹、键盘触发、reduced-motion、390px 结果页与家人守護卡预览/下载另测通过；本轮另测上传示范（13%→24%→41%→59%→100%→已讀取→結果）、PDF/DOCX/中文 PDF、拖放、防騙指南與懸停目錄、減少動效 opt-in；Edge 159 复测上传、目录 hover、弹动、选中片与下载正常。
+- 页面高度（Round 7，新增「動效」开关后）：首页 1280×1266（特大 1280×1434，深色 1280×1266）；高风险结果 1280×1732（深色 1280×1732）；正常结果 1280×1661；防騙指南 1280×3841；手机首页 390×1445（特大 390×1745）；手机高风险结果 390×2095；320 特大高风险 320×3297；守护人页在 900px 视口下页脚锚底。指南与首页变高来自 8 节文件/防骗内容与文件上传区；手机变高来自「動效」开关换行。
+- Round 7 浏览器实测：首頁 `motion-toggle` 默认 `aria-checked=true`、`motion-off` 不存在；关闭后 `zfxj-motion=off`、过渡 `.001ms`、字号按钮无回弹、页面切换无 ghost、Demo `:focus` 正常；重开恢复；页面切换 home→guide 的 `.page-ghost.is-forward` 可见（约 23% 不透明度时已上移 9px）、约 300ms 后移除，guide→home 为 `.is-back`；主题/動效开关 `switch-bounce` 峰值约 1.10；示例勾 `sample-check-in`、图标 y 约 -2px；结果图标 Motion 弹入；320/390 无横向溢出；OS reduce 下默认 `aria-checked=true`、字号回弹峰值 1.143、可手动关闭；无 console/pageerror、无外部请求。
+
+本机预览图
+- 首页预览.png（桌面，标准字号）
+- 特大字号预览.png（桌面，特大字号）
+- 深色预览.png（桌面深色 + Switch 开）
+- 分析页预览.png（高风险结果 + 演示模式提示）
+- 分析页深色预览.png（高风险结果 + 深色）
+- 正常分析预览.png（正常结果，搜索图标）
+- 手机预览.png（手机，标准字号）
+- 手机特大字号预览.png（手机，特大字号）
+- 手机分析预览.png（手机高风险结果）
+- 守护人看板预览.png（提示态）
+- 守护人空态预览.png（无卡片空态）
+- 320特大分析预览.png（320px 特大字号高风险结果）
+- 防騙指南预览.png（桌面，目錄展開）
+- 品牌資產（不在 13 張截圖內）：`brand/logo-mark.svg`、`brand/logo-mark.png`、`brand/logo-mark-preview.png`、`brand/lockup-preview.png`、`brand/README.txt`
+
+怎么看
+双击「启动智赋香江.cmd」。不要直接打开 app/index.html。顶部「字體」可直接切换標準 / 大 / 特大；右侧「深色」「動效」Switch 切换深浅与动效（動效默认开启，可关闭）；首頁上方可拖放文件或按「想睇示範？用虛構示範文件試一次」看完整上傳/檢查動效；切换頁面時會看到舊頁淡出、新頁進場；「防騙指南」右側目錄可懸停/聚焦展開；结果页展开「查看檢查詳情」。原版、优化版与精修版都保留，可对照。
+
+

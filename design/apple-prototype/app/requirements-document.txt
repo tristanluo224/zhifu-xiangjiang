@@ -1,0 +1,4 @@
+# Optional: PDF text extraction for the local document anti-fraud scan.
+# TXT / MD / CSV / JSON / DOCX work without it.
+# Install on this machine:  python -m pip install -r app/requirements-document.txt
+pypdf>=5

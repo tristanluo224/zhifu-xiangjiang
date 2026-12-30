@@ -1,0 +1,132 @@
+智赋香江 · 第三版动效说明
+2026-12-29 ｜ 适用：CLYM-V2-第三版（本地静态版）｜ 负责人：毛楚涵（C 模块）
+
+一、结论
+- **Round 7 结论：動效預設開啟**（Galaxy 組件本身默認動畫）；頂部新增「動效」開關可一鍵關閉／開啟並記住選擇。系統 `prefers-reduced-motion` 不再自動關閉；如需減少動態，請按「動效」關閉（說明框與文件明示取捨）。
+- 動效現在覆蓋：**頁面切換**（舊頁快照淡出/位移＋新頁反向錯峰）、**按壓波紋**、**字號選中片滑動**、**字號按鈕回彈**、**上傳/讀取示範**（圖示落入、提示脈衝、拖近、進度、勾號描畫）、**示例勾選彈入**（Galaxy/AIVIIID）、**Switch 軌道回彈**、**結果/守護圖示彈入**、**icon hover 微動**、**導覽底線滑動**、**目錄 hover**。
+- 服務操作反饋與層級；不做滾動視差、循環呼吸、自動播放、全頁掃光；主流程（輸入→檢查→結果→守護人）不等待動效完成。
+- 動效可被中斷；不改變佈局尺寸；不阻塞鍵盤、讀屏或觸摸；手機 320/390 無橫向溢出。
+- 運行時仍只有 **Motion 12.23.26（MIT，內聯）** 一個 JS 動效庫；頁面切換用 CSS ghost、選中片/開關/勾選用 CSS + Motion 節奏改裝，不新增依賴。Galaxy 的 Cksunandh 與 AIVIIID 組件皆 MIT，署名與許可見 `第三方許可.txt`。
+
+二、为什么选 Cksunandh 的 Galaxy 组件
+- 在 GitHub 搜 **galaxy** 对应到官方归档 **https://github.com/uiverse-io/galaxy**（Uiverse 组件库，MIT）。用 GitHub API 查作者 **Cksunandh**（Sunandh Ck）在库里的组件，共 8 个：
+  - Toggle switches：`Cksunandh_massive-firefox-41.html`、`Cksunandh_slimy-treefrog-92.html`
+  - Loaders：`Cksunandh_helpless-moose-39.html`、`Cksunandh_nice-panda-34.html`、`Cksunandh_young-dragonfly-81.html`
+  - Tooltip：`Cksunandh_afraid-snail-51.html`
+  - Input：`Cksunandh_purple-moose-3.html`
+  - Form：`Cksunandh_purple-zebra-43.html`
+- **采用** `Toggle-switches/Cksunandh_massive-firefox-41.html` 的滑块语言：原组件是 42×24 轨道 + 18×18 圆钮，圆钮 `translate(18px)`、`transition: all .45s ease`，锁扣图标从 -35° 转到 0°。
+  - 改装 1：把圆钮位移改造成字号区的**选中片**，在「標準 / 大 / 特大」三档间滑动；片宽随按钮文字长度变化，不是等宽轨道。
+  - 改装 2：把 `.45s ease` 改成 `.45s cubic-bezier(.34,1.56,.64,1)`，让选中片到位时轻微过冲再回收，像开关的“咔哒”落位。
+  - 改装 3：保留原有 `aria-pressed` 与文字标签，不搬锁扣图标，也不把文字按钮换成开关；避免改变控件语义。
+- **不采用**他的 loader：旋转/轨道/扫描线表达“等待”，字号切换不是加载，放进来会误导且抢戏；现有加载页已有 spinner。
+- **不采用** Tooltip：鼠标悬停才出现的浮层对长者和触摸不友好，也会盖住字号；字号切换结果已有 `aria-live` 状态区与选中片。
+- **不采用** Input/Form：重点是输入焦点/装饰阴影，不是这次要的弹动；会引入深色/圆角/阴影风格冲突。
+- Motion 12.23.26 继续承担按压波纹、错峰进入和回弹的动画驱动；它不是替代 Cksunandh，而是让“滑动 + 回弹”在本地可控、可中断。选型对比见下：
+  - Motion 12.23.26：MIT；82,149 bytes UMD；animate / stagger / 回弹；已内联——采用。
+  - Anime.js 4.3.5：MIT；108,649 bytes UMD；可用但更大、不需要 timeline——未采用。
+  - HapticRipple 1.0.8：npm 包标 MIT，GitHub 仓库未声明 license、0 stars；实现有混合设备事件与 `userSelect` 隐患——未采用，波纹为本地实现。
+- 许可：Cksunandh 组件与 Uiverse Galaxy 均为 MIT；许可全文与来源见 `第三方许可.txt`；Motion 许可、版本与 SHA 亦在其中。
+
+三、动效清单与参数
+1. **按压波纹（press ripple）**
+   - 触发：`pointerdown`（主键/触摸/笔）；鼠标右键忽略；键盘操作不产生波纹，只保留焦点与状态变化。
+   - 范围：`primary-button`、`handoff-button`、`sample-button`、`size-button`、`voice-button`；文字链接、导航、Switch 不加波纹。
+   - 参数：从指针位置扩张；直径取按钮最长边 × 1.18；scale 0.2→1、opacity 0.34→0；520ms；`cubic-bezier(.22,1,.36,1)`；结束后移除节点。
+   - 颜色：浅色主按钮白色 `rgba(255,255,255,.82)`；浅色表面深青 `rgba(12,76,80,.62)`；深色主按钮深色 `rgba(29,29,31,.58)`；深色表面浅色 `rgba(255,255,255,.7)`。
+   - 无障碍：`aria-hidden="true"`；`pointer-events:none`；不抢焦点；`-webkit-tap-highlight-color: transparent`。
+   - Reduced motion：不创建波纹。
+2. **错峰进入（view entrance）**
+   - 范围：首页 3 块（hero / form-card / examples）；结果页 3 块（result-top / demo-note / result-card）；守护人页 2 块（view-head / guardian-panel 或 empty）。
+   - 参数：opacity 0→1；y 6px→0；320ms；每项延迟 45ms；`cubic-bezier(.22,1,.36,1)`；总时长约 0.41s；不弹跳。
+   - 只在视图切换时播放；字号/深色/输入/展开详情不重播。加载态不播。
+   - Reduced motion：只做 opacity 0→1、140ms、20ms 错峰，无位移。
+   - 若 Motion 未加载或动画失败：内容恢复可见；默认页面不被隐藏。
+3. **字号选中片（Cksunandh slider 改装）**
+   - 外观：浅色选中片 `var(--segmented-active)`、圆角 8px；浅色与深色都沿用现有 token，不新增颜色。
+   - 行为：`.segment-thumb` 绝对定位，按钮在 `z-index` 上层；点击/键盘切换时更新 `aria-pressed`，JS 读取目标按钮的 `offsetLeft/Width/Height/Top`，用 transform + width 过渡滑到新位置；选中按钮原背景改为透明，避免重影。
+   - 参数：transform 与 width 各 0.45s，`cubic-bezier(.34,1.56,.64,1)`（轻微过冲，约 4px 后回收）；height/top 0.18s ease；只动合成层与宽度，不触发布局重排。
+   - 初始/字体加载/窗口缩放/ResizeObserver：重新量取并落位；字体或字号变化后重新校准。
+   - 无障碍：`aria-hidden="true"`、`pointer-events:none`；按钮仍可用 Tab/Enter/Space 切换，`aria-pressed` 同步，不依赖颜色。
+   - Reduced motion：全局把过渡压到 1e-06s；选中片立即到位；不弹动。
+4. **字号按钮回弹（readability pop）**
+   - 范围：仅点击/键盘激活「標準 / 大 / 特大」时被选中的按钮；每次只动一个；滑动片同时移动。
+   - 参数：scale 0.88→1.12→1；y 0→-2px→0；500ms；back-out `cubic-bezier(.34,1.56,.64,1)`；实测峰值 scale ≈ 1.143、上提 ≈ 2.2px；上一版约 +5% 太轻，现改为 +14% 左右。
+   - 结束后清除 inline transform；不写入额外状态；快速连点会先停上一个动画。
+   - Reduced motion：不弹动，字号立即切换。
+   - 说明：Cksunandh 的 Toggle Switch 本身是滑块 + 0.45s ease，没有这么大的弹跳；这里保留他的滑块节奏，并把弹跳作为本次“明显反馈”的改装；不从他的组件里抄 bounce 代码。
+5. **不改的部分**
+   - 现有 Switch 滑块过渡、hover 颜色、加载 spinner、详情展开保持原样；没有新增 hover 位移、滚动触发、视差、循环动画、引导遮罩或弹窗动画。
+   - 不为了动效改变布局尺寸、DOM 语义、键盘顺序、焦点行为、文字内容或业务逻辑；不把字号控件改成深色/阴影/锁扣造型。
+
+四、性能与降级
+- 只用 transform / opacity；选中片只动 transform/width；不新增滤镜/模糊/阴影动画。
+- 波纹节点结束后移除；入场 `will-change` 结束后移除；字号按钮结束后清 inline transform；选中片 `will-change` 仅 transform/width。
+- 一次只运行少量节点：波纹 1 个；入场 2–3 个；字号按钮 1 个；全部在 0.6s 内结束。
+- Motion 内联 82KB；Cksunandh 组件只用作动效参考/改装，不增加运行库；不新增网络请求；断网仍可用。
+- 不支持 Motion 时：按钮、字号、选中片、波纹、入场都能用；内容默认可见。
+- 测试：`tests/test_local_stack.py` 21 项，20 通过、1 项 Skip（B `url_check` 简体，已知缺口）；本机 Chrome/Edge 实测帧序列、降级、深色、键盘、家人守護卡预览/下载、上傳動效、PDF 與目錄 hover，以及 390px。
+
+五、实测记录（本机 Chrome，1280×900；Motion 12.23.26）
+- 选中片初始：标准 52px 宽，transform `translateX(4px)`；大 44px 宽，`translateX(64px)`；特大 64px 宽，`translateX(116px)`；选中按钮背景透明，由选中片承担。
+- 标准→大：0/40/90/140/200/280/380/520ms 的选中片 X 约 4→4→20→42→59→69→68→64px，到位前约 +5px 过冲后回收；宽度 52→50→47→45→43→43→44px。
+- 回弹：0/40/90/140/200/280/380/520ms 的 scale 约 0.885→0.910→1.028→1.120→1.143→1.121→1.005→0.998；y 约 0→-0.25→-1.24→-2.00→-2.19→-2.01→-0.08→0；结束后 transform none。
+- 鼠标按下：字号按钮内出现 1 个 ripple；松开后选中片与回弹运行；键盘 Enter：触发回弹与选中片滑动，ripple 0。
+- 深色：选中片 `rgb(72,72,74)`，按钮背景透明；深色预览见 13 张预览图。
+- Reduced motion：字号切换后按钮 transform none、ripple 0、选中片 transition 1e-06s；无 pageerror。
+- 390px：字号条宽约 174px，无横向溢出；320px 预览另行复测。
+- **Microsoft Edge 159**：Motion 正常加载；特大回弹峰值约 1.128、上提约 2.07px；选中片 X 约 4→53.5→83.7→123.6→126.0→116px；刷新后仍为特大（25px），选中片停在 116px/64px 宽；无 console/pageerror。
+- 外部请求 0；console/pageerror 0（正常路径）。
+- Impeccable detector 4.13.22：文件 0 findings；桌面/手机 URL 各 1 条 `bounce-easing` advisory（exit 0），对应本次明确要求的弹动曲线，知情保留；其余 0。
+
+六、没有做的事
+- 没有做 Demo 录制/剪辑，也没有把动效做成视频或 GIF；静态预览图只展示稳定态，动效以本说明与实测为准。
+- 没有改 C 主线 Streamlit 的动效；本说明只覆盖第三版静态设计稿（PR #22）。
+- 没有为动效增加依赖到根 requirements；Motion 已内联在静态 HTML；Cksunandh 仅作 MIT 动效参考/改装，不复制其完整组件。
+- 家人守護卡不是动效；它只新增下载按钮的波纹反馈（与 primary 同机制），不加入场/弹跳/自动发送/网络请求。
+- 没有把 Cksunandh 的 loader/tooltip/input/form 硬塞进字号控件；语义不合适，按“看着哪个合适就用哪个”只选 Toggle Switch。
+
+七、Round 3 追加（2026-12-29 深夜）：按视频复刻上传动效 + 防騙指南/懸停目錄
+- 参考视频：`67b9e168d520896830d7f481fcc68194.mp4`，592×1280、11.7 秒。可见动画：白色胶囊「Drop file to upload」+ PDF 图标 → 拖近「Release to upload」虚线 → 放手显示档名与 13% → 100% → 绿色「✓ Uploaded」。视频底部代码是 `StatCard`（framer-motion/lucide）示例，与上传按钮无关；没有抄用或加入假统计卡。
+- 本工具的上传区（首頁）：
+  - 入場：文件图标落下（`file-drop-in` 0.62s）+ 方框提示脉冲（`drop-hint` 1.15s，一次，不循环）；让页面加载即见到动效。
+  - 拖近：方框变虚线绿边、放大 1.012、图标上移旋转；文件 chip 显示「放開」；文案「放開即可讀取文件」。
+  - 讀取：绿色方框、白字、文件 chip 显示真实档名、百分比与底部进度条；文案「正在讀取及檢查文件…」+「只在這個工具處理，不會上載」；进度从 0→约 59%（650ms）→ 100%（约 900ms），最少显示 900ms；完成后保持「已讀取文件」约 480ms 再进结果（约 1.4s）。
+  - 结果：文档标记「文件檢查：檔名 · 格式 · 已读字数 · 分段数」；不显示原文；文档作为 `data-enter` 多一条 stagger。
+  - 失败：紅邊、錯誤文案、2.6s 後回到 idle；不假装成功。
+  - 示範：「想睇示範？用虛構示範文件試一次」会建立 `虛構示範文件.txt`，真正 POST `/scan-document` 并出结果（68 字→高度可疑），不是假动画。
+  - 文案不写 Uploaded/已上载；本工具是本地读取/检查，不上载。
+- 防騙指南/目錄：
+  - 新增 8 節指南；桌面右侧 `hover-toc` 悬停或键盘聚焦展开（0.18s opacity/0.22s back-out），点击触发/外部点击/Esc 收起；手机静态位置按「目錄」展开；IntersectionObserver 标示当前章节。
+  - 目录只做导航，不打开外部链接；指南非完整清单；无假统计/假来源。
+- 減少動效（Round 3 做法；**Round 7 已取代**）：当时正常页不显示提示，系统 reduce 时显示「按此播放」并按一次 reload；Round 7 按用户要求改为默认开启 + 页内「動效」开关，系统 reduce 不再自动关闭。旧 `.motion-note`/`zfxj-force-motion` 已移除；已修过 `.motion-note[hidden]` 被 CSS 覆盖的 bug 一并成为历史。
+- 驗證：静态 21 项（20 通过、1 Skip）；Chrome/Edge；320/390 无横向溢出；Taste 五宽度 No findings；Impeccable 文件 0 findings、URL 仅 bounce advisory（monotonous-spacing 已修）；13 张预览图（新增防騙指南预览）。
+- 边界：不做截图 OCR；PDF 扫描图片/密码保护/特殊字型可能读不出；真实上传到云/真实模型/真实家庭通知均未实现；Demo 仍未录。
+
+八、Round 7（2026-12-29 深夜）：默认开启动效 + 動效开关 + 页切换 + 同类动效扩展 + 新 Logo
+- 背景：用户要求「继续添加动效，给类似的地方也添加上类似的效果，还有页面切换的一些动效；调用 galaxy github 默认就是要开启动效的；增加一个动效关闭开启功能；换logo（可商用、合适、非emoji、高级感）」。
+- 默认开启 + 开关：
+  - 顶部新增「動效」Switch（`#motion-toggle`，`role=switch`，`aria-checked` 默认 `true`，`zfxj-motion` 存偏好）；默认检查时同时显示深色/動效两个开关；手机 390 两开关换到第二行，不溢出。
+  - 关闭：`html.motion-off`，CSS 将 transition/animation 压到 .001ms、关掉波纹/页面 ghost；JS 的 `motionOff()` 同时挡住 Motion 波纹、字号回弹、示例 icon、上傳提示、頁面切换；`toggleMotion` 会 finish 正在跑的动画、移除 ghost/ripple/hint，功能不受影响。
+  - 开启：移除 class，重播入場、提示脉冲与开关回弹；不刷新页面。
+  - OS reduce：head 在 Motion 载入前把 `prefers-reduced-motion` 查询报告为 false（清楚写在代码注释/帮助/文档），不再自动关动效；如需减少动态，手动关闭。这与前几轮「跟随系统 reduce」不同，是按本轮用户要求做的取舍，已如实记录。
+- 页面切换：
+  - `snapshotPage()` 在 `draw()` 替换 DOM 前克隆当前 `#app` 内容为 `.page-ghost`：移除所有 id、`inert`、`aria-hidden`、`pointer-events:none`；按当前滚动位置固定到视口；同步 textarea 值；禁用 clone 内控件 tab 焦点。
+  - 新视图渲染完成后，下一帧加 `is-forward`/`is-back`；旧页 260ms 淡出并上下位移（forward 上移 12px / back 下移 12px）；新页 `data-enter` 用相反 y 起始（forward +12px / back -9px）错峰 420ms/65ms；约 300ms 移除 ghost。
+  - 返回（返回檢查、再檢查）用 `back` 方向；导航进入结果/守护人/指南用 `forward`；首次载入不产生 ghost；動效关闭时不产生 ghost。
+  - 实测：home→guide 在 70ms 时 ghost `is-forward`、opacity≈0.23、已上移 9.3px；300ms 内移除；guide→home `is-back`；关闭后无 ghost；重开恢复。
+- 同类动效（复用同一节奏/缓动，不新增第二套动效库）：
+  - 導覽 active 底線：`::after` 由 scaleX(0) 到 1，0.28s cubic-bezier(.22,1,.36,1)。
+  - 示例選中勾：Galaxy AIVIIID checkbox 的勾號旋轉彈入（`sample-check-in` .34s；rotate -45°→0、scale 0→1）；示例 icon hover lift -2px/rotate -4°；點選時 Motion y[0,-3,0]、rotate[0,-6,0]。
+  - 深色/動效 Switch：Cksunandh 滑块节奏 + 轨道 `switch-bounce` 1.09（.34s），toggle 时触发。
+  - 上傳完成勾號：`check-draw` stroke-dashoffset 描畫（.42s）。
+  - 結果 / 守護 / 空態圖示：Motion 彈入 scale .82→1.06→1、y 4→-2→0、rotate -3→0，.5s、延遲 .12s。
+  - icon hover：返回左移 3px、語音 rotate -8°+scale 1.06、守護 rotate -4°、下載上移 2px、目錄 rotate -6°。
+  - 目錄展開/active、上傳、波紋、字號選中片與回彈、頁面入場沿用原有參數；所有新動效只做 transform/opacity（或 stroke-dashoffset）。
+- Logo（品牌，不是動效，但同輪交付）：
+  - 頁首紅色「香」印 → 原創「香江明珠」：深松綠圓角方、暖金珍珠＋光環、香江海浪；inline SVG；無 emoji/現成品牌/圖庫 logo。
+  - 資產：`brand/logo-mark.svg`、`logo-mark.png`（512 透明）、`logo-mark-preview.png`、`lockup-preview.png`、`README.txt`（原創、可商用、無第三方商標；非法律註冊意見）。文字仍用 ZFXJ Sans（OFL 1.1）。
+  - 選擇理由：公開開源圖示（Lucide/Phosphor MIT）多為通用符號，當品牌 logo 易撞款；第三方品牌/商標素材未必可商用；原創向量商用權限最清楚，也更容易做出沉穩、非 AI 的高級感。候選包括燈塔、盾牌、香字印；最後選珍珠＋海浪，對應「東方之珠／香江」，避免防騙產品常見的盾牌/鎖頭/機器人。
+- Galaxy 來源更新：Cksunandh Toggle Switch（既有）＋AIVIIID checkbox checkmark（本輪新增改裝）；Galaxy 為 MIT，組件默認帶動畫；本頁也默認開啟。許可已補進 `第三方許可.txt`。
+- 驗證：21 項測試通過（20 pass/1 Skip）；Taste 五寬度 No findings；Impeccable 文件 0 findings、URL 僅 bounce advisory；Chrome/Edge；390/320 無溢出；頁切換、開關、勾選、開關回彈、結果圖示、OS reduce 均實測；13 張預覽重拍；新品牌資產另存 `brand/`。
+- 邊界：OS reduce 不再自動生效（以頁内開關為準）；頁切換是自製 260ms ghost，不是 View Transition API；不做自動播放/循環；Logo 為原創非註冊商標；Demo 仍未錄。
