@@ -22,7 +22,7 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 |---|---|---|
 | A · 风险推理与隐私 | 成景行 | [#1 无密钥从命令行输出合法的 Mock 风险 JSON](https://github.com/tristanluo224/zhifu-xiangjiang/issues/1) |
 | B · 案例与工具 | 尹子航 | [#2 三条案例、五条官方来源及三个工具示例](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2) |
-| C · 长者交互与语音 | 冒出男 | [#3 已接入 A，支持自定义文字](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) |
+| C · 长者交互与语音 | 毛楚涵 | [#3 已接入 A，支持自定义文字](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) |
 | D · 产品与交付 | 罗培铭 | [#4 组织接口确认，核对交付清单](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4) |
 
 [12/22 联调冻结](https://github.com/tristanluo224/zhifu-xiangjiang/issues/5) → [12/25 回归测试](https://github.com/tristanluo224/zhifu-xiangjiang/issues/6) → [12/28 PPT 和 Demo](https://github.com/tristanluo224/zhifu-xiangjiang/issues/7) → [1/2 内部提交目标](https://github.com/tristanluo224/zhifu-xiangjiang/issues/8)
@@ -54,7 +54,9 @@ python -m venv .venv
 2. 切换到正常通知，再点检查。卡片应消失。也可以选择需核实与无法判断两种场景。
 3. 改写为虚构内容，确认旧结果消失，重新点检查。
 
-[高风险截图](ui/screenshots/mock_high.png) · [正常通知截图](ui/screenshots/mock_normal.png) · [验收与联调](tests/e2e/README.md)
+[高风险截图](ui/screenshots/mock_high.png) · [正常通知截图](ui/screenshots/mock_normal.png) · [转帐 caution 安全网截图](ui/screenshots/mock_caution.png) · [验收与联调](tests/e2e/README.md)
+
+C round 2：结果底部新增「家人守护卡」可下载（只含风险提示、下一步与热线，不含原文/个人资料；不会自动发送）；输入虚构的「换号＋急用钱＋转账＋唔好打」可看到 caution 安全网。A 的 root 风险规则仍待修，详见 [ui/README](ui/README.md)。
 
 文字演示无需联网或密钥。根依赖不含 `edge-tts`。若另装 [语音依赖](voice/requirements.txt)，点击播放会向外部服务发送固定粤语短提示。纯离线演示保留文字提示，不启用联网语音。
 

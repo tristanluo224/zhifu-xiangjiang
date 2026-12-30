@@ -1,6 +1,6 @@
 # 四人团队与职责
 
-**成员姓名严格按用户提供的写法记录；正式证件／报名写法需成员本人确认。职责是建议版，尚待团队确认。**
+**成员姓名按用户提供及本人确认记录：毛楚涵（C）于 2026-12-29 本人确认写法；其余成员待本人确认，报名／证件正式写法仍需核对。职责是建议版，尚待团队确认。**
 
 ## V1.1 模块边界（2026-12-18）
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | [A 成景行](https://github.com/tristanluo224/zhifu-xiangjiang/issues/1) | `agent/`、`schemas.py`、`privacy.py`、`tests/test_agent.py` | CLI 输出合法风险 JSON，含本地脱敏、模型适配、有限工具调用、Mock 和失败回退 |
 | [B 尹子航](https://github.com/tristanluo224/zhifu-xiangjiang/issues/2) | `data/`、`tools/`、`tests/test_tools.py`、`tests/test_cases.json` | 案例与官方来源、三个离线工具、14 条回归样本、数据审查与测试记录 |
-| [C 冒出男](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) | `app.py`、`ui/`、`voice/`、`tests/test_ui.py` | 长者界面、粤语短提示、模拟看板、截图和 Demo 录制剪辑 |
+| [C 毛楚涵](https://github.com/tristanluo224/zhifu-xiangjiang/issues/3) | `app.py`、`ui/`、`voice/`、`tests/test_ui.py` | 长者界面、粤语短提示、模拟看板、截图和 Demo 录制剪辑 |
 | [D 罗培铭](https://github.com/tristanluo224/zhifu-xiangjiang/issues/4) | `docs/`、`tests/e2e/`、`deliverables/`、`SPEC.md`、`README.md`、`requirements.txt`、`.env.example`、`.github/` 与协作说明 | 接口与文案、GitHub、合并与验收、架构图、测试报告、脚本、PPT 与提交检查 |
 
 B 提供脱敏样本，A 实现，C 提示，D 验收。三档文案由 D 定稿，B 复核，A 写入提示词，C 展示。C 录制剪辑，D 写脚本和验收。每人交一页 PPT 素材，由 D 汇总。12/26–28 再由 D 与 A 评估演示链接，仓库保持私有。
@@ -30,7 +30,7 @@ B 提供脱敏样本，A 实现，C 提示，D 验收。三档文案由 D 定稿
 |---|---|---|---|
 | 成景行 | 待成员确认 | 待成员确认 | 未知 |
 | 尹子航 | 待成员确认 | 待成员确认 | 未知 |
-| 冒出男 | 待成员确认 | 待成员确认 | 未知 |
+| 毛楚涵 | 已确认（本人，2026-12-29） | 已确认（本人，2026-12-29） | Windows / Python / GitHub |
 | 罗培铭 | 用户本人 | 待本人确认 | 未知 |
 
-2026-12-20 按 README 提交 `e9a11d7` 同步 B 的显示姓名。C 首轮由 `MaoChuhanJerry` 提交。报名用姓名与正式分工仍由成员核实。
+2026-12-20 按 README 提交 `e9a11d7` 同步 B 的显示姓名。C 首轮由 `MaoChuhanJerry`（毛楚涵）提交。2026-12-29 毛楚涵本人确认姓名写法与 C 模块职责；全仓库、提案 PPT/PDF 的姓名已同步更正。报名用姓名与其余成员正式分工仍待核对。

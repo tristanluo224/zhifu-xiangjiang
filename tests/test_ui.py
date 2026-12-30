@@ -22,8 +22,16 @@ from ui import formats  # noqa: E402
 from ui.backend import analyze_text  # noqa: E402
 from ui.mock_data import DEMO_SCENARIOS  # noqa: E402
 from ui.texts import (  # noqa: E402
+    CAUTION_LABEL,
+    CAUTION_NOTE,
+    CAUTION_TITLE,
+    CAUTION_VOICE,
     DEMO_NOTICE,
     EMPTY_INPUT_MESSAGE,
+    HANDOFF_BUTTON,
+    HANDOFF_SECTION,
+    HANDOFF_TITLE,
+    HOTLINE,
     MAX_INPUT_CHARS,
     TOO_LONG_MESSAGE,
     TOOL_NOT_RUN,
@@ -37,6 +45,10 @@ from voice.tts import TTSUnavailable, synthesize_cantonese  # noqa: E402
 APP = ROOT / "app.py"
 HIGH_TEXT = DEMO_SCENARIOS["high"].input_text
 CUSTOM_TEXT = "這是一段不是示範樣本的訊息，請幫我看看。"
+# Known A-mock false negative: "change phone + urgent money + transfer + don't
+# call". C shows a narrow transfer-caution supplement without changing A's
+# judgement or the nine-field result.
+CAUTION_TEXT = "【虛構】媽，我換咗電話，急住用錢，請立即轉帳畀我，唔好打嚟。"
 
 
 def all_markdown(at: AppTest) -> str:
@@ -104,6 +116,71 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(formats.guardian_should_show({"risk_level": "HIGH", "guardian_alert": False}))
         self.assertFalse(formats.guardian_should_show({"risk_level": "UNKNOWN", "guardian_alert": True}))
 
+    def test_caution_safety_net_is_narrow(self):
+        low = {"risk_level": "NO_OBVIOUS_RISK", "guardian_alert": False}
+        self.assertTrue(formats.caution_should_show(CAUTION_TEXT, low))
+        # False positives that the audit caught must stay quiet.
+        self.assertFalse(
+            formats.caution_should_show("我聽日轉帳畀你，唔急，到時再傾。", low)
+        )
+        self.assertFalse(
+            formats.caution_should_show("長者中心提醒：換領會員證，切勿轉帳給陌生人。", low)
+        )
+        # Only the low-risk branch; A's HIGH already warns on its own.
+        self.assertFalse(
+            formats.caution_should_show(
+                CAUTION_TEXT, {"risk_level": "HIGH", "guardian_alert": True}
+            )
+        )
+        self.assertFalse(formats.caution_should_show("", low))
+        self.assertFalse(formats.caution_should_show(None, low))
+        # Spoken prompt must agree with the caution card instead of repeating
+        # A's low-risk line; without a caution A's own prompt is untouched.
+        low_voice = {
+            "risk_level": "NO_OBVIOUS_RISK",
+            "voice_text": "暫時睇唔到明顯風險，記得核對邊個發畀你。",
+        }
+        self.assertEqual(formats.voice_text(low_voice, caution=True), CAUTION_VOICE)
+        self.assertEqual(
+            formats.voice_text(low_voice, caution=False),
+            "暫時睇唔到明顯風險，記得核對邊個發畀你。",
+        )
+        # Exact phrase from D's PR #21 review reproduction.
+        review_text = "【虛構】我換咗電話，好急，快啲轉帳，唔好打電話。"
+        with patch.dict(os.environ, mock_env()):
+            review_result = analyze_text(review_text)
+        self.assertTrue(formats.caution_should_show(review_text, review_result))
+        self.assertEqual(
+            formats.voice_text(review_result, caution=True), CAUTION_VOICE
+        )
+
+    def test_handoff_card_is_safe_and_family_readable(self):
+        with patch.dict(os.environ, mock_env()):
+            high = analyze_text(HIGH_TEXT)
+            low = analyze_text(CAUTION_TEXT)
+        high_card = formats.handoff_card(high)
+        self.assertIn(HANDOFF_TITLE, high_card)
+        self.assertIn("高度可疑", high_card)
+        self.assertIn(HOTLINE, high_card)
+        self.assertEqual(high_card.count("18222"), 1)
+        self.assertIn("演示模式", high_card)
+        self.assertIn("不含你貼上的原文", high_card)
+        self.assertNotIn(HIGH_TEXT, high_card)
+        self.assertNotIn("hkpost", high_card)
+        self.assertNotIn("http", high_card)
+        self.assertNotIn("HK-SCAM", high_card)
+        self.assertLess(len(high_card), 1200)
+
+        caution_card = formats.handoff_card(low, caution=True)
+        self.assertIn(CAUTION_TITLE, caution_card)
+        self.assertIn("系統原本判斷", caution_card)
+        self.assertIn(HOTLINE, caution_card)
+        self.assertNotIn(CAUTION_TEXT, caution_card)
+
+        live_card = formats.handoff_card({**high, "is_mock": False})
+        self.assertNotIn("演示模式", live_card)
+        self.assertIn(HANDOFF_TITLE, live_card)
+
     def test_tool_rows_show_not_run_and_no_match_message(self):
         rows = formats.tool_rows(DEMO_SCENARIOS["high"].result)
         self.assertEqual({row["status_label"] for row in rows}, {TOOL_NOT_RUN})
@@ -170,6 +247,12 @@ class AppTests(unittest.TestCase):
         rendered = all_markdown(at)
         self.assertIn(formats.risk_copy(expected["risk_level"]), rendered)
         self.assertIn(expected["summary"], rendered)
+        # A's aligned summary must not be shown twice when it matches the
+        # reviewed risk heading. If it differs, both remain visible.
+        aligned_summary = expected["summary"].strip().rstrip("。")
+        aligned_copy = formats.risk_copy(expected["risk_level"]).strip().rstrip("。")
+        if aligned_summary == aligned_copy:
+            self.assertEqual(rendered.count(expected["summary"]), 1)
         self.assertIn(DEMO_NOTICE, rendered)
         if formats.is_mock_result(expected):
             self.assertIn("演示模式", rendered)
@@ -183,6 +266,56 @@ class AppTests(unittest.TestCase):
             self.assertIn("模擬守護人提示", rendered)
         self.assertNotIn("只支援固定示例", rendered)
         self.assertNotIn("絕對安全", rendered)
+
+    def test_caution_safety_net_renders_above_a_original_judgement(self):
+        at = self._app()
+        at.text_area[0].set_value(CAUTION_TEXT).run()
+        at.button[0].click().run()
+        rendered = all_markdown(at)
+        self.assertIn(CAUTION_LABEL, rendered)
+        self.assertIn(CAUTION_TITLE, rendered)
+        self.assertIn(CAUTION_NOTE, rendered)
+        # A's original result remains visible and unchanged; no new risk level
+        # and no fabricated guardian alert.
+        self.assertIn(formats.risk_copy("NO_OBVIOUS_RISK"), rendered)
+        self.assertNotIn("模擬守護人提示", rendered)
+        self.assertNotIn(CAUTION_TEXT, rendered)
+        # The spoken/displayed Cantonese prompt follows the caution, not A's
+        # low-risk voice_text; the original A judgement stays visible above.
+        self.assertIn(CAUTION_VOICE, rendered)
+        self.assertNotIn("暫時睇唔到明顯風險", rendered)
+        # The playback button must synthesize the same caution phrase, not A's
+        # low-risk line (TTS is mocked; no network call in tests).
+        with patch("ui.render.synthesize_cantonese", return_value=b"mp3") as synth:
+            at.button(key="c_play_voice").click().run()
+        synth.assert_called_once_with(CAUTION_VOICE)
+        caution_index = next(
+            i for i, item in enumerate(at.markdown) if 'class="caution-card"' in item.value
+        )
+        risk_index = next(
+            i for i, item in enumerate(at.markdown) if 'class="risk-card' in item.value
+        )
+        self.assertLess(caution_index, risk_index)
+
+    def test_handoff_card_is_rendered_and_downloadable(self):
+        at = self._app()
+        at.button[0].click().run()
+        rendered = all_markdown(at)
+        self.assertIn(HANDOFF_SECTION, rendered)
+        self.assertIn(HANDOFF_TITLE, rendered)
+        self.assertIn(HOTLINE, rendered)
+        self.assertIn("演示模式", rendered)
+        cards = [
+            item.value for item in at.markdown if 'class="handoff-card"' in item.value
+        ]
+        self.assertEqual(len(cards), 1)
+        self.assertNotIn(HIGH_TEXT, cards[0])
+        self.assertNotIn("hkpost", cards[0])
+        self.assertNotIn("http", cards[0])
+        self.assertEqual(
+            [button.label for button in at.download_button], [HANDOFF_BUTTON]
+        )
+        self.assertEqual(at.download_button[0].key, "c_download_handoff")
 
     def test_examples_use_backend_and_clear_stale_results(self):
         at = self._app()

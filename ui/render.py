@@ -13,6 +13,11 @@ from . import formats
 from .backend import analyze_text
 from .mock_data import DEFAULT_SCENARIO_KEY, DEMO_SCENARIOS
 from .texts import (
+    CAUTION_ACTIONS,
+    CAUTION_DETAIL,
+    CAUTION_LABEL,
+    CAUTION_NOTE,
+    CAUTION_TITLE,
     DEMO_DETAIL,
     DEMO_NOTICE,
     EXAMPLE_EXPANDER_LABEL,
@@ -20,6 +25,9 @@ from .texts import (
     FOOTER_NOTE,
     GUARDIAN_DETAIL,
     GUARDIAN_NOTICE,
+    HANDOFF_BUTTON,
+    HANDOFF_NOTE,
+    HANDOFF_SECTION,
     HERO_EYEBROW,
     HERO_SUBTITLE,
     INPUT_PRIVACY_NOTICE,
@@ -178,6 +186,26 @@ div[data-testid="stLayoutWrapper"]:has(.stTextArea) {
 .guardian-icon { font-size: 1.25rem; line-height: 1.4; flex: 0 0 auto; }
 .guardian-title { font-weight: 800; color: #6A4A12; }
 .guardian-detail { color: #6A5A3E; font-size: 0.92rem; margin-top: 0.15rem; }
+.caution-card {
+  background: #FFF4E5; border: 1px solid #E7C58A; border-left: 8px solid var(--red);
+  border-radius: 16px; padding: 1rem 1.1rem; margin: 0.55rem 0 0.7rem 0;
+  box-shadow: 0 8px 24px rgba(178,58,72,0.08);
+}
+.caution-label { color: #8A5A12; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; }
+.caution-title { color: #7A2B36; font-size: 1.38rem; font-weight: 800; line-height: 1.45; margin-top: 0.12rem; }
+.caution-detail { color: #353D42; font-size: 1rem; line-height: 1.65; margin-top: 0.3rem; }
+.caution-list { margin: 0.35rem 0 0.2rem 1.2rem; padding: 0; color: #25323A; font-size: 1rem; line-height: 1.6; }
+.caution-note { color: #5F6E75; font-size: 0.88rem; line-height: 1.55; margin-top: 0.35rem; }
+.handoff-card {
+  background: #FFFDF8; border: 1px solid #E4C681; border-left: 8px solid #D19A33;
+  border-radius: 14px; padding: 0.85rem 1rem; color: #25323A; font-size: 0.98rem;
+  line-height: 1.7;
+}
+.stDownloadButton > button {
+  min-height: 3.1rem; font-size: 1rem; font-weight: 700; border-radius: 12px;
+  background-color: #FFFFFF; border-color: var(--amber); color: #6A4A12;
+}
+.stDownloadButton > button:hover { background-color: #FFF8EA; border-color: var(--amber); color: #5A4218; }
 .stTextArea label p, .stSelectbox label p { font-weight: 700; color: #34484F; }
 .stTextArea textarea { font-size: 1.18rem; line-height: 1.6; background: #FBFDFC; }
 .stButton > button { min-height: 3.1rem; font-size: 1.1rem; font-weight: 700; border-radius: 12px; }
@@ -192,8 +220,10 @@ div[data-testid="stLayoutWrapper"]:has(.stTextArea) {
 .footer-note { text-align: center; color: #53656D; font-size: 0.86rem; line-height: 1.6; margin-top: 1.6rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
 [data-testid="stCaptionContainer"] p { color: #53656D; font-size: 0.9rem; }
 .risk-summary, .evidence-title, .evidence-detail, .evidence-meta, .tool-note,
-.action-list, .limitation-list, .voice-card, .guardian-card, .footer-note { overflow-wrap: anywhere; }
-.stButton > button:focus-visible, .stTextArea textarea:focus-visible { outline: 3px solid #D19A33; outline-offset: 2px; }
+.action-list, .limitation-list, .voice-card, .guardian-card, .footer-note,
+.caution-detail, .caution-list, .caution-note, .handoff-card { overflow-wrap: anywhere; }
+.stButton > button:focus-visible, .stDownloadButton > button:focus-visible,
+.stTextArea textarea:focus-visible { outline: 3px solid #D19A33; outline-offset: 2px; }
 @media (max-width: 720px) {
   .block-container { padding-top: 1rem; }
   .tool-grid { grid-template-columns: 1fr; }
@@ -238,7 +268,10 @@ def _risk_card(result: dict[str, Any]) -> None:
     copy = RISK_COPY[level]
     summary = formats.summary_text(result)
     summary_html = ""
-    if summary:
+    # A's PR #20 aligned summary text with the reviewed risk copy. Show the
+    # "系統摘要" block only when it adds something beyond the heading; this
+    # keeps one clear conclusion in the risk card without hiding differences.
+    if summary and summary.strip().rstrip("。") != copy.strip().rstrip("。"):
         summary_html = (
             f'<div class="risk-summary-label">{_esc(SECTION_SUMMARY)}</div>'
             f'<div class="risk-summary">{_esc(summary)}</div>'
@@ -322,8 +355,8 @@ def _tools(result: dict[str, Any]) -> None:
     st.markdown(f'<div class="tool-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
-def _voice(result: dict[str, Any]) -> None:
-    value = formats.voice_text(result)
+def _voice(result: dict[str, Any], *, caution: bool = False) -> None:
+    value = formats.voice_text(result, caution=caution)
     if not value:
         return
     _section_title(SECTION_VOICE)
@@ -357,16 +390,51 @@ def _guardian(result: dict[str, Any]) -> None:
     )
 
 
-def render_result(result: dict[str, Any]) -> None:
+def _caution_card() -> None:
+    actions = "".join(f"<li>{_esc(item)}</li>" for item in CAUTION_ACTIONS)
+    st.markdown(
+        '<div class="caution-card">'
+        f'<div class="caution-label">{_esc(CAUTION_LABEL)}</div>'
+        f'<div class="caution-title">{_esc(CAUTION_TITLE)}</div>'
+        f'<div class="caution-detail">{_esc(CAUTION_DETAIL)}</div>'
+        f'<ol class="caution-list">{actions}</ol>'
+        f'<div class="caution-note">{_esc(CAUTION_NOTE)}</div>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def _handoff_card(result: dict[str, Any], *, caution: bool) -> None:
+    card = formats.handoff_card(result, caution=caution)
+    _section_title(HANDOFF_SECTION)
+    st.markdown(
+        f'<div class="handoff-card">{_esc(card).replace(chr(10), "<br>")}</div>',
+        unsafe_allow_html=True,
+    )
+    st.download_button(
+        HANDOFF_BUTTON,
+        data=card.encode("utf-8"),
+        file_name="zfxj_guardian_card.txt",
+        mime="text/plain",
+        key="c_download_handoff",
+        use_container_width=True,
+    )
+
+
+def render_result(result: dict[str, Any], text: str = "") -> None:
     if formats.is_mock_result(result):
         _demo_banner()
+    caution = formats.caution_should_show(text, result)
+    if caution:
+        _caution_card()
     _risk_card(result)
     _evidence(result)
     _recommendations(result)
     _limitations(result)
     _tools(result)
-    _voice(result)
+    _voice(result, caution=caution)
     _guardian(result)
+    _handoff_card(result, caution=caution)
 
 
 def render_app() -> None:
@@ -468,7 +536,7 @@ def render_app() -> None:
         and st.session_state.get("c_last_input_hash") == _input_hash(current_text)
     ):
         st.divider()
-        render_result(last_result)
+        render_result(last_result, current_text)
 
     st.markdown(
         f'<div class="footer-note">{_esc(FOOTER_NOTE)}</div>',
