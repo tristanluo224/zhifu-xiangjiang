@@ -145,6 +145,14 @@ class HelperTests(unittest.TestCase):
             formats.voice_text(low_voice, caution=False),
             "暫時睇唔到明顯風險，記得核對邊個發畀你。",
         )
+        # Exact phrase from D's PR #21 review reproduction.
+        review_text = "【虛構】我換咗電話，好急，快啲轉帳，唔好打電話。"
+        with patch.dict(os.environ, mock_env()):
+            review_result = analyze_text(review_text)
+        self.assertTrue(formats.caution_should_show(review_text, review_result))
+        self.assertEqual(
+            formats.voice_text(review_result, caution=True), CAUTION_VOICE
+        )
 
     def test_handoff_card_is_safe_and_family_readable(self):
         with patch.dict(os.environ, mock_env()):

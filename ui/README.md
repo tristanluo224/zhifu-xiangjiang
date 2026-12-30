@@ -82,10 +82,10 @@ C 自測本輪新增：A 的 `summary` 與大字文案相同時，風險卡只�
 - **PR #21**：head `4823cf3`，GitHub 狀態 `OPEN`、`MERGEABLE`、`mergeStateStatus=CLEAN`；未見 review／CI；等 D 驗收合併。
 - **自動測試**（本機 .venv，2026-12-30）：C **18/18**；D `preflight` 8/8、`smoke_home` 5/5、`check_agent_ui` 7/7；B 18/18；A 帶 `-X utf8` 16 項有 1 項已知 CLI 捕獲環境 error，去掉 `-X utf8` 後 16/16；`pip check` OK；`demo_offline` 通過（HIGH → NO_OBVIOUS_RISK → HIGH）。合計 72 項（A 環境說明見下）；`run_regression` 仍 5/19 證據類型差異、19/19 等級一致（B/D 待對齊，非 C 回歸）。
 - **C 瀏覽器實測**（Chrome + 實際 Streamlit）：換號催轉帳案例 → caution 卡在 A 風險卡之前、A 原判保留、「粵語短提示」顯示並以 `CAUTION_VOICE` 合成（不再出現 A 低風險語音）、不觸發守護人、原文不回顯；家人守護卡下載 `zfxj_guardian_card.txt` 841 B（caution），不含原文／URL，18222 一次；正常自訂訊息保留 A `voice_text`；空白輸入有錯誤提示且清舊結果；無 console/pageerror。在線 TTS 以 `CAUTION_VOICE` 實測成功（30,384 B MP3；首次網絡失敗，重試成功；界面失敗時仍回退文字）。
-- **靜態第三版**（PR #22 / 發群包）：21 項（20 通過、1 Skip）；本機 Edge 重測首頁新 Logo、動效開關、虛擬示範上傳（68 字 → 高度可疑）、8 節指南/目錄 hover、動效關閉後仍可檢查、無外部請求和 console error；發群包 57 檔（3,466,026 B），內含 `brand/` 與 13 張預覽。
+- **靜態第三版**（PR #22 / 發群包）：21 項（20 通過、1 Skip）；本機 Edge 重測首頁新 Logo、動效開關、虛擬示範上傳（68 字 → 高度可疑）、8 節指南/目錄 hover、動效關閉後仍可檢查、無外部請求和 console error；**D 驗收复测 #2 已修**：PDF 40 頁上限／20,000 字上限未讀內容會在結果卡上方顯示「文件未全部檢查」（未檢查頁／字 + 只代表已檢查部分；高風險保留；恰好 40 頁不誤報）；`document` 加 `pages_scanned`/`pages_skipped`/`page_truncated`/`failed_pages`/`partial`/`notices`；本機 Chrome 以 41 頁風險在第 40／41 頁、40 頁、超字數四種情況復測；發群包重建後含 `tests/fixtures/risk_page.pdf`。
 - **C 材料**：`ui/screenshots/mock_caution.png` 已重拍（1120×3060，新語音）；`C_模块一页素材_毛楚涵.pptx/.pdf` 已更新至 `4823cf3`、補「caution 時用核實短句」與 2026-12-30 日期；`ui/README.md`、`deliverables/RESOURCES.md`、`docs/14_PROJECT_LOG.md` 同步。
 - **待外部／需確認（不冒充完成）**：
-  - 本工作區未找到 2026-12-30 錄好的 Demo 影片；未能核對音畫、字幕對時、分享權限與是否使用第三版畫面。
+  - Demo 由其他組員錄製／整理（用戶 2026-12-30 確認，C 不再跟進）；本工作區未找到影片，故不核對音畫／字幕／分享權限。
   - 倉庫內 `deliverables/DEMO_SCRIPT.md` 仍為 2026-12-29 主線 v0.3、`proposal_draft_v0.3.pptx` 仍為 12/28（ec52071）、`SUBMISSION_CHECKLIST.md` 仍寫「待錄製」、`TEST_REPORT.md` 仍寫 C 14/70 項 — 這些屬 D/共用材料，未由 C 擅自覆寫；需要 D/你確認更新版是否已提交。
   - `毛楚涵-C模块职责与完成情况-2026-12-29.pdf` 是 12/29 的歷史快照（仍寫 e6075dc、Demo 未錄）；未改源檔；如要作為最終交付，需用 12/30 狀態重生成或附補遺。
   - A 的 P0 根因仍未修；C 的 caution 只是二審。B 的簡體摘要、5 條證據預期、2000 字首尾空白口徑仍未由 A/B/D 收口；真機/讀屏/長者測試未做。
