@@ -61,3 +61,15 @@
 4. 香港特別行政區政府一站通 — `gov.hk`  
    <https://www.gov.hk>（核查日期：`2027-01-01`，HTTP 200）  
    用于政府官方域名白名單核對。
+
+5. 香港證券及期貨事務監察委員會（SFC）— `sfc.hk`  
+   <https://www.sfc.hk/tc/alert-list>（核查日期：`2027-01-01`）  
+   對應案例 `HK-SCAM-0007`（虛假投資群組／老師帶單／解凍費騙案，對應 2026 香港投資騙案佔比近半趨勢），官方查詢熱線 `2231 1222` 已加入 `privacy.py` 公開熱線白名單。
+
+6. 香港稅務局（IRD）— `ird.gov.hk`  
+   <https://www.ird.gov.hk>（核查日期：`2027-01-01`）  
+   用於官方域名白名單與 `#IRD` 短訊前綴核對，官方查詢熱線 `187 8088` 已加入 `privacy.py` 公開熱線白名單。
+
+7. 香港警務處守網者（CyberDefender）— `cyberdefender.hk`  
+   <https://cyberdefender.hk/scameter/>（核查日期：`2027-01-01`）  
+   對應新增案例 `HK-SCAM-0008`（WhatsApp 帳號騎劫、誘掃假二維碼、索取六位數轉移碼及 AI 仿聲借錢騙案指引）。

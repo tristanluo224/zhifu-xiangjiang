@@ -21,6 +21,7 @@ MAX_TEXT_CHARS = 20_000
 CHUNK_CHARS = 1_800
 MAX_PDF_PAGES = 40
 MAX_DOCX_XML_BYTES = 8 * 1024 * 1024
+MAX_DOCX_RELS_BYTES = 1 * 1024 * 1024
 TEXT_EXTENSIONS = {".txt", ".md", ".csv", ".json", ".log"}
 SUPPORTED_EXTENSIONS = TEXT_EXTENSIONS | {".docx", ".pdf"}
 
@@ -76,6 +77,7 @@ def _decode_text(data: bytes) -> str:
 
 
 def _extract_docx(data: bytes) -> str:
+    hidden_links: list[str] = []
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             try:
@@ -85,6 +87,34 @@ def _extract_docx(data: bytes) -> str:
             if info.file_size > MAX_DOCX_XML_BYTES:
                 raise DocumentError("DOCX 內容過大，未能讀取。")
             xml_bytes = archive.read(info)
+            # Also inspect external hyperlinks in word/_rels/document.xml.rels so
+            # phishing URLs concealed behind benign anchor text ("按此核實") cannot
+            # evade url_check / lookup_official. Never echoes raw links to the UI.
+            try:
+                rels_info = archive.getinfo("word/_rels/document.xml.rels")
+            except KeyError:
+                rels_info = None
+            if rels_info is not None and 0 < rels_info.file_size <= MAX_DOCX_RELS_BYTES:
+                try:
+                    rels_root = ET.fromstring(archive.read(rels_info))
+                    seen_targets: set[str] = set()
+                    for rel in rels_root.iter():
+                        if not rel.tag.endswith("}Relationship"):
+                            continue
+                        rel_type = rel.attrib.get("Type", "")
+                        target_mode = rel.attrib.get("TargetMode", "")
+                        target = (rel.attrib.get("Target") or "").strip()
+                        if (
+                            rel_type.endswith("/hyperlink")
+                            and target_mode.lower() == "external"
+                            and target
+                            and target.lower().startswith(("http://", "https://", "ftp://", "javascript:", "data:"))
+                            and target not in seen_targets
+                        ):
+                            seen_targets.add(target)
+                            hidden_links.append(target)
+                except ET.ParseError:
+                    pass
     except zipfile.BadZipFile as exc:
         raise DocumentError("這個 .docx 檔案無法讀取，請確認檔案沒有損壞。") from exc
 
@@ -109,6 +139,8 @@ def _extract_docx(data: bytes) -> str:
         text = "".join(pieces).strip()
         if text:
             paragraphs.append(text)
+    if hidden_links:
+        paragraphs.append("文件內嵌外部連結：" + " ".join(hidden_links[:20]))
     return "\n".join(paragraphs)
 
 

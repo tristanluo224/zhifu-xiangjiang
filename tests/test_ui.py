@@ -223,6 +223,24 @@ class HelperTests(unittest.TestCase):
         self.assertNotIn("A123456", shield["summary_zh"])
         self.assertNotIn("482910", shield["summary_zh"])
 
+        # 5. Investment scam (SFC) & WhatsApp hijack cards/coaches (zero PII echo)
+        inv_msg = "【虛構】老師帶單內幕貼士，保證回報，要求交解凍費先可提現，驗證碼 482910。"
+        wa_msg = "【虛構】請掃二維碼登入網頁版並交出 WhatsApp 轉移碼 654-321，AI 仿聲急借錢。"
+        with patch.dict(os.environ, mock_env()):
+            inv_res = analyze_text(inv_msg)
+            wa_res = analyze_text(wa_msg)
+        inv_cards = formats.official_verify_cards(inv_msg, inv_res)
+        self.assertEqual(inv_cards[0]["domain"], "sfc.hk/tc/alert-list")
+        self.assertEqual(inv_cards[0]["hotline"], "2231 1222")
+        inv_coach = formats.cantonese_reply_coach(inv_msg, inv_res)
+        self.assertIsNotNone(inv_coach)
+        self.assertIn("證監會", inv_coach["script"])
+        self.assertNotIn("482910", inv_coach["script"])
+        wa_coach = formats.cantonese_reply_coach(wa_msg, wa_res)
+        self.assertIsNotNone(wa_coach)
+        self.assertIn("二維碼", wa_coach["script"])
+        self.assertNotIn("654-321", wa_coach["script"])
+
     def test_handoff_card_is_safe_and_family_readable(self):
         with patch.dict(os.environ, mock_env()):
             high = analyze_text(HIGH_TEXT)
@@ -476,6 +494,18 @@ class AppTests(unittest.TestCase):
         self.assertNotIn("raw-secret-input", rendered)
         self.assertNotIn("這段文字不應出現在錯誤提示", rendered)
         self.assertNotIn("證據與來源", rendered)
+
+    def test_accessibility_toggles_large_font_and_dark_mode(self):
+        at = self._app()
+        at.toggle(key="c_large_font").set_value(True).run()
+        at.toggle(key="c_dark_mode").set_value(True).run()
+        self.assertFalse(at.exception)
+        rendered = all_markdown(at)
+        self.assertIn("22px", rendered)
+        self.assertIn("#0F1F22", rendered)
+        at.button[0].click().run()
+        self.assertFalse(at.exception)
+        self.assertIn("高度可疑", all_markdown(at))
 
     def test_voice_failure_preserves_text_and_result(self):
         expected = analyze_text(HIGH_TEXT)

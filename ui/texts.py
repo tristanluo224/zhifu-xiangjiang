@@ -93,6 +93,7 @@ SECTION_TOOLS = "工具狀態（本次）"
 SECTION_VOICE = "粵語短提示"
 TECH_TRACE_EXPANDER = "🔧 技術透視：本機脫敏護盾、Agent 編排軌跡與 9 字段契約（供評審核查）"
 LARGE_FONT_TOGGLE = "特大字體（方便長者閱讀）"
+DARK_MODE_TOGGLE = "深色護眼模式（減少夜間刺眼）"
 CHECKLIST_NOTE = "打勾只作今次核對參考，不會儲存紀錄，亦不會自動撥號或發送訊息。"
 
 # C-side safety net for a known A-mock false negative. This does not add a

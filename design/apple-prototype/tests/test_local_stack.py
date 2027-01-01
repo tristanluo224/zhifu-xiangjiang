@@ -419,6 +419,52 @@ class ServerCase(unittest.TestCase):
         )
         self.assertEqual(status, 403)
 
+    def test_scan_document_docx_catches_hidden_external_phishing_hyperlink(self):
+        # Benign anchor text conceals a phishing URL inside word/_rels/document.xml.rels.
+        rels_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId9" '
+            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" '
+            'Target="https://hkpost-fee-demo.invalid/pay" TargetMode="External"/>'
+            '</Relationships>'
+        )
+        doc_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            '<w:body><w:p><w:r><w:t>【香港郵政通知】請按此按鈕查閱最新派遞收據。</w:t></w:r></w:p></w:body></w:document>'
+        )
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("word/document.xml", doc_xml)
+            zf.writestr("word/_rels/document.xml.rels", rels_xml)
+        status, _, data = self.upload_doc("receipt.docx", buf.getvalue())
+        self.assertEqual(status, 200, data[:300])
+        payload = json.loads(data)
+        self.assertEqual(payload["document"]["format"], "docx")
+        self.assertEqual(payload["level"], "HIGH")
+        self.assertTrue(payload["guardian"])
+        raw_out = json.dumps(payload, ensure_ascii=False)
+        self.assertNotIn("hkpost-fee-demo.invalid/pay", raw_out)
+        self.assertTrue(any(e.get("source") == "網址檢查" for e in payload["evidence"]))
+
+    def test_investment_and_whatsapp_hijack_2026_cases(self):
+        inv = self.api_json("【虛構】股評人老師帶單內幕貼士，保證回報，無法提現要交解凍費。")
+        self.assertEqual(inv["level"], "HIGH")
+        self.assertTrue(inv["guardian"])
+        self.assertTrue(any("HK-SCAM-0007" in e.get("label", "") for e in inv["evidence"]))
+
+        wa = self.api_json("【虛構】請掃二維碼登入網頁版並交出六位數轉移碼，AI 仿聲急借錢。")
+        self.assertEqual(wa["level"], "HIGH")
+        self.assertTrue(wa["guardian"])
+        self.assertTrue(any("HK-SCAM-0008" in e.get("label", "") for e in wa["evidence"]))
+
+    def test_whatsapp_transfer_code_redacted_no_echo(self):
+        msg = "【虛構】請將 WhatsApp 轉移碼 654-321 發畀我，或致電證監會 2231 1222 查詢。"
+        data = self.api_json(msg)
+        raw_out = json.dumps(data, ensure_ascii=False)
+        self.assertNotIn("654-321", raw_out)
+
     # --- Frontend static invariants ---
 
     def test_frontend_has_mock_voice_and_privacy_contract(self):

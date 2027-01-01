@@ -107,6 +107,19 @@ class TestPrivacyRedaction(unittest.TestCase):
         self.assertNotIn("9123 4567", res.redacted_text)
         self.assertEqual(res.matched_types, ["phone"])
 
+    def test_whatsapp_transfer_code_redaction_and_new_hotlines(self) -> None:
+        raw = (
+            "【虛構】請把 WhatsApp 轉移碼 654-321 發給我；"
+            "官方查詢請撥證監會 2231 1222 或稅務局 187 8088。"
+        )
+        res = redact_sensitive_text(raw)
+        self.assertTrue(res.ok)
+        self.assertNotIn("654-321", res.redacted_text)
+        self.assertIn("轉移碼 [OTP]", res.redacted_text)
+        self.assertIn("2231 1222", res.redacted_text)
+        self.assertIn("187 8088", res.redacted_text)
+        self.assertEqual(res.matched_types, ["otp"])
+
     def test_invalid_input_fails_closed(self) -> None:
         res = redact_sensitive_text(None)  # type: ignore[arg-type]
         self.assertFalse(res.ok)

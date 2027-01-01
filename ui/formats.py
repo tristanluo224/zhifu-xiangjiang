@@ -254,6 +254,24 @@ _HK_OFFICIAL_PROFILES: tuple[dict[str, Any], ...] = (
         "domain": "hkma.gov.hk",
         "hotline": "2878 8196（銀行事宜請撥銀行卡背面熱線）",
     },
+    {
+        "id": "sfc",
+        "name": "香港證券及期貨事務監察委員會（SFC）",
+        "pattern": re.compile(r"證監會|证监会|投資|投资|股評|股评|老師帶單|老师带单|虛擬資產|虚拟资产|加密貨幣|加密货币|內幕|内幕|解凍費|解冻费", re.IGNORECASE),
+        "ssrs_prefix": None,
+        "ssrs_rule": "任何聲稱「保證高回報」「內幕貼士」的投資群組皆屬高危；投資前請先於證監會可疑網站名單核查。",
+        "domain": "sfc.hk/tc/alert-list",
+        "hotline": "2231 1222",
+    },
+    {
+        "id": "ird",
+        "name": "香港稅務局（IRD）",
+        "pattern": re.compile(r"稅務局|税务局|退稅|退税|評稅|评税|報稅|报税|ird", re.IGNORECASE),
+        "ssrs_prefix": "#IRD",
+        "ssrs_rule": "香港稅務局不會透過附帶超連結的短訊或電郵要求市民提供信用卡或銀行戶口資料辦理退稅。",
+        "domain": "ird.gov.hk",
+        "hotline": "187 8088",
+    },
 )
 
 _ADCC_DEFAULT_PROFILE: dict[str, str | None] = {
@@ -378,6 +396,26 @@ def cantonese_reply_coach(
 
     safe_text = _safe_redacted_text(text)
     ev_joined = " ".join(str(item.get("label") or "") for item in _evidence_list(result))
+
+    if (
+        "HK-SCAM-0008" in ev_joined
+        or (safe_text and re.search(r"騎劫|骑劫|轉移碼|转移码|登入碼|登录码|二維碼|二维码|仿聲|仿声|深度偽造", safe_text))
+    ):
+        return {
+            "title": "對方叫你掃二維碼、交轉移碼或語音催借錢？用呢句保護自己",
+            "script": "「我唔會掃陌生二維碼，亦唔會交出任何六位數驗證碼；借錢我會收線用舊電話直接問返本人。」",
+            "why": "騙徒常用假網頁版二維碼或轉移碼騎劫 WhatsApp，甚至配合 AI 仿聲冒認親友，收線回撥舊號即可拆穿。",
+        }
+
+    if (
+        "HK-SCAM-0007" in ev_joined
+        or (safe_text and re.search(r"老師帶單|老师带单|內幕|内幕|保證回報|保证回报|假投資|虛擬資產|虚拟资产|解凍費|解冻费|穩賺|稳赚", safe_text))
+    ):
+        return {
+            "title": "有人拉你入投資群話「穩賺高回報」？照講呢句即刻拒絕",
+            "script": "「我唔會轉錢去陌生戶口投資，亦唔會裝陌生投資程式；我要先同屋企人商量同上證監會網站查清楚。」",
+            "why": "香港長者投資騙案單宗損失極高，凡標榜內幕貼士或要交解凍費先可提現的幾乎全屬騙局。",
+        }
 
     if caution or "HK-SCAM-0001" in ev_joined or (
         safe_text and (_TRANSFER_RE.search(safe_text) or _CHANGE_RE.search(safe_text))

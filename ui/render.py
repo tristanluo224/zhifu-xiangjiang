@@ -22,6 +22,7 @@ from .texts import (
     CHECKLIST_NOTE,
     CLUES_NOTE,
     COACH_NOTE,
+    DARK_MODE_TOGGLE,
     DEMO_DETAIL,
     DEMO_NOTICE,
     EXAMPLE_EXPANDER_LABEL,
@@ -319,11 +320,81 @@ h1 { font-size: 2.35rem !important; }
 </style>
 """
 
+DARK_MODE_CSS = """
+<style>
+:root {
+  --ink: #F1F7F6;
+  --muted: #C8D8D6;
+  --line: #2A484D;
+  --teal: #62C3BC;
+  --teal-soft: #1B373B;
+  --amber: #E5B34E;
+  --amber-soft: #332914;
+}
+.stApp { background: #0F1F22 !important; color: #F1F7F6 !important; }
+html, body, [class*="css"] { color: #F1F7F6 !important; }
+h1 { color: #7AD6CF !important; }
+.hero-eyebrow { color: #F4CF7B !important; }
+.hero-subtitle, [data-testid="stCaptionContainer"] p, .footer-note { color: #C8D8D6 !important; }
+.meta-chip { background: #1B373B !important; color: #9DE2DC !important; border-color: #2A484D !important; }
+div[data-testid="stLayoutWrapper"]:has(.stTextArea) {
+  background: #172D31 !important; border-color: #2A484D !important;
+}
+.stTextArea textarea {
+  background: #13262A !important; color: #F1F7F6 !important; border-color: #2A484D !important;
+}
+.privacy-note, .voice-card, .evidence-card, .clue-card, .official-card, .tool-card {
+  background: #172D31 !important; border-color: #2A484D !important; color: #F1F7F6 !important;
+}
+.evidence-title, .evidence-detail, .evidence-meta, .clue-detail, .official-row, .official-rule,
+.tool-name, .action-list, .limitation-list, .risk-copy, .risk-summary, .coach-why {
+  color: #E7F2F0 !important;
+}
+.clue-title, .official-name, .section-title, .coach-title { color: #F4CF7B !important; }
+.official-badge { background: #332914 !important; color: #F4CF7B !important; border-color: #7D5E23 !important; }
+.badge, .checklist-progress { background: #1B373B !important; color: #9DE2DC !important; }
+.risk-high { background: #3B1E24 !important; border-color: #6B2D38 !important; border-left-color: #E06B78 !important; }
+.risk-check { background: #392C16 !important; border-color: #6C5222 !important; border-left-color: #E5B34E !important; }
+.risk-normal { background: #173428 !important; border-color: #265942 !important; border-left-color: #5EC295 !important; }
+.risk-unknown { background: #222E31 !important; border-color: #394C51 !important; border-left-color: #8BA3A9 !important; }
+.demo-banner, .guardian-card {
+  background: #332914 !important; border-color: #6C5222 !important; border-left-color: #E5B34E !important; color: #F7DFA6 !important;
+}
+.guardian-title, .guardian-detail { color: #F7DFA6 !important; }
+.privacy-shield {
+  background: #153230 !important; border-color: #2A5753 !important; border-left-color: #62C3BC !important; color: #DDF3F0 !important;
+}
+.coach-card {
+  background: #2C2415 !important; border-color: #6C5222 !important; border-left-color: #E5B34E !important;
+}
+.coach-script {
+  background: #1B2B2E !important; color: #F7F1E2 !important; border-color: #7C6330 !important;
+}
+.caution-card {
+  background: #352023 !important; border-color: #7A3B43 !important; border-left-color: #E5B34E !important;
+}
+.caution-label, .caution-title { color: #F4CF7B !important; }
+.caution-detail, .caution-list, .caution-note { color: #ECEFEF !important; }
+.handoff-card {
+  background: #252219 !important; border-color: #6A5730 !important; border-left-color: #E5B34E !important; color: #F1F7F6 !important;
+}
+.trace-step {
+  background: #183034 !important; border-color: #2A484D !important;
+}
+.trace-num { color: #F4CF7B !important; }
+.trace-name { color: #7AD6CF !important; }
+.trace-meta { color: #C8D8D6 !important; }
+.footer-note { border-top-color: #2A484D !important; }
+</style>
+"""
 
-def inject_css(*, large_font: bool = False) -> None:
+
+def inject_css(*, large_font: bool = False, dark_mode: bool = False) -> None:
     st.markdown(CSS, unsafe_allow_html=True)
     if large_font:
         st.markdown(LARGE_FONT_CSS, unsafe_allow_html=True)
+    if dark_mode:
+        st.markdown(DARK_MODE_CSS, unsafe_allow_html=True)
 
 
 def _section_title(value: str) -> None:
@@ -651,7 +722,8 @@ def render_app() -> None:
         initial_sidebar_state="collapsed",
     )
     large_font = bool(st.session_state.get("c_large_font", False))
-    inject_css(large_font=large_font)
+    dark_mode = bool(st.session_state.get("c_dark_mode", False))
+    inject_css(large_font=large_font, dark_mode=dark_mode)
 
     if "c_scenario" not in st.session_state:
         st.session_state["c_scenario"] = DEFAULT_SCENARIO_KEY
@@ -695,7 +767,11 @@ def render_app() -> None:
         f'<span class="meta-chip">{_esc(chip)}</span>' for chip in META_CHIPS
     )
     st.markdown(f'<div class="meta-row">{chips}</div>', unsafe_allow_html=True)
-    st.toggle(LARGE_FONT_TOGGLE, key="c_large_font")
+    toggle_col1, toggle_col2 = st.columns(2)
+    with toggle_col1:
+        st.toggle(LARGE_FONT_TOGGLE, key="c_large_font")
+    with toggle_col2:
+        st.toggle(DARK_MODE_TOGGLE, key="c_dark_mode")
 
     with st.container(border=True):
         st.markdown(

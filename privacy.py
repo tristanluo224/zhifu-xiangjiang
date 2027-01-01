@@ -53,6 +53,8 @@ PUBLIC_HOTLINE_WHITELIST: FrozenSet[str] = frozenset(
         "25277177",  # 香港警务处反诈骗协调中心/警方热线示例
         "28605012",  # 香港警务处网络及科技罪案热线
         "38537333",  # 运输署「易通行」客户服务热线
+        "22311222",  # 香港证券及期货事务监察委员会（SFC）查询热线
+        "1878088",   # 香港税务局查询热线
     }
 )
 
@@ -214,11 +216,13 @@ def _replace_bank_card(match: re.Match[str], _whitelist: FrozenSet[str]) -> Tupl
     return raw, False
 
 
-# 规则 4：一次性验证码（OTP）— 结合上下文关键词 + 4–8 位数字，仅替换数字部分并保留语义提示
+# 规则 4：一次性验证码（OTP）— 结合上下文关键词 + 4–8 位数字（含 WhatsApp 6 位转移码 123-456），仅替换数字部分并保留语义提示
 _OTP_PATTERN = re.compile(
-    r"((?:验证码|驗證碼|动态码|動態碼|一次密碼|一次性密码|校验码|校驗碼|安全码|安全碼|OTP|verification\s*code|passcode)"
+    r"((?:验证码|驗證碼|动态码|動態碼|一次密碼|一次性密码|校验码|校驗碼|安全码|安全碼"
+    r"|登入碼|登录码|轉移碼|转移码|認證碼|认证码|確認碼|确认码"
+    r"|OTP|verification\s*code|passcode)"
     r"[\s:：为為是]{0,4})"
-    r"(\d{4,8})(?!\d)",
+    r"(\d{3}-\d{3}|\d{4,8})(?!\d)",
     re.IGNORECASE,
 )
 

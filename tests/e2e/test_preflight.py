@@ -118,6 +118,25 @@ class Preflight(unittest.TestCase):
         self.assertEqual(previous, "00:" + rows[-1][1] + ",000")
         self.assertEqual("".join(narration), "".join(row[2] for row in rows))
 
+    def test_final_proposal_pptx_integrity(self):
+        path = ROOT / "deliverables" / "OC-SS-1095_CLYM_Proposal.pptx"
+        self.assertTrue(path.exists(), "Final 21-slide Proposal PPTX missing")
+        self.assertLessEqual(path.stat().st_size, 10_000_000)
+        with ZipFile(path) as deck:
+            self.assertIsNone(deck.testzip())
+            slides = ElementTree.fromstring(deck.read("ppt/presentation.xml"))
+            count = len(slides.findall("./{*}sldIdLst/{*}sldId"))
+            self.assertEqual(count, 21)
+            all_text = []
+            for idx in range(1, count + 1):
+                xml = deck.read(f"ppt/slides/slide{idx}.xml")
+                all_text.append("".join(ElementTree.fromstring(xml).itertext()))
+            joined = "\n".join(all_text)
+            self.assertIn("CLYM", joined)
+            self.assertIn("OC-SS-1095", joined)
+            self.assertNotIn("20 通過 / 1 Skip", joined)
+            self.assertNotIn("is_valid_hkid_checksum", joined)
+
     def test_local_references(self):
         docs = [ROOT / "README.md", ROOT / "SPEC.md", Path(__file__).with_name("README.md")]
         for folder in ("docs", "deliverables"):

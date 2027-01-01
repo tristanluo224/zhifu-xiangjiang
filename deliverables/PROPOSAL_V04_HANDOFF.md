@@ -1,54 +1,24 @@
-# 給隊友（D 模組）的 Proposal v0.4 更新交接清單
+# Final Sync Notes — `OC-SS-1095_CLYM_Proposal.pptx`（2027-01-01 Round Check #2）
 
-> 按分工 Proposal PPTX 交由隊友（羅培銘）統一排版定稿，本文件匯總了我們按《Participant Handbook》第 17–19 頁評分規則核對出的 **必補得分點**、**2027-01-01 最新可核實工程數據** 以及 **已準備好的高清配圖路徑**，方便直接套進 PPT（維持 ≤ 10 頁、≤ 10 MB）。
+隊長定稿的 **21 頁正式提案**已整合至 [OC-SS-1095_CLYM_Proposal.pptx](OC-SS-1095_CLYM_Proposal.pptx)（1.64 MB，零排版／元素改動，僅對文字數據與兩處肉眼可見的疊字／孤字進行精準修正）：
 
----
-
-## 1. 最關鍵必補頁：商業價值、成本效益與 ESG（占 20% 評分＋必寫第 4 板塊！）
-
-目前 `proposal_draft_v0.3.pptx` 第 9 頁只寫了「長者中心小規模試點」，**缺少手冊 p.17 & p.19 明確要求的商業模式、規模化落地與成本效益**。建議擴充第 9 頁為「社區試點、商業模式與社會影響（ESG）」：
-
-- **三段式落地路徑**：
-  1. **Phase 1 社區試點（0–3 個月）**：與香港長者中心／NGO 合作開展免費虛構短訊工作坊，量度「長者獨立找到官方核實渠道率」「正常通知誤拒率」「社工協助耗時降幅」；
-  2. **Phase 2 B2G / B2B2C 授權與 ESG 合作（3–12 個月）**：對接重視防騙合規與 ESG 的香港零售銀行、電訊商與社福機構，以「白標防騙組件／社區版訂閱授權／銀行 ESG 贊助」實現可持續營運，直接減少銀行涉詐賠付與客服成本；
-  3. **Phase 3 家庭與跨境長者延伸（12 個月+）**：公益免費基礎版＋可選家屬守護與多語種（粵語／潮州／福建話及長文件掃描）增值方案。
-- **極致成本效益護城河**：本地脫敏＋離線三工具規則優先，常規防騙核驗推理成本趨近 **HK\$0**、端到端耗時僅 **~1.8 ms**；僅疑難語義按需路由至輕量雲端模型，比「全量直連大模型」節省 **80%+** API 費用，適合公益與大規模社區部署。
-
----
-
-## 2. 最新可核實的產品巧思與工程數據（取代 v0.3 的 12/28 舊數據）
-
-建議將舊版第 7 頁的 *「仍有 5 條樣本的證據類型與預期不同」* 改為最新實測成績，並把以下亮點寫入第 3–8 頁：
-
-1. **香港本土特色創意（拉開與通用套殼 ChatGPT 的差距）**：
-   - **香港通訊辦「#」號短訊發送人（OFCA SSRS）核驗**：提及香港郵政（`#HKPost`）、易通行（`#HKeToll`）、本港銀行卻無 `#` 前綴時，在「可疑點放大鏡」即時點破；
-   - **「唔知點覆？」粵語防騙反問口訣卡**：破解長者收到催促短訊時的慌張失措（Cognitive Freeze），按冒認親友／假冒官員／釣魚連結提供一句照讀即可的粵語拆穿話術；
-   - **本港官方核實名片（離線白名單）**：不靠長者自己 Google 避免誤入假廣告，直接離線展示已核對官網與熱線（香港郵政 `2921 2222`、易通行 `3853 7333`、入境處 `2824 6111`、防騙易 `18222`）；
-   - **本機隱私護盾回執 ＋ 評審技術透視摺疊欄**：主屏保持長者極簡大字，摺疊欄供技術評審一眼審計本機脫敏計數（HKID 模 11 / 銀行卡 Luhn / 10 條香港熱線豁免）、5 步流水線與 9 字段安全契約；
-   - **特大字體開關 ＋ 一步步可打勾行動清單 ＋ 家人守護卡（長者主動下載 `.txt`，絕不含原文或個資）**。
-2. **安全修復與測試成績（2027-01-01 一鍵門禁 `scripts/run_all_checks.py` 實測）**：
-   - 修復 **P0 粵語換號催促轉帳漏報根因**（並保留 C 側轉帳二審作為縱深防禦）及 **「官網＋釣魚網」白域名掩護繞過**；
-   - 案例庫由 4 條擴至 **6 條香港官方警示案例**（新增易通行 `HK-SCAM-0005`、銀行／金管局 `HK-SCAM-0006`），官方域名表由 6 條擴至 **10 條**；
-   - 9 大測試套件 **100% 通過（0 失敗、0 跳過）**：主線單測＋UI＋E2E **79/79**、虛構樣本離線回歸 **21/21（0 差異，退出碼 0）**、Apple 高保真交互原型（含本機 PDF/DOCX 40 頁誠實警示文件掃描）**21/21（0 Skip）**；
-   - 21 條樣本端到端離線耗時：**平均 1.78 ms｜P95 2.74 ms**（誠實標註不推算真實防騙率）。
-
----
-
-## 3. 已備妥可直接貼入 PPT 的高清配圖
-
-| 建議頁碼 | 檔案路徑 | 展示內容 |
+| 頁碼 | 修正類型 | 修正摘要 |
 |---|---|---|
-| 第 3／4 頁（長者介面與巧思） | [v04_clues_coach.png](../ui/screenshots/v04_clues_coach.png) | 高危行動先行卡 ＋ 本機隱私護盾 ＋ 可疑點放大鏡（含 `#HKPost`）＋ 粵語防騙反問口訣 |
-| 第 4／6 頁（核實名片與證據） | [v04_official_evidence.png](../ui/screenshots/v04_official_evidence.png) | 互動打勾清單 ＋ 本港官方核實名片（香港郵政 `#HKPost` / 警方 18222）＋ 可溯源證據卡 |
-| 第 4／7 頁（守護卡與技術透視） | [v04_handoff_trace.png](../ui/screenshots/v04_handoff_trace.png) | 家人守護卡（不含原文，可下載）＋ 評審技術透視 5 步編排軌跡 |
-| 第 5 頁（系統架構圖） | [architecture_v0.4.png](architecture_v0.4.png) | 2x 超清五段式本地脫敏與離線取證 Agent 架構圖（與 v0.3 墨綠＋暖金色系完全統一） |
-| 第 8 頁（原型延伸／文件防騙） | [v04_apple_prototype.png](../ui/screenshots/v04_apple_prototype.png) | Apple 風格高保真原型（原創香江明珠標誌 ＋ 本機 PDF/DOCX 40 頁防騙掃描） |
+| Slide 1 | 日期對齊 | `2026 年 12 月 31 日` → `2027 年 1 月 1 日` |
+| Slide 7 | 狀態更新 | 註明 A 模組已攔截換號急借錢高危話術，介面保留縱深二審提醒 |
+| Slide 10 | 數據更新 | 公開熱線白名單更新為 **12 條**（含證監會 `2231 1222`）；補齊 **WhatsApp 轉移碼**脫敏說明 |
+| Slide 11 | **排版疊字修復** | 左下角長標題 `HKID 模 11 校驗（is_valid_hkid_checksum）` → `HKID 模 11 校驗演算法`，徹底消除與內文重疊 |
+| Slide 12 | 數據更新 | 案例庫更新為 **8 條**（含投資／易通行／WhatsApp 騎劫），官方域名表更新為 **12 條**，補齊防白域名掩護說明 |
+| Slide 15 | **過期數據修正** | `15 條… / 21 項 / 20 通過 / 1 Skip` → `21 條離線回歸零差異，24 項本地全棧黑盒全過 / 24 通過 / 0 Skip`（均耗時 `< 2 ms`，不推算真實防騙率） |
+| Slide 16 | **孤字換行修復** | 標題刪去冗字，令整行單行呈現不再掉出孤字「斷」 |
+| Slide 17 | 功能升級 | 補充 **DOCX 隱藏釣魚超連結擷取**與 **PDF 40 頁誠實未全檢警示** |
+| Slide 18 | 真實用戶回饋 | 補充深色模式與字號調節獲 **2 位長輩定性初測好評**（不誇大為統計準確率） |
+| Slide 20 | ESG／成本補充 | 頁腳補充本地規則優先大幅降低 API 成本、便於對接銀行及社福機構 ESG 合作 |
+| Slide 21 | 數據對齊 | 將隊長卡片內舊數「21 項全棧黑盒」更新為「全量離線驗收門禁」 |
 
----
-
-## 4. 隨郵件一併提交的 Optional 補充材料（已就緒）
-
-- Optional #1（Agent Workflow Link）：線上免登入演示 https://zhifu-xiangjiang-clym.streamlit.app ｜ 共享公開倉庫 https://github.com/henryyin14/zhifu-xiangjiang-demo （內含完整高保真前端 `design/apple-prototype/`：本機 PDF/DOCX/TXT 掃描、8 節防騙指南、更多動效與深色模式）
-- Optional #3：[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](OC-SS-1095_Originality_and_Resource_Disclosure.pdf)（原創性與資源使用聲明）
-- Optional #4：[OC-SS-1095_Technical_Report.pdf](OC-SS-1095_Technical_Report.pdf)（技術架構、香港本土巧思、隱私安全與一鍵可複現測試佐證報告）
-- 郵件草稿已同步更新：[SUBMISSION_EMAIL.md](SUBMISSION_EMAIL.md)
+相關補充材料已全部同步（已就緒）：
+- Optional #1（Agent Workflow Link）：線上免登入演示 https://zhifu-xiangjiang-clym.streamlit.app ｜ 共享公開倉庫 https://github.com/henryyin14/zhifu-xiangjiang-demo （內含完整高保真前端 `design/apple-prototype/`：本機 PDF/DOCX/TXT 掃描、DOCX 隱藏連結檢測、8 節防騙指南、更多動效與深色模式）
+- Optional #3：[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](OC-SS-1095_Originality_and_Resource_Disclosure.pdf)
+- Optional #4：[OC-SS-1095_Technical_Report.pdf](OC-SS-1095_Technical_Report.pdf)
+- 系統架構圖：[architecture_v0.4.png](architecture_v0.4.png)
+- 提交郵件範本：[SUBMISSION_EMAIL.md](SUBMISSION_EMAIL.md)

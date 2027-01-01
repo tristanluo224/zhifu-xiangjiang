@@ -1,15 +1,17 @@
 # 智赋香江 · D 模块验收报告
 
-## 2027-01-01　初賽沖刺全鏈路質量與香港本土創意升級復測
+## 2027-01-01　Round Check #2 終稿全鏈路升級與 21 頁提案對齊復測
 
-在獨立離線 `.venv`（`Python 3.12` + `Streamlit 1.68.0` + `pypdf 7.4.2`，無 `.env` 密鑰、無外部網絡調用）中執行一鍵驗收門禁 `.\.venv\Scripts\python.exe -X utf8 -B scripts/run_all_checks.py`，**全部 9 大測試套件 100% 通過（0 失敗、0 跳過）**：
+在獨立離線 `.venv`（`Python 3.12` + `Streamlit 1.68.0` + `pypdf 7.4.2`，無 `.env` 密鑰、無外部網絡調用）中執行一鍵驗收門禁 `.\.venv\Scripts\python.exe -X utf8 -B scripts/run_all_checks.py --json`，**全部 9 大測試套件 100% 通過（0 失敗、0 跳過）**：
 
 | 檢查項 | 實測結果 | 說明 |
 |---|---|---|
-| 主線單測 + UI + E2E（A 19 / B 19 / C 20 / 預檢 8 / 聯調 7 / 首頁 5 / 排練 1） | **79 / 79 通過** | 含 P0 粵語換號催促轉帳根因攔截、白域名掩護繞過防堵、中文脫敏計數回執、易通行與銀行／金管局官方案例、香港通訊辦 `#` 號發送人（OFCA SSRS）核對、本港官方核實名片、粵語防騙反問口訣卡、本機隱私護盾回執與零 PII 洩露斷言 |
-| 21 條虛構樣本離線回歸（`tests/e2e/run_regression.py`） | **21 / 21 通過（0 差異，退出碼 0）** | 覆蓋 B 模組 15 條樣本 + UI 6 條範例（新增易通行與粵語換號急借錢）；此前 5 條證據差異已如實區分「已查未命中（不等於安全）」與「有匹配命中」，不虛構任何證據 |
-| Apple 交互原型全棧黑盒測試（`design/apple-prototype/tests/test_local_stack.py`） | **21 / 21 通過（0 Skip）** | 涵蓋 CSP 本地隔離、XSS/PII 防回顯、DOCX/PDF 本機掃描與 PDF 40 頁／20,000 字誠實未全檢警示 |
-| 離線全流水線耗時基準（21 條樣本） | **平均 1.78 ms｜P95 2.74 ms** | 支援 `scripts/run_all_checks.py --json` 輸出結構化評測結果；純屬虛構樣本離線工程實測，不推算真實防騙準確率 |
+| 主線單測 + UI + E2E（A 20 / B 23 / C 21 / 預檢 9 / 聯調 7 / 首頁 5 / 排練 1） | **86 / 86 通過** | 新增 WhatsApp 6 位轉移碼遮蓋、12 條香港熱線豁免（含證監會 2231 1222／稅務局 187 8088）、投資群組 `HK-SCAM-0007` 與 WhatsApp 騎劫／AI 仿聲 `HK-SCAM-0008`、粵語「唔好打的／打擾」防誤報、HTTP 200 溯源校驗、深色護眼模式，以及 21 頁最終提案 `OC-SS-1095_CLYM_Proposal.pptx` 完整性斷言 |
+| 21 條虛構樣本離線回歸（`tests/e2e/run_regression.py`） | **21 / 21 通過（0 差異，退出碼 0）** | 覆蓋 B 模組 15 條樣本（含確認 `T-CHECK-003` 未被誤升）+ UI 6 條範例；區分「已查未命中（不等於安全）」與「有匹配命中」，不虛構任何證據 |
+| Apple 交互原型全棧黑盒測試（`design/apple-prototype/tests/test_local_stack.py`） | **24 / 24 通過（0 Skip）** | 新增 DOCX 隱藏外部釣魚超連結偵測（`word/_rels/document.xml.rels`）、投資與 WhatsApp 騎劫識別、轉移碼零回顯，及 PDF 40 頁／20,000 字誠實未全檢警示 |
+| 離線全流水線耗時基準（21 條樣本） | **平均 &lt; 2.5 ms｜0 外聯** | 支援 `scripts/run_all_checks.py --json` 輸出結構化評測結果；純屬虛構樣本離線工程實測，不推算真實防騙準確率 |
+
+- **小規模真實長輩初測（`n = 2` 定性觀察，零個資採集）**：成員毛楚涵邀請家中 2 位長輩實機試用，回饋整體非常實用、好上手、字體大小調節與深色模式人性化，且多數情境判斷精準。團隊據此即時於主線 Streamlit `app.py` 回填高對比「深色護眼模式」開關（`test_accessibility_toggles_large_font_and_dark_mode` 已覆蓋）。此 `n = 2` 回饋屬定性觀察，不外推為統計防騙準確率。
 
 正式排版技術佐證報告（對應賽事 Optional #4）：[OC-SS-1095_Technical_Report.pdf](OC-SS-1095_Technical_Report.pdf)。
 

@@ -132,7 +132,7 @@ class TestDataFilesValidation(unittest.TestCase):
     def test_sprint_data_verification_six_cases_and_ten_sources(self) -> None:
         scam_payload = json.loads(SCAM_DB_PATH.read_text(encoding="utf-8"))
         cases = scam_payload["cases"]
-        self.assertEqual(len(cases), 6)
+        self.assertEqual(len(cases), 8)
         by_id = {c["case_id"]: c for c in cases}
 
         case_0005 = by_id["HK-SCAM-0005"]
@@ -151,9 +151,9 @@ class TestDataFilesValidation(unittest.TestCase):
         with OFFICIAL_CSV_PATH.open("r", encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
         domains = [row["domain"] for row in rows]
-        self.assertEqual(len(rows), 10)
-        self.assertEqual(len(set(domains)), 10)
-        self.assertTrue({"hketoll.gov.hk", "td.gov.hk", "hkma.gov.hk", "gov.hk"}.issubset(set(domains)))
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(set(domains)), 12)
+        self.assertTrue({"hketoll.gov.hk", "td.gov.hk", "hkma.gov.hk", "gov.hk", "sfc.hk", "ird.gov.hk"}.issubset(set(domains)))
         for row in rows:
             self.assertTrue(row["url"].startswith("https://"))
             self.assertTrue(row["checked_date"].strip())
@@ -491,6 +491,35 @@ class TestOfflineAndModuleAIntegration(unittest.TestCase):
         self.assertEqual(status_map.lookup_official, "success")
         self.assertEqual(outputs["lookup_official"]["data"]["query_domain"], "hkpost-fee-demo.invalid")
         self.assertFalse(outputs["lookup_official"]["data"]["matched"])
+
+    def test_2026_investment_whatsapp_cases_and_sfc_ird_sources(self) -> None:
+        # 1. SFC 投資群組騙案（HK-SCAM-0007，繁簡均應命中）
+        inv_trad = "【虛構】股評人老師帶單內幕貼士，保證回報，不斷入金後無法提現要交解凍費。"
+        inv_simp = "【虚构】股评人老师带单内幕贴士，保证回报，虚假投资虚拟资产平台无法提现。"
+        for msg in (inv_trad, inv_simp):
+            res = search_scam_db(msg, k=3)
+            self.assertTrue(res.ok and res.data["matches"], msg=msg)
+            self.assertEqual(res.data["matches"][0]["case_id"], "HK-SCAM-0007")
+
+        # 2. WhatsApp 帳號騎劫／二維碼／AI 仿聲（HK-SCAM-0008）
+        wa_msg = "【虛構】請用網頁版登入掃二維碼登入，再將六位數轉移碼發我，急事 AI 仿聲幫手過數。"
+        r_wa = search_scam_db(wa_msg, k=3)
+        self.assertTrue(r_wa.ok and r_wa.data["matches"])
+        self.assertEqual(r_wa.data["matches"][0]["case_id"], "HK-SCAM-0008")
+
+        # 3. 新增 SFC / IRD 官方域名白名單與仿冒攔截
+        self.assertTrue(lookup_official("https://www.sfc.hk/tc/alert-list").data["matched"])
+        self.assertTrue(lookup_official("https://www.ird.gov.hk").data["matched"])
+        for fake_url in ("https://whatsapp-web-hk.invalid/qr", "https://sfc-hk-invest.xyz/app"):
+            r_url = url_check(f"請查看 {fake_url}")
+            self.assertTrue(r_url.ok and r_url.data["has_suspicious_url"], msg=fake_url)
+            self.assertIn("brand_impersonation", r_url.data["urls_found"][0]["risk_signals"], msg=fake_url)
+
+        # 4. 確認 T-CHECK-003 不會因新增 HK-SCAM-0007 而誤升為 HIGH
+        cases = json.loads(TEST_CASES_PATH.read_text(encoding="utf-8"))["cases"]
+        c3 = next(c for c in cases if c["test_id"] == "T-CHECK-003")
+        r_c3 = search_scam_db(c3["input_text"], k=3)
+        self.assertEqual(r_c3.data["matches"], [], msg="T-CHECK-003 must not trigger scam_db match")
 
 
 if __name__ == "__main__":

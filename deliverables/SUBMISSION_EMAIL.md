@@ -13,15 +13,15 @@ Dear Organizing Committee of the Hong Kong AI Agents Challenge,
 We are **Team CLYM** (Open Track – Student Group, Application ID: **OC-SS-1095**). Please find attached our proposal submission for **「智賦香江｜香港長者反詐 AI 助手」(Zhifu Xiangjiang: Local-First Anti-Scam AI Agent for Hong Kong Elders)**.
 
 ### 1. Mandatory Materials
-- **Project Proposal (PPTX)**: Attached as `OC-SS-1095_CLYM_Proposal.pptx` *(請於發送前替換為隊友最終定稿 PPTX 檔名)*
+- **Project Proposal (PPTX)**: Attached as `OC-SS-1095_CLYM_Proposal.pptx` (21 slides, 1.64 MB, fully synced with latest test verification results)
 - **Demo Video**: Playable directly via the public link below (no login required, 2m08s, 1080p):
   【替換為已核實可在無痕視窗免登入播放的 V5 示範影片連結】
 
 ### 2. Supporting Materials (Optional)
 - **Originality & Resource Disclosure (PDF)**: Attached as `OC-SS-1095_Originality_and_Resource_Disclosure.pdf`
 - **Technical Supporting Report (PDF)**: Attached as `OC-SS-1095_Technical_Report.pdf` (includes architecture, Hong Kong OFCA `#` SSRS & privacy shield design, 21/21 zero-diff offline regression, fault-injection verification, and one-command reproducible test gate `scripts/run_all_checks.py`)
-- **Agent Workflow Link (Optional #1 — Live Interactive Demo)**: https://zhifu-xiangjiang-clym.streamlit.app (public, no login required; runs the mainline Streamlit edition with real local privacy redaction, 3 offline verification tools, 6 HK official cases, 10 official domains, and the 5-step Agent trace expander; operates in `MODEL_PROVIDER=mock` rule-aggregation mode without cloud API keys — please test with fictitious text only)
-- **Public Code Repository & Full Frontend Edition**: https://github.com/henryyin14/zhifu-xiangjiang-demo — **our full high-fidelity frontend edition (`design/apple-prototype/`) is included in this shared GitHub repository**, featuring **more functions** (local PDF/DOCX/TXT document scam scanning with 40-page honest truncation warning & 8-section Hong Kong anti-scam guide), **more animations** (in-page motion toggle, page transitions, tactile switches & SVG checkmark drawing), and **Dark Mode** (run locally via `python -X utf8 -B design/apple-prototype/app/serve.py`).
+- **Agent Workflow Link (Optional #1 — Live Interactive Demo)**: https://zhifu-xiangjiang-clym.streamlit.app (public, no login required; runs the mainline Streamlit edition with real local privacy redaction, 3 offline verification tools, 8 HK official cases, 12 official domains, 12 public hotlines, Dark Mode, and the 5-step Agent trace expander; operates in `MODEL_PROVIDER=mock` rule-aggregation mode without cloud API keys — please test with fictitious text only)
+- **Public Code Repository & Full Frontend Edition**: https://github.com/henryyin14/zhifu-xiangjiang-demo — **our full high-fidelity frontend edition (`design/apple-prototype/`) is included in this shared GitHub repository**, featuring **more functions** (local PDF/DOCX/TXT document scam scanning with hidden DOCX hyperlink detection, 40-page honest truncation warning & 8-section Hong Kong anti-scam guide), **more animations** (in-page motion toggle, page transitions, tactile switches & SVG checkmark drawing), and **Dark Mode** (run locally via `python -X utf8 -B design/apple-prototype/app/serve.py`).
 
 Thank you very much for your time and consideration. Please feel free to reach out if any additional information or live verification is needed.
 
