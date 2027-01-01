@@ -6,7 +6,7 @@
 
 所有工具均仅使用 Python 标准库实现，**严格离线运行**（不访问用户提交的任何 URL、不展开短链、不发起 DNS/HTTP 请求、不在 `error` 中回显用户原文）。工具面向用户的 `summary` / `note` 文案已对齐 `docs/17_COPY_REVIEW.md` 的繁体中文口径。
 
-> **跨模块同步提示：** `design/apple-prototype/app/` 内保留了一份 `data/` 与 `tools/` 副本。模块 B 只修改上述文件边界内文件；该副本如需同步，请由 C / D 模块统一处理。
+> **跨模块同步说明：** `design/apple-prototype/app/` 内的 `data/official_sources.csv`、`data/scam_db.json`、`tools/scam_db.py` 副本已于 `2027-01-01` 同步至与根目录一致。
 
 ---
 
