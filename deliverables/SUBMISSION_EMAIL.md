@@ -15,7 +15,7 @@ We are **Team CLYM** (Open Track – Student Group, Application ID: **OC-SS-1095
 ### 1. Mandatory Materials
 - **Project Proposal (PPTX)**: Attached as `OC-SS-1095_CLYM_Proposal.pptx` (21 slides, 1.64 MB, fully synced with latest test verification results)
 - **Demo Video**: Playable directly via the public link below (no login required, 2m08s, 1080p):
-  【替換為已核實可在無痕視窗免登入播放的 V5 示範影片連結】
+  https://drive.google.com/file/d/1RsaLsU6S7_XqGo29fHEZSogvzRDvPDs6/view?usp=sharing
 
 ### 2. Supporting Materials (Optional)
 - **Originality & Resource Disclosure (PDF)**: Attached as `OC-SS-1095_Originality_and_Resource_Disclosure.pdf`
