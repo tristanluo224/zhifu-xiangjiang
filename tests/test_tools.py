@@ -129,6 +129,35 @@ class TestDataFilesValidation(unittest.TestCase):
         self.assertGreaterEqual(counts["normal"], 5)
         self.assertGreaterEqual(counts["edge_case"], 3)
 
+    def test_sprint_data_verification_six_cases_and_ten_sources(self) -> None:
+        scam_payload = json.loads(SCAM_DB_PATH.read_text(encoding="utf-8"))
+        cases = scam_payload["cases"]
+        self.assertEqual(len(cases), 6)
+        by_id = {c["case_id"]: c for c in cases}
+
+        case_0005 = by_id["HK-SCAM-0005"]
+        self.assertEqual(case_0005["official_source"]["published_date"], "2023-09-20")
+        self.assertEqual(
+            case_0005["official_source"]["url"],
+            "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-1704438670600503297.html",
+        )
+
+        case_0006 = by_id["HK-SCAM-0006"]
+        self.assertEqual(
+            case_0006["official_source"]["url"],
+            "https://www.hkma.gov.hk/chi/smart-consumers/beware-of-fraudsters/",
+        )
+
+        with OFFICIAL_CSV_PATH.open("r", encoding="utf-8", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        domains = [row["domain"] for row in rows]
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(len(set(domains)), 10)
+        self.assertTrue({"hketoll.gov.hk", "td.gov.hk", "hkma.gov.hk", "gov.hk"}.issubset(set(domains)))
+        for row in rows:
+            self.assertTrue(row["url"].startswith("https://"))
+            self.assertTrue(row["checked_date"].strip())
+
 
 class TestUrlCheckTool(unittest.TestCase):
     """url_check 工具单测：官方白名单、仿冒、短链、同形字符、SSRF、畸形与异常。"""
@@ -305,6 +334,41 @@ class TestSearchScamDbTool(unittest.TestCase):
             self.assertEqual(res.error, "SCAM_DB_INVALID_SOURCE_FIELDS")
             self.assertNotIn("秘密短信原文", str(res.error))
 
+    def test_simplified_and_cantonese_normalization_and_benign_boundaries(self) -> None:
+        from agent.orchestrator import analyze_message
+        from agent.provider import ModelConfig
+
+        # 简体中文匹配新增官方案例与 HK-SCAM-0001（依赖 車/輛/貼/補/敗/級/設/暫/數 映射）
+        r_etoll = search_scam_db("易通行车辆贴自助缴费失败，请补交隧道费", k=3)
+        self.assertTrue(r_etoll.ok and r_etoll.data["matches"])
+        self.assertEqual(r_etoll.data["matches"][0]["case_id"], "HK-SCAM-0005")
+
+        r_bank = search_scam_db("金管局提醒网上银行保安升级重设密码，请输入一次性验证码", k=3)
+        self.assertTrue(r_bank.ok and r_bank.data["matches"])
+        self.assertEqual(r_bank.data["matches"][0]["case_id"], "HK-SCAM-0006")
+
+        r_fps = search_scam_db("我急用想暂时借一笔钱，快点用转数快转过来", k=3)
+        self.assertTrue(r_fps.ok and r_fps.data["matches"])
+        self.assertEqual(r_fps.data["matches"][0]["case_id"], "HK-SCAM-0001")
+
+        # 粤语换号催促转账命中「轉帳到陌生戶口」（修复 帐/账 目标错字）
+        r_cantonese = search_scam_db("媽，我換咗電話，急住用錢，請立即轉帳畀我，唔好打嚟。", k=3)
+        self.assertTrue(r_cantonese.ok and r_cantonese.data["matches"])
+        top = r_cantonese.data["matches"][0]
+        self.assertEqual(top["case_id"], "HK-SCAM-0001")
+        self.assertIn("轉帳到陌生戶口", top["matched_indicators"])
+
+        # 正常粤语「唔好打的 / 唔好打擾」不得误报
+        for benign in (
+            "【虛構】阿媽，今晚落雨唔好打的返屋企，我急住收工車你。",
+            "【虛構】阿仔急住溫書，唔好打擾佢休息。",
+        ):
+            r_db = search_scam_db(benign, k=3)
+            self.assertTrue(r_db.ok)
+            self.assertEqual(r_db.data["matches"], [], msg=benign)
+            r_agent = analyze_message(benign, config=ModelConfig(provider="mock"))
+            self.assertEqual(r_agent.risk_level, "NO_OBVIOUS_RISK", msg=benign)
+
 
 class TestLookupOfficialTool(unittest.TestCase):
     """lookup_official 工具单测：精确/子域匹配、仿冒不误判、无效域名与脏 CSV。"""
@@ -403,6 +467,30 @@ class TestOfflineAndModuleAIntegration(unittest.TestCase):
         r_off = lookup_official("https://www.hketoll.gov.hk")
         self.assertTrue(r_off.ok and r_off.data["matched"])
         self.assertIn("僅核對本地已登記官方來源表", r_off.data["note"])
+
+    def test_white_domain_cover_bypass_routes_lookup_to_suspicious_domain(self) -> None:
+        msg = (
+            "【虛構】參考官網 https://www.hongkongpost.hk ，"
+            "請立即按 https://hkpost-fee-demo.invalid/pay 補繳郵費。"
+        )
+        r_url = url_check(msg)
+        self.assertTrue(r_url.ok)
+        self.assertTrue(r_url.data["has_suspicious_url"])
+        self.assertEqual(
+            r_url.data["domains"],
+            ["www.hongkongpost.hk", "hkpost-fee-demo.invalid"],
+        )
+
+        discovered = _discover_default_tools()
+        outputs, status_map, _audit_log = _run_fixed_tool_pipeline(
+            msg,
+            discovered,
+            tool_timeout_seconds=5.0,
+        )
+        self.assertEqual(status_map.url_check, "success")
+        self.assertEqual(status_map.lookup_official, "success")
+        self.assertEqual(outputs["lookup_official"]["data"]["query_domain"], "hkpost-fee-demo.invalid")
+        self.assertFalse(outputs["lookup_official"]["data"]["matched"])
 
 
 if __name__ == "__main__":

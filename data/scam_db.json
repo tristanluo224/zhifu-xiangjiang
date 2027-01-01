@@ -240,15 +240,15 @@
         "如有懷疑或已輸入資料，立即聯絡銀行及致電防騙易熱線 18222"
       ],
       "official_source": {
-        "organization": "香港運輸署「易通行」（HKeToll）",
-        "title": "易通行官方防偽冒短訊提示（官方網址 hketoll.gov.hk）",
-        "url": "https://www.hketoll.gov.hk",
-        "published_date": null,
+        "organization": "香港警務處反詐騙協調中心（ADCC）",
+        "title": "提防偽冒運輸署「易通行」釣魚式欺詐短訊",
+        "url": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-1704438670600503297.html",
+        "published_date": "2023-09-20",
         "checked_date": "2027-01-01"
       },
       "evidence_type": "official_alert",
       "confidence": "high",
-      "notes": "摘要根據運輸署易通行及 ADCC 官方防釣魚短訊指引整理，非原文轉錄。"
+      "notes": "摘要根據 ADCC 2023-09-20 警示整理，並可與運輸署「易通行」防偽冒短訊專頁（hketoll.gov.hk）交叉核對，非原文轉錄。"
     },
     {
       "case_id": "HK-SCAM-0006",
@@ -287,8 +287,8 @@
       ],
       "official_source": {
         "organization": "香港金融管理局（HKMA）",
-        "title": "香港金融管理局防範欺詐網站及偽冒銀行短訊指引",
-        "url": "https://www.hkma.gov.hk",
+        "title": "香港金融管理局 - 小心騙徒!（防範欺詐網站及偽冒銀行短訊）",
+        "url": "https://www.hkma.gov.hk/chi/smart-consumers/beware-of-fraudsters/",
         "published_date": null,
         "checked_date": "2027-01-01"
       },
