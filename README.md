@@ -4,7 +4,7 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 
 我们希望让香港长者收到可疑短信时，能看懂哪里可疑、依据是什么、下一步怎样核实。
 
-**当前进度**　2027-01-01 初赛冲刺精修就绪：修复粤语换号催促转账 P0 漏报根因、白域名掩护钓鱼链接绕过及工具繁简统一；9 大离线测试套件全数通过（主线 79/79、离线回归 21/21 零差异、Apple 原型 21/21 零 Skip，平均 1.78 ms）；香港官方案例库扩充至 6 条、官方域名表扩充至 10 条；主线新增香港通讯办 `#` 号发送人（OFCA SSRS）核对、本机隐私护盾回执、「可疑點放大鏡」、粤语防骗反问口诀卡、本港官方核实名片、可勾选行动清单、「特大字體」开关及评审技术透视折叠栏，并提供一键离线验收门禁 [scripts/run_all_checks.py](scripts/run_all_checks.py) 及正式补充提交 PDF（[原创与资源声明](deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf) · [技术佐证报告](deliverables/OC-SS-1095_Technical_Report.pdf)）。
+**当前进度**　2027-01-01 初赛冲刺精修就绪：修复粤语换号催促转账 P0 漏报根因、白域名掩护钓鱼链接绕过及工具繁简统一；9 大离线测试套件全数通过（主线 79/79、离线回归 21/21 零差异、Apple 原型 21/21 零 Skip，平均 1.78 ms）；香港官方案例库扩充至 6 条、官方域名表扩充至 10 条；主线新增香港通讯办 `#` 号发送人（OFCA SSRS）核对、本机隐私护盾回执、「可疑點放大鏡」、粤语防骗反问口诀卡、本港官方核实名片、可勾选行动清单、「特大字體」开关及评审技术透视折叠栏，并提供一键离线验收门禁 [scripts/run_all_checks.py](scripts/run_all_checks.py) 及正式补充提交 PDF（[原创与资源声明](deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf) · [技术佐证报告](deliverables/OC-SS-1095_Technical_Report.pdf)）。**Optional #1 线上可交互演示（免登录）**：https://zhifu-xiangjiang-clym.streamlit.app ｜ **共享公开仓库（含完整高保真前端 `design/apple-prototype/`）**：https://github.com/henryyin14/zhifu-xiangjiang-demo。
 
 [协作看板](https://github.com/users/tristanluo224/projects/1) · [全部任务](https://github.com/tristanluo224/zhifu-xiangjiang/issues) · [里程碑](https://github.com/tristanluo224/zhifu-xiangjiang/milestones) · [一页接口草案](SPEC.md) · [如何提交改动](CONTRIBUTING.md)
 
@@ -18,6 +18,7 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 |---|---|---|
 | **必交 1：Project Proposal（PPTX）** | 交由隊友定稿，更新要點與配圖見 [PROPOSAL_V04_HANDOFF.md](deliverables/PROPOSAL_V04_HANDOFF.md) 與 [architecture_v0.4.png](deliverables/architecture_v0.4.png) | 由隊友（D 模組）基於 v0.3 套用最新數據定稿 |
 | **必交 2：Demo Video** | 本地已成片（V5 1080p 2m08s），提交郵件模板見 [SUBMISSION_EMAIL.md](deliverables/SUBMISSION_EMAIL.md) | 上傳無痕免登入公開連結並填入郵件即可 |
+| **Optional #1：Agent Workflow Link（線上可交互演示）** | 線上演示：https://zhifu-xiangjiang-clym.streamlit.app · 共享公開倉庫：https://github.com/henryyin14/zhifu-xiangjiang-demo （內含**正式版高保真前端** `design/apple-prototype/`，含更多功能、更多動效與深色模式） | ✅ 已上線並完成無登入公網核驗 |
 | **Optional #3：Originality & Resource Disclosure（原創與資源聲明）** | **[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf)**（源稿：[RESOURCES.md](deliverables/RESOURCES.md)） | ✅ 已排版完成，可直接作為郵件附件提交 |
 | **Optional #4：Technical Supporting Materials（技術佐證材料）** | **[OC-SS-1095_Technical_Report.pdf](deliverables/OC-SS-1095_Technical_Report.pdf)** · [TEST_REPORT.md](deliverables/TEST_REPORT.md) · 一鍵離線門禁 [scripts/run_all_checks.py](scripts/run_all_checks.py) | ✅ 已通過 9/9 套件與 21/21 零差異回歸，可直接驗收提交 |
 | **答辯與提交複核** | [DEFENSE.md](deliverables/DEFENSE.md) · [SUBMISSION_CHECKLIST.md](deliverables/SUBMISSION_CHECKLIST.md) · [SUBMISSION_EMAIL.md](deliverables/SUBMISSION_EMAIL.md) | ✅ 已對齊 2027-01-01 最新實測狀態 |

@@ -39,7 +39,7 @@
 | 测试报告 | 罗培铭 | [离线回归已执行](TEST_REPORT.md) | 故障及文字联调通过，5 条证据预期待确认 |
 | 原创性与资源使用声明 | 罗培铭 | [已整理现有证据](RESOURCES.md) | 由各成员复核实际贡献和第三方使用情况 |
 | 架构图 | 罗培铭 | [实测路径图](architecture_v0.3.png)已导出 | 见[系统架构](../docs/16_ARCHITECTURE.md)及提案第 5 页 |
-| 来源登记 | 尹子航 | 未完成 | 案例和官方来源须可追溯 |
+| 来源登记 | 尹子航 | 已完成（2027-01-01 核查：6 条案例与 10 条官方域名均已 HTTP 200 核验） | 案例和官方来源须可追溯 |
 | Demo 脚本 | 罗培铭 | v0.3 | 见 [2–3 分钟演示脚本](DEMO_SCRIPT.md)；已更新截图及字幕，待正式录制 |
 | Demo 视频 | 毛楚涵录制 / 剪辑；罗培铭验收 | 未开始 | 使用虚构数据，明确 Mock 与模拟通知 |
 | PPT | 罗培铭汇总 | 排练版 v0.3 | 提交前复核姓名及最新实测数据 |
@@ -49,7 +49,7 @@
 
 | Optional 編號 | 官方類別 | 本倉庫對應檔案 | 狀態 |
 |---|---|---|---|
-| **Optional #1** | Agent workflow link | 交由隊友負責（根目錄 [app.py](../app.py)、[requirements.txt](../requirements.txt) 與 `.streamlit/config.toml` 已就緒，可直接一鍵部署） | 👥 交由隊友負責 |
+| **Optional #1** | Agent workflow link | 線上演示：https://zhifu-xiangjiang-clym.streamlit.app （主線 Streamlit，免登入）；共享公開倉庫：https://github.com/henryyin14/zhifu-xiangjiang-demo （內含**正式版高保真前端** `design/apple-prototype/`，包括更多功能如本機 PDF/DOCX/TXT 掃描與 8 節防騙指南、更多動效與開關、以及深色模式） | ✅ 已上線並完成無登入公網核驗 |
 | **Optional #2** | Past Project Experience | 視隊友履歷選交（非必需） | ⚪ 選交 |
 | **Optional #3** | **Originality & Resource Disclosure** | **[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](OC-SS-1095_Originality_and_Resource_Disclosure.pdf)**（源稿：[RESOURCES.md](RESOURCES.md)） | ✅ **已標註定稿，可直接提交** |
 | **Optional #4** | **Technical Supporting Materials** | **[OC-SS-1095_Technical_Report.pdf](OC-SS-1095_Technical_Report.pdf)** · [TEST_REPORT.md](TEST_REPORT.md) · [architecture_v0.4.png](architecture_v0.4.png) · 一鍵離線門禁 [scripts/run_all_checks.py](../scripts/run_all_checks.py) | ✅ **已標註定稿，9/9 套件通過，可直接驗收** |

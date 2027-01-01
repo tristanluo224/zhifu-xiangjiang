@@ -48,8 +48,8 @@
 | 成員 | 模組 | 核心職責與可核實產出 |
 |---|---|---|
 | **成景行** | A · 隱私脫敏與風險編排 | 設計並實作 `schemas.py`（9 字段契約）、`privacy.py`（HKID 模 11 / 銀行卡 Luhn / 香港公開熱線豁免 / Fail-Closed 熔斷）、`agent/orchestrator.py`（白名單工具與 5 秒非阻塞超時）及 `agent/mock.py` |
-| **尹子航** | B · 香港案例與離線工具 | 整理 6 條香港官方防騙案例與 10 條官方域名來源，實作 `tools/url_check.py`、`tools/scam_db.py`（繁簡粵語歸一化）、`tools/official_lookup.py`（嚴格子域匹配）及 15 條虛構回歸樣本 |
-| **毛楚涵**（`MaoChuhanJerry`） | C · 長者交互、語音、高保真原型與初賽精修 | 實作主線 Streamlit 長者介面（[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13)、[PR #21](https://github.com/tristanluo224/zhifu-xiangjiang/pull/21)）、轉帳二審安全網、家人守護卡、粵語短提示、`design/apple-prototype` 高保真交互原型與本地文件 40 頁掃描（PR #22）、2027-01-01 香港本土 `#` 號發送人核對／粵語反問口訣／官方核實名片／評審技術透視與初賽 V5 示範影片製作 |
+| **尹子航**（`henryyin14`） | B · 香港案例與離線工具 | 交付首版 4 條 ADCC 可溯源官方案例、6 條香港官方域名、3 個純離線工具（`tools/url_check.py`、`tools/scam_db.py`、`tools/official_lookup.py`）與 15 條全虛構回歸樣本（[PR #17](https://github.com/tristanluo224/zhifu-xiangjiang/pull/17)）；2027-01-01 完成新增官方警示專頁 URL HTTP 200 核驗、繁簡粵語歸一化修復與正常邊界防誤報回歸 |
+| **毛楚涵**（`MaoChuhanJerry`） | C · 長者交互、語音、高保真原型與初賽精修 | 實作主線 Streamlit 長者介面（[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13)、[PR #21](https://github.com/tristanluo224/zhifu-xiangjiang/pull/21)）、轉帳二審安全網、家人守護卡、粵語短提示、`design/apple-prototype` 高保真交互原型與本地文件 40 頁掃描（PR #22）；於 `f25ee0c` 推進初賽沖刺升級，包含 `HK-SCAM-0005/0006` 與 4 條官方域名初版錄入、工具繁體文案切換、香港本土 `#` 號發送人核對／粵語反問口訣／官方核實名片／評審技術透視與初賽 V5 示範影片製作 |
 | **羅培銘** | D · 產品規格、提案與端到端驗收 | 制定 [SPEC.md](../SPEC.md)、[09_PRIVACY_AND_SAFETY.md](../docs/09_PRIVACY_AND_SAFETY.md)、[17_COPY_REVIEW.md](../docs/17_COPY_REVIEW.md)、提案簡報、端到端預檢與回歸框架（`tests/e2e/`）及交付統籌 |
 
 ---

@@ -46,17 +46,18 @@
 以下来源已同步入库至 `data/official_sources.csv` 与 `data/scam_db.json`（摘要由团队改写，不直接转载官方原文）：
 
 1. 香港運輸署「易通行」（HKeToll）— `hketoll.gov.hk`  
-   <https://www.hketoll.gov.hk>（核查日期：`2027-01-01`）  
-   对应案例 `HK-SCAM-0005`：易通行不會透過附帶超連結的短訊要求繳交隧道費；官方短訊發送人前綴為 `#HKeToll`，官方客服熱線 `3853 7333` 已加入 `privacy.py` 公開熱線白名單。
+   <https://www2.hketoll.gov.hk/Support/Anti-Fraud/47?lang=tc>（核查日期：`2027-01-01`，HTTP 200）  
+   易通行不會透過附帶超連結的短訊要求繳交隧道費；官方短訊發送人前綴為 `#HKeToll`，官方客服熱線 `3853 7333` 已加入 `privacy.py` 公開熱線白名單。  
+   对应案例 `HK-SCAM-0005` 主要溯源至香港警務處反詐騙協調中心（ADCC）警示（2023-09-20）：<https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-1704438670600503297.html>（與 `hketoll.gov.hk` 防偽冒短訊專頁交叉核對）。
 
 2. 香港運輸署 — `td.gov.hk`  
-   <https://www.td.gov.hk>（核查日期：`2027-01-01`）  
+   <https://www.td.gov.hk/tc/home/index.html>（核查日期：`2027-01-01`，HTTP 200，繁體主頁）  
    用于官方域名白名單核對與仿冒域名比對。
 
 3. 香港金融管理局（HKMA）— `hkma.gov.hk`  
-   <https://www.hkma.gov.hk>（核查日期：`2027-01-01`）  
-   对应案例 `HK-SCAM-0006`：香港持牌銀行不會透過短訊或電郵內的超連結要求客戶登入辦理交易或提供一次性驗證碼（OTP）。
+   <https://www.hkma.gov.hk/chi/smart-consumers/beware-of-fraudsters/>（核查日期：`2027-01-01`，HTTP 200，「小心騙徒!」專頁）  
+   对应案例 `HK-SCAM-0006`（`official_advice`）：香港持牌銀行不會透過短訊或電郵內的超連結要求客戶登入辦理交易或提供一次性驗證碼（OTP）。
 
 4. 香港特別行政區政府一站通 — `gov.hk`  
-   <https://www.gov.hk>（核查日期：`2027-01-01`）  
+   <https://www.gov.hk>（核查日期：`2027-01-01`，HTTP 200）  
    用于政府官方域名白名單核對。

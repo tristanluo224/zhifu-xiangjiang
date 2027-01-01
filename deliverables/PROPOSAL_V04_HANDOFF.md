@@ -46,8 +46,9 @@
 
 ---
 
-## 4. 隨郵件一併提交的 Optional 補充材料（已生成）
+## 4. 隨郵件一併提交的 Optional 補充材料（已就緒）
 
+- Optional #1（Agent Workflow Link）：線上免登入演示 https://zhifu-xiangjiang-clym.streamlit.app ｜ 共享公開倉庫 https://github.com/henryyin14/zhifu-xiangjiang-demo （內含完整高保真前端 `design/apple-prototype/`：本機 PDF/DOCX/TXT 掃描、8 節防騙指南、更多動效與深色模式）
 - Optional #3：[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](OC-SS-1095_Originality_and_Resource_Disclosure.pdf)（原創性與資源使用聲明）
 - Optional #4：[OC-SS-1095_Technical_Report.pdf](OC-SS-1095_Technical_Report.pdf)（技術架構、香港本土巧思、隱私安全與一鍵可複現測試佐證報告）
 - 郵件草稿已同步更新：[SUBMISSION_EMAIL.md](SUBMISSION_EMAIL.md)
