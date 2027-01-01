@@ -4,7 +4,7 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 
 我们希望让香港长者收到可疑短信时，能看懂哪里可疑、依据是什么、下一步怎样核实。
 
-**当前进度**　2027-01-01 初赛冲刺精修就绪：修复粤语换号催促转账 P0 漏报根因、白域名掩护钓鱼链接绕过及工具繁简统一；9 大离线测试套件全数通过（主线 79/79、离线回归 21/21 零差异、Apple 原型 21/21 零 Skip，平均 1.78 ms）；香港官方案例库扩充至 6 条、官方域名表扩充至 10 条；主线新增香港通讯办 `#` 号发送人（OFCA SSRS）核对、本机隐私护盾回执、「可疑點放大鏡」、粤语防骗反问口诀卡、本港官方核实名片、可勾选行动清单、「特大字體」开关及评审技术透视折叠栏，并提供一键离线验收门禁 [scripts/run_all_checks.py](scripts/run_all_checks.py) 及正式补充提交 PDF（[原创与资源声明](deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf) · [技术佐证报告](deliverables/OC-SS-1095_Technical_Report.pdf)）。
+**当前进度**　2027-01-01 初赛冲刺精修就绪：修复粤语换号催促转账 P0 漏报根因、白域名掩护钓鱼链接绕过及工具繁简统一；9 大离线测试套件全数通过（主线 79/79、离线回归 21/21 零差异、Apple 原型 21/21 零 Skip，平均 1.78 ms）；香港官方案例库扩充至 6 条、官方域名表扩充至 10 条；主线新增香港通讯办 `#` 号发送人（OFCA SSRS）核对、本机隐私护盾回执、「可疑點放大鏡」、粤语防骗反问口诀卡、本港官方核实名片、可勾选行动清单、「特大字體」开关及评审技术透视折叠栏，并提供一键离线验收门禁 [scripts/run_all_checks.py](scripts/run_all_checks.py) 及正式补充提交 PDF（[原创与资源声明](deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf) · [技术佐证报告](deliverables/OC-SS-1095_Technical_Report.pdf)）。**Optional #1 线上可交互演示（免登录）**：https://zhifu-xiangjiang-clym.streamlit.app ｜ **共享公开仓库（含完整高保真前端 `design/apple-prototype/`）**：https://github.com/henryyin14/zhifu-xiangjiang-demo。
 
 [协作看板](https://github.com/users/tristanluo224/projects/1) · [全部任务](https://github.com/tristanluo224/zhifu-xiangjiang/issues) · [里程碑](https://github.com/tristanluo224/zhifu-xiangjiang/milestones) · [一页接口草案](SPEC.md) · [如何提交改动](CONTRIBUTING.md)
 
