@@ -49,7 +49,7 @@
 
 | Optional 編號 | 官方類別 | 本倉庫對應檔案 | 狀態 |
 |---|---|---|---|
-| **Optional #1** | Agent workflow link | 交由隊友負責（根目錄 [app.py](../app.py)、[requirements.txt](../requirements.txt) 與 `.streamlit/config.toml` 已就緒，可直接一鍵部署） | 👥 交由隊友負責 |
+| **Optional #1** | Agent workflow link | 線上演示：https://zhifu-xiangjiang-clym.streamlit.app （主線 Streamlit，免登入）；共享公開倉庫：https://github.com/henryyin14/zhifu-xiangjiang-demo （內含**正式版高保真前端** `design/apple-prototype/`，包括更多功能如本機 PDF/DOCX/TXT 掃描與 8 節防騙指南、更多動效與開關、以及深色模式） | ✅ 已上線並完成無登入公網核驗 |
 | **Optional #2** | Past Project Experience | 視隊友履歷選交（非必需） | ⚪ 選交 |
 | **Optional #3** | **Originality & Resource Disclosure** | **[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](OC-SS-1095_Originality_and_Resource_Disclosure.pdf)**（源稿：[RESOURCES.md](RESOURCES.md)） | ✅ **已標註定稿，可直接提交** |
 | **Optional #4** | **Technical Supporting Materials** | **[OC-SS-1095_Technical_Report.pdf](OC-SS-1095_Technical_Report.pdf)** · [TEST_REPORT.md](TEST_REPORT.md) · [architecture_v0.4.png](architecture_v0.4.png) · 一鍵離線門禁 [scripts/run_all_checks.py](../scripts/run_all_checks.py) | ✅ **已標註定稿，9/9 套件通過，可直接驗收** |

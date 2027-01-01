@@ -18,6 +18,7 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 |---|---|---|
 | **必交 1：Project Proposal（PPTX）** | 交由隊友定稿，更新要點與配圖見 [PROPOSAL_V04_HANDOFF.md](deliverables/PROPOSAL_V04_HANDOFF.md) 與 [architecture_v0.4.png](deliverables/architecture_v0.4.png) | 由隊友（D 模組）基於 v0.3 套用最新數據定稿 |
 | **必交 2：Demo Video** | 本地已成片（V5 1080p 2m08s），提交郵件模板見 [SUBMISSION_EMAIL.md](deliverables/SUBMISSION_EMAIL.md) | 上傳無痕免登入公開連結並填入郵件即可 |
+| **Optional #1：Agent Workflow Link（線上可交互演示）** | 線上演示：https://zhifu-xiangjiang-clym.streamlit.app · 共享公開倉庫：https://github.com/henryyin14/zhifu-xiangjiang-demo （內含**正式版高保真前端** `design/apple-prototype/`，含更多功能、更多動效與深色模式） | ✅ 已上線並完成無登入公網核驗 |
 | **Optional #3：Originality & Resource Disclosure（原創與資源聲明）** | **[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf)**（源稿：[RESOURCES.md](deliverables/RESOURCES.md)） | ✅ 已排版完成，可直接作為郵件附件提交 |
 | **Optional #4：Technical Supporting Materials（技術佐證材料）** | **[OC-SS-1095_Technical_Report.pdf](deliverables/OC-SS-1095_Technical_Report.pdf)** · [TEST_REPORT.md](deliverables/TEST_REPORT.md) · 一鍵離線門禁 [scripts/run_all_checks.py](scripts/run_all_checks.py) | ✅ 已通過 9/9 套件與 21/21 零差異回歸，可直接驗收提交 |
 | **答辯與提交複核** | [DEFENSE.md](deliverables/DEFENSE.md) · [SUBMISSION_CHECKLIST.md](deliverables/SUBMISSION_CHECKLIST.md) · [SUBMISSION_EMAIL.md](deliverables/SUBMISSION_EMAIL.md) | ✅ 已對齊 2027-01-01 最新實測狀態 |
