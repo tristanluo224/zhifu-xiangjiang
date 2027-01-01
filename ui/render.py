@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import time
 from typing import Any
 
 import streamlit as st
@@ -18,6 +19,9 @@ from .texts import (
     CAUTION_LABEL,
     CAUTION_NOTE,
     CAUTION_TITLE,
+    CHECKLIST_NOTE,
+    CLUES_NOTE,
+    COACH_NOTE,
     DEMO_DETAIL,
     DEMO_NOTICE,
     EXAMPLE_EXPANDER_LABEL,
@@ -31,15 +35,21 @@ from .texts import (
     HERO_EYEBROW,
     HERO_SUBTITLE,
     INPUT_PRIVACY_NOTICE,
+    LARGE_FONT_TOGGLE,
     MAX_INPUT_CHARS,
     META_CHIPS,
+    OFFICIAL_CARD_NOTE,
     RISK_COPY,
     SECTION_ACTIONS,
+    SECTION_CLUES,
+    SECTION_COACH,
     SECTION_EVIDENCE,
     SECTION_LIMITS,
+    SECTION_OFFICIAL_CARD,
     SECTION_SUMMARY,
     SECTION_TOOLS,
     SECTION_VOICE,
+    TECH_TRACE_EXPANDER,
     TOOL_FAILED,
     TOOL_UNKNOWN,
     VOICE_NOTE,
@@ -116,7 +126,7 @@ div[data-testid="stLayoutWrapper"]:has(.stTextArea) {
   border-radius: 12px; color: #294046; font-size: 1rem; line-height: 1.6;
   padding: 0.75rem 0.9rem; margin: 0.1rem 0 0.6rem 0;
 }
-.privacy-note::before { content: "🛡"; margin-right: 0.35rem; }
+.privacy-note::before { content: "🛡️"; margin-right: 0.35rem; }
 .risk-card {
   display: flex; align-items: flex-start; gap: 0.75rem;
   border: 1px solid rgba(14,76,79,0.08); border-left-width: 10px; border-left-style: solid;
@@ -201,6 +211,59 @@ div[data-testid="stLayoutWrapper"]:has(.stTextArea) {
   border-radius: 14px; padding: 0.85rem 1rem; color: #25323A; font-size: 0.98rem;
   line-height: 1.7;
 }
+.clue-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin: 0.35rem 0 0.45rem; }
+.clue-card {
+  background: #FFFFFF; border: 1px solid #E4D4B5; border-left: 6px solid var(--amber);
+  border-radius: 12px; padding: 0.65rem 0.8rem;
+}
+.clue-title { font-weight: 800; color: #6A4A12; font-size: 0.98rem; }
+.clue-detail { color: #3D4B52; font-size: 0.92rem; line-height: 1.5; margin-top: 0.15rem; }
+.privacy-shield {
+  display: flex; align-items: flex-start; gap: 0.55rem;
+  background: #EDF7F4; border: 1px solid #C5DDD7; border-left: 6px solid #1E6F6A;
+  border-radius: 12px; padding: 0.62rem 0.85rem; margin: 0.45rem 0 0.55rem;
+  color: #1F4447; font-size: 0.93rem; line-height: 1.55;
+}
+.privacy-shield-icon { font-size: 1.1rem; line-height: 1.4; flex: 0 0 auto; }
+.coach-card {
+  background: linear-gradient(135deg, #FFFBF2 0%, #FFF5E2 100%);
+  border: 1px solid #E6C98C; border-left: 8px solid #C48A25;
+  border-radius: 14px; padding: 0.85rem 1rem; margin: 0.4rem 0 0.5rem;
+  box-shadow: 0 6px 18px rgba(196,138,37,0.08);
+}
+.coach-title { font-weight: 800; color: #6E4A10; font-size: 0.96rem; margin-bottom: 0.25rem; }
+.coach-script {
+  font-size: 1.16rem; font-weight: 800; color: #1E3238; line-height: 1.6;
+  background: rgba(255,255,255,0.78); border-radius: 10px;
+  padding: 0.55rem 0.75rem; margin: 0.25rem 0 0.35rem; border: 1px dashed #DFC287;
+}
+.coach-why { color: #5C523B; font-size: 0.9rem; line-height: 1.5; }
+.official-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin: 0.35rem 0 0.45rem; }
+.official-card {
+  background: #FFFFFF; border: 1px solid #C8DDD7; border-top: 5px solid var(--teal);
+  border-radius: 12px; padding: 0.75rem 0.85rem;
+  box-shadow: 0 4px 14px rgba(14,76,79,0.04);
+}
+.official-name { font-weight: 800; color: var(--teal); font-size: 0.98rem; margin-bottom: 0.28rem; }
+.official-badge {
+  display: inline-block; background: #FFF3D6; color: #7C5310; border: 1px solid #E5C883;
+  border-radius: 999px; font-size: 0.8rem; font-weight: 700; padding: 0.1rem 0.5rem; margin-bottom: 0.28rem;
+}
+.official-row { font-size: 0.92rem; color: #24383E; line-height: 1.5; margin: 0.12rem 0; }
+.official-rule { font-size: 0.86rem; color: #55676E; line-height: 1.45; margin-top: 0.25rem; }
+.trace-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; margin: 0.4rem 0 0.6rem; }
+.trace-step {
+  background: #F6FAF9; border: 1px solid #D3E3DE; border-radius: 10px;
+  padding: 0.5rem 0.55rem; text-align: center;
+}
+.trace-num { color: #7F5A12; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; }
+.trace-name { color: var(--teal); font-size: 0.85rem; font-weight: 800; margin-top: 0.12rem; }
+.trace-meta { color: #51646B; font-size: 0.78rem; margin-top: 0.14rem; line-height: 1.35; }
+.checklist-progress {
+  display: inline-block; background: var(--teal-soft); color: var(--teal);
+  border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.88rem; font-weight: 700;
+  margin-bottom: 0.35rem;
+}
 .stDownloadButton > button {
   min-height: 3.1rem; font-size: 1rem; font-weight: 700; border-radius: 12px;
   background-color: #FFFFFF; border-color: var(--amber); color: #6A4A12;
@@ -226,7 +289,7 @@ div[data-testid="stLayoutWrapper"]:has(.stTextArea) {
 .stTextArea textarea:focus-visible { outline: 3px solid #D19A33; outline-offset: 2px; }
 @media (max-width: 720px) {
   .block-container { padding-top: 1rem; }
-  .tool-grid { grid-template-columns: 1fr; }
+  .tool-grid, .clue-grid, .official-grid, .trace-grid { grid-template-columns: 1fr; }
   .risk-card { gap: 0.5rem; padding: 0.95rem 1rem; }
   .risk-symbol { font-size: 1.3rem; }
   .risk-copy { font-size: 1.28rem; }
@@ -246,8 +309,21 @@ def _input_hash(value: str) -> str:
     return hashlib.sha256(value.strip().encode("utf-8")).hexdigest()
 
 
-def inject_css() -> None:
+LARGE_FONT_CSS = """
+<style>
+html, body, [class*="css"] { font-size: 22px !important; }
+h1 { font-size: 2.35rem !important; }
+.risk-copy { font-size: 1.78rem !important; }
+.stTextArea textarea { font-size: 1.32rem !important; line-height: 1.7 !important; }
+.action-list, .evidence-detail, .clue-detail, .voice-card { font-size: 1.15rem !important; }
+</style>
+"""
+
+
+def inject_css(*, large_font: bool = False) -> None:
     st.markdown(CSS, unsafe_allow_html=True)
+    if large_font:
+        st.markdown(LARGE_FONT_CSS, unsafe_allow_html=True)
 
 
 def _section_title(value: str) -> None:
@@ -314,13 +390,37 @@ def _evidence(result: dict[str, Any]) -> None:
         )
 
 
-def _recommendations(result: dict[str, Any]) -> None:
+def _clues(result: dict[str, Any], text: str, *, caution: bool = False) -> None:
+    clues = formats.suspicious_clues(text, result, caution=caution)
+    if not clues:
+        return
+    _section_title(SECTION_CLUES)
+    cards = "".join(
+        '<div class="clue-card">'
+        f'<div class="clue-title">{_esc(clue["title"])}</div>'
+        f'<div class="clue-detail">{_esc(clue["detail"])}</div>'
+        "</div>"
+        for clue in clues
+    )
+    st.markdown(f'<div class="clue-grid">{cards}</div>', unsafe_allow_html=True)
+    st.caption(CLUES_NOTE)
+
+
+def _recommendations(result: dict[str, Any], text: str = "") -> None:
     items = formats.recommendations(result)
     if not items:
         return
     _section_title(SECTION_ACTIONS)
-    body = "".join(f"<li>{_esc(item)}</li>" for item in items)
-    st.markdown(f'<ol class="action-list">{body}</ol>', unsafe_allow_html=True)
+    key_prefix = _input_hash(text)[:8] if text.strip() else "default"
+    done_count = 0
+    for idx, item in enumerate(items, 1):
+        if st.checkbox(f"{idx}. {item}", key=f"c_step_{key_prefix}_{idx}"):
+            done_count += 1
+    st.markdown(
+        f'<div class="checklist-progress">已完成 {done_count} / {len(items)} 步</div>',
+        unsafe_allow_html=True,
+    )
+    st.caption(CHECKLIST_NOTE)
 
 
 def _limitations(result: dict[str, Any]) -> None:
@@ -421,20 +521,126 @@ def _handoff_card(result: dict[str, Any], *, caution: bool) -> None:
     )
 
 
-def render_result(result: dict[str, Any], text: str = "") -> None:
+def _privacy_shield(text: str) -> None:
+    shield = formats.privacy_shield_summary(text)
+    hotlines = shield.get("preserved_hotlines") or []
+    hotline_note = (
+        f"（已保留公開官方熱線：{'、'.join(hotlines)}）" if hotlines else ""
+    )
+    st.markdown(
+        '<div class="privacy-shield">'
+        '<div class="privacy-shield-icon" aria-hidden="true">🛡️</div>'
+        f'<div><strong>本機隱私護盾：</strong>{_esc(shield["summary_zh"])}{_esc(hotline_note)}</div>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def _reply_coach(result: dict[str, Any], text: str, *, caution: bool = False) -> None:
+    coach = formats.cantonese_reply_coach(text, result, caution=caution)
+    if not coach:
+        return
+    _section_title(SECTION_COACH)
+    st.markdown(
+        '<div class="coach-card">'
+        f'<div class="coach-title">{_esc(coach["title"])}</div>'
+        f'<div class="coach-script">{_esc(coach["script"])}</div>'
+        f'<div class="coach-why">點解有效：{_esc(coach["why"])}</div>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    st.caption(COACH_NOTE)
+
+
+def _official_cards(result: dict[str, Any], text: str, *, caution: bool = False) -> None:
+    cards = formats.official_verify_cards(text, result, caution=caution)
+    if not cards:
+        return
+    _section_title(SECTION_OFFICIAL_CARD)
+    items_html = []
+    for card in cards:
+        badge_html = (
+            f'<div class="official-badge">通訊辦「#」號前綴：{_esc(card["ssrs_prefix"])}</div>'
+            if card.get("ssrs_prefix")
+            else ""
+        )
+        items_html.append(
+            '<div class="official-card">'
+            f'<div class="official-name">{_esc(card["name"])}</div>'
+            f"{badge_html}"
+            f'<div class="official-row"><strong>官方網站：</strong><code>{_esc(card["domain"])}</code></div>'
+            f'<div class="official-row"><strong>核實熱線：</strong>{_esc(card["hotline"])}</div>'
+            f'<div class="official-rule">{_esc(card["ssrs_rule"])}</div>'
+            "</div>"
+        )
+    st.markdown(f'<div class="official-grid">{"".join(items_html)}</div>', unsafe_allow_html=True)
+    st.caption(OFFICIAL_CARD_NOTE)
+
+
+def _tech_trace(
+    result: dict[str, Any],
+    text: str,
+    *,
+    latency_ms: float | None = None,
+    caution: bool = False,
+) -> None:
+    shield = formats.privacy_shield_summary(text)
+    rows = formats.tool_rows(result)
+    done_count = sum(1 for r in rows if r["status"] == "success")
+    failed_count = sum(1 for r in rows if r["status"] == "failed")
+    level = formats.normalize_risk_level(result.get("risk_level"))
+    route_label = "離線本地規則彙總（Mock）" if formats.is_mock_result(result) else "可插拔模型路由（Live）"
+    latency_label = f"{latency_ms:.1f} ms" if isinstance(latency_ms, (int, float)) else "本機即時"
+    mask_label = f"已遮蓋 {shield['masked_total']} 項" if shield["masked_total"] > 0 else "0 項高敏格式"
+    tool_summary = f"{done_count}/3 成功" + (f" · {failed_count} 失敗" if failed_count else "")
+
+    with st.expander(TECH_TRACE_EXPANDER):
+        steps = [
+            ("STEP 1", "輸入長度守衛", f"≤ {MAX_INPUT_CHARS} 字通過"),
+            ("STEP 2", "本機脫敏熔斷", f"{mask_label} · 演算法校驗"),
+            ("STEP 3", "白名單離線工具", tool_summary),
+            ("STEP 4", "風險推理路由", route_label),
+            ("STEP 5", "9 字段安全契約", f"等級 {level} · 9/9 字段已校驗"),
+        ]
+        step_cards = "".join(
+            '<div class="trace-step">'
+            f'<div class="trace-num">{_esc(num)}</div>'
+            f'<div class="trace-name">{_esc(name)}</div>'
+            f'<div class="trace-meta">{_esc(meta)}</div>'
+            "</div>"
+            for num, name, meta in steps
+        )
+        st.markdown(f'<div class="trace-grid">{step_cards}</div>', unsafe_allow_html=True)
+        st.caption(
+            f"本次端到端分析耗時：{latency_label}｜證據條數：{len(formats.evidence_items(result))}｜"
+            f"C 側轉帳二審提醒：{'已觸發' if caution else '未觸發'}｜零原文日誌・不主動聯網訪問短訊連結。"
+        )
+
+
+def render_result(
+    result: dict[str, Any],
+    text: str = "",
+    *,
+    latency_ms: float | None = None,
+) -> None:
     if formats.is_mock_result(result):
         _demo_banner()
     caution = formats.caution_should_show(text, result)
     if caution:
         _caution_card()
     _risk_card(result)
+    _privacy_shield(text)
+    _clues(result, text, caution=caution)
+    _reply_coach(result, text, caution=caution)
+    _recommendations(result, text)
+    _official_cards(result, text, caution=caution)
     _evidence(result)
-    _recommendations(result)
     _limitations(result)
     _tools(result)
     _voice(result, caution=caution)
     _guardian(result)
     _handoff_card(result, caution=caution)
+    _tech_trace(result, text, latency_ms=latency_ms, caution=caution)
 
 
 def render_app() -> None:
@@ -444,7 +650,8 @@ def render_app() -> None:
         layout="centered",
         initial_sidebar_state="collapsed",
     )
-    inject_css()
+    large_font = bool(st.session_state.get("c_large_font", False))
+    inject_css(large_font=large_font)
 
     if "c_scenario" not in st.session_state:
         st.session_state["c_scenario"] = DEFAULT_SCENARIO_KEY
@@ -458,6 +665,8 @@ def render_app() -> None:
         st.session_state["c_last_result"] = None
     if "c_last_input_hash" not in st.session_state:
         st.session_state["c_last_input_hash"] = None
+    if "c_last_latency_ms" not in st.session_state:
+        st.session_state["c_last_latency_ms"] = None
 
     def _on_scenario_change() -> None:
         key = st.session_state.get("c_scenario", DEFAULT_SCENARIO_KEY)
@@ -465,11 +674,13 @@ def render_app() -> None:
         st.session_state["c_input_text"] = scenario.input_text
         st.session_state["c_last_result"] = None
         st.session_state["c_last_input_hash"] = None
+        st.session_state["c_last_latency_ms"] = None
 
     def _on_input_change() -> None:
         # Clear immediately on an edit; the hash guard also hides stale output.
         st.session_state["c_last_result"] = None
         st.session_state["c_last_input_hash"] = None
+        st.session_state["c_last_latency_ms"] = None
 
     st.markdown(
         f'<div class="hero-eyebrow">{_esc(HERO_EYEBROW)}</div>',
@@ -484,6 +695,7 @@ def render_app() -> None:
         f'<span class="meta-chip">{_esc(chip)}</span>' for chip in META_CHIPS
     )
     st.markdown(f'<div class="meta-row">{chips}</div>', unsafe_allow_html=True)
+    st.toggle(LARGE_FONT_TOGGLE, key="c_large_font")
 
     with st.container(border=True):
         st.markdown(
@@ -509,15 +721,19 @@ def render_app() -> None:
             st.warning(error)
         else:
             try:
+                t0 = time.perf_counter()
                 with st.spinner("正在檢查…"):
                     result = analyze_text(value)
+                elapsed_ms = (time.perf_counter() - t0) * 1000.0
             except Exception:
                 st.session_state["c_last_result"] = None
                 st.session_state["c_last_input_hash"] = None
+                st.session_state["c_last_latency_ms"] = None
                 st.warning(TOOL_FAILED)
             else:
                 st.session_state["c_last_result"] = result
                 st.session_state["c_last_input_hash"] = _input_hash(value)
+                st.session_state["c_last_latency_ms"] = elapsed_ms
 
     with st.expander(EXAMPLE_EXPANDER_LABEL):
         st.selectbox(
@@ -536,7 +752,11 @@ def render_app() -> None:
         and st.session_state.get("c_last_input_hash") == _input_hash(current_text)
     ):
         st.divider()
-        render_result(last_result, current_text)
+        render_result(
+            last_result,
+            current_text,
+            latency_ms=st.session_state.get("c_last_latency_ms"),
+        )
 
     st.markdown(
         f'<div class="footer-note">{_esc(FOOTER_NOTE)}</div>',

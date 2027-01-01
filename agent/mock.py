@@ -14,6 +14,8 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Optional
 
+from privacy import format_redaction_summary_zh_hk
+
 try:
     from schemas import (
         AnalysisResult,
@@ -90,6 +92,28 @@ _SIGNAL_LABELS: Dict[str, str] = {
 _DEMO_PREFIX_RE = re.compile(r"^[【\[]\s*(?:虚构|虛構|测试|測試|演示|样例|樣例)[^】\]]*[】\]]\s*")
 _PLACEHOLDER_RE = re.compile(r"\[(?:HKID|TRAVEL_DOC|BANK_CARD|OTP|FPS_ID|PHONE|EMAIL)\]")
 _NON_MEANINGFUL_RE = re.compile(r"[\s\W_]+", re.UNICODE)
+
+# P0 安全根因修復：冒認親友「換號／急用錢／轉帳／唔好打」組合話術規則（繁簡粵語兼顧）
+# 嚴格排除「自動轉帳」「唔急」「切勿轉帳」等正常語境以防誤報。
+_TRANSFER_ACTION_RE = re.compile(r"轉[帳賬]|转[账帐]|過數|过数|匯款|汇款|轉錢|转钱|借錢|借钱")
+_TRANSFER_SAFE_CONTEXT_RE = re.compile(r"自動轉[帳賬]|自动转[账帐]|切勿轉[帳賬]|切勿转[账帐]|不要轉[帳賬]|不要转[账帐]|唔急|不急")
+_PHONE_CHANGE_RE = re.compile(
+    r"(?:換|换)(?:咗|左|了)?.{0,6}(?:電話|电话|號碼|号码|號|号)"
+    r"|新(?:電話|电话|號碼|号码|號|号)|轉用新|转用新"
+)
+_URGENT_OR_SECRECY_RE = re.compile(
+    r"急住|好急|急用|急需|盡快|尽快|立即|馬上|马上|快啲|唔好打|不要打|保密|秘密|唔好話|不要告訴|唔好講"
+)
+
+
+def _is_urgent_transfer_impersonation(cleaned: str) -> bool:
+    """識別「換號／催促／保密 ＋ 轉帳過數」高危親友冒認話術，從 A 模組根源防堵漏報。"""
+    if not cleaned or _TRANSFER_SAFE_CONTEXT_RE.search(cleaned):
+        return False
+    return bool(
+        _TRANSFER_ACTION_RE.search(cleaned)
+        and (_PHONE_CHANGE_RE.search(cleaned) or _URGENT_OR_SECRECY_RE.search(cleaned))
+    )
 
 
 def _extract_meaningful_text(text: str) -> str:
@@ -178,6 +202,18 @@ def _collect_tool_evidence(
                 for rec in m.get("recommended_actions") or []:
                     if isinstance(rec, str):
                         tool_recs.append(rec)
+        else:
+            scanned = db_out.get("data", {}).get("total_cases_scanned")
+            scanned_text = f" {scanned} 條" if isinstance(scanned, int) and scanned > 0 else ""
+            evidence.append(
+                EvidenceItem(
+                    source_type=EvidenceSourceType.SCAM_DB.value,
+                    label="本地案例庫：未命中已知案例",
+                    detail=f"已掃描{scanned_text}本地官方警示案例且未見相符記錄；未命中不等於安全。",
+                    source_url=None,
+                    confidence=ConfidenceLevel.LOW.value,
+                )
+            )
 
     # 2. url_check 證據
     url_out = tool_outputs.get("url_check")
@@ -232,6 +268,16 @@ def _collect_tool_evidence(
                     confidence=ConfidenceLevel.MEDIUM.value,
                 )
             )
+        else:
+            evidence.append(
+                EvidenceItem(
+                    source_type=EvidenceSourceType.URL_CHECK.value,
+                    label="離線網址檢查：未檢出網址或域名",
+                    detail=str(url_data.get("summary") or "訊息中未檢測到網址或域名；未發現異常不等於安全。"),
+                    source_url=None,
+                    confidence=ConfidenceLevel.LOW.value,
+                )
+            )
 
     # 3. lookup_official 證據
     off_out = tool_outputs.get("lookup_official")
@@ -278,6 +324,7 @@ def run_mock_analysis(
     redacted_text: str,
     redacted_types: Optional[List[str]] = None,
     *,
+    redaction_counts: Optional[Dict[str, int]] = None,
     tool_outputs: Optional[Dict[str, Dict[str, Any]]] = None,
     tool_status: Optional[ToolStatusMap] = None,
 ) -> AnalysisResult:
@@ -317,6 +364,7 @@ def run_mock_analysis(
     lowered = cleaned.lower()
     matched_high = [kw for kw in _HIGH_RISK_CUES if kw in lowered]
     matched_check = [kw for kw in _CHECK_CUES if kw in lowered]
+    urgent_transfer_hit = _is_urgent_transfer_impersonation(cleaned)
     explicit_insufficient = any(cue in cleaned for cue in _INSUFFICIENT_INFO_CUES)
 
     failed_tools = [
@@ -341,18 +389,31 @@ def run_mock_analysis(
         limitations.append("演示模式，以下為模擬結果；未執行外部大模型推理或離線工具查詢。")
     limitations.append("本次僅核對本地離線案例庫與官方來源表，未能即時確認號碼是否已被官方列入詐騙名單。")
     if redacted_types:
+        zh_summary = format_redaction_summary_zh_hk(redaction_counts, redacted_types)
         limitations.append(
-            f"分析前已先在本地遮蓋能識別的個人資料（{', '.join(redacted_types)}）；規則可能漏掉姓名同自由文本中的個人資料。"
+            f"分析前已先在這部電腦自動遮蓋可識別的個人資料（{zh_summary}）；規則可能漏掉姓名同自由文本中的個人資料。"
         )
 
-    # 1. 高風險分支：真實案例庫命中 / 高危仿冒連結 / 強高危話術
-    if not explicit_insufficient and (has_scam_match or has_high_url_signal or matched_high):
+    # 1. 高風險分支：真實案例庫命中 / 高危仿冒連結 / 強高危話術 / 換號催促轉帳組合
+    if not explicit_insufficient and (has_scam_match or has_high_url_signal or matched_high or urgent_transfer_hit):
         evidence = list(tool_evidence)
+        if urgent_transfer_hit and not has_scam_match:
+            evidence.insert(
+                0,
+                EvidenceItem(
+                    source_type=EvidenceSourceType.MOCK.value,
+                    label="本地規則命中「換號／催促＋轉帳過數」高危冒認特徵",
+                    detail="常見冒認親友騙案會聲稱換電話、急用錢、要求即時轉帳並叫人唔好打電話核實。",
+                    source_url=None,
+                    confidence=ConfidenceLevel.HIGH.value,
+                ),
+            )
         if not evidence:
+            cue_label = matched_high[0] if matched_high else "催促轉帳或換號"
             evidence.append(
                 EvidenceItem(
                     source_type=EvidenceSourceType.MOCK.value,
-                    label=f"本地規則命中高風險催促或敏感操作特徵（如：{matched_high[0]}）",
+                    label=f"本地規則命中高風險催促或敏感操作特徵（如：{cue_label}）",
                     detail="常見詐騙會冒充機構，或以限時派送失敗、更新資料、繳費或驗證碼施壓。",
                     source_url=None,
                     confidence=ConfidenceLevel.MEDIUM.value,

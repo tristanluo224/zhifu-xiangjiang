@@ -218,14 +218,14 @@ def lookup_official(
             "query_domain": normalized,
             "matched": True,
             "matches": matches,
-            "note": "仅核对本地已登记官方来源表，不代表实时核验或绝对安全。",
+            "note": "僅核對本地已登記官方來源表，不代表即時核驗或絕對安全。",
         }
     else:
         data = {
             "query_domain": normalized,
             "matched": False,
             "matches": [],
-            "note": "未在本地官方来源表中找到该域名。未命中不代表安全，也不代表已证实为诈骗，请通过独立官方渠道核实。",
+            "note": "未在本地官方來源表中找到該域名。未命中不代表安全，亦不代表已證實為詐騙，請透過獨立官方渠道核實。",
         }
 
     result = ToolResult(

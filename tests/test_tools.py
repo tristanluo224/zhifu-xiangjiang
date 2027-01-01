@@ -381,6 +381,29 @@ class TestOfflineAndModuleAIntegration(unittest.TestCase):
         self.assertEqual(outputs["search_scam_db"]["data"]["matches"][0]["case_id"], "HK-SCAM-0002")
         self.assertFalse(outputs["lookup_official"]["data"]["matched"])
 
+    def test_new_hk_official_cases_and_traditional_chinese_tool_copy(self) -> None:
+        # 1. 易通行 HKeToll 釣魚（HK-SCAM-0005）
+        etoll_msg = "【虛構】易通行通知：您的隧道費自助繳費失敗，請點擊連結 https://hketoll-pay-demo.xyz/fee 輸入信用卡補交隧道費。"
+        r_url = url_check(etoll_msg)
+        r_db = search_scam_db(etoll_msg, k=3)
+        self.assertTrue(r_url.ok and r_url.data["has_suspicious_url"])
+        self.assertIn("brand_impersonation", r_url.data["urls_found"][0]["risk_signals"])
+        self.assertIn("共檢測到", r_url.data["summary"])
+        self.assertNotIn("共检测到", r_url.data["summary"])
+        self.assertTrue(r_db.ok and r_db.data["matches"])
+        self.assertEqual(r_db.data["matches"][0]["case_id"], "HK-SCAM-0005")
+
+        # 2. 偽冒香港銀行／金管局附超連結索取驗證碼（HK-SCAM-0006）
+        bank_msg = "【虛構】金管局及網上銀行通知：您的帳戶凍結，請立即點擊連結重設密碼並輸入一次性驗證碼。"
+        r_bank = search_scam_db(bank_msg, k=3)
+        self.assertTrue(r_bank.ok and r_bank.data["matches"])
+        self.assertEqual(r_bank.data["matches"][0]["case_id"], "HK-SCAM-0006")
+
+        # 3. 官方來源表新入庫域名核對（繁體備註）
+        r_off = lookup_official("https://www.hketoll.gov.hk")
+        self.assertTrue(r_off.ok and r_off.data["matched"])
+        self.assertIn("僅核對本地已登記官方來源表", r_off.data["note"])
+
 
 if __name__ == "__main__":
     unittest.main()

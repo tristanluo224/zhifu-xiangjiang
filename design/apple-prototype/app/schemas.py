@@ -117,14 +117,17 @@ class RedactionResult:
     ok: bool                                      # 脱敏是否成功执行
     redacted_text: str                            # 脱敏后的文本（脱敏失败时应为空字符串）
     matched_types: List[str] = field(default_factory=list)  # 命中的脱敏规则类型，如 ["hkid", "phone"]
+    redaction_counts: Dict[str, int] = field(default_factory=dict)  # 各类型实际遮盖次数（不含明文）
     error_code: Optional[str] = None              # 失败时的脱敏错误码（不含原文）
-    note: str = "仅覆盖明确格式字段（如 HKID、电话、银行卡），不保证识别自由文本中的姓名。"
+    note: str = "僅覆蓋明確格式欄位（如香港身份證、電話、銀行卡、驗證碼），不保證識別自由文本中的姓名。"
 
     def validate(self) -> None:
         if not isinstance(self.ok, bool):
             raise ValueError("RedactionResult.ok 必须是布尔值")
         if not isinstance(self.redacted_text, str):
             raise ValueError("RedactionResult.redacted_text 必须是字符串")
+        if not isinstance(self.redaction_counts, dict):
+            raise ValueError("RedactionResult.redaction_counts 必须是字典")
         if not self.ok and not self.error_code:
             raise ValueError("脱敏失败（ok=False）时必须提供 error_code")
 

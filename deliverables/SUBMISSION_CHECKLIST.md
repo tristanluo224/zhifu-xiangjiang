@@ -1,7 +1,7 @@
 # 最终提交清单（D）
 
-**日期：2026-12-19**  
-**状态**　12 月 28 日完成离线联调与提案 v0.3，待录制、核对资料及最终复核。
+**日期：2027-01-01（更新）**  
+**状态**　已完成初賽沖刺工程與創意升級（9 大測試套件 100% 通過、21/21 零差異回歸、Optional #3 原創聲明 PDF 與 Optional #4 技術佐證報告 PDF 就緒，V5 示範影片已成片）；Proposal PPTX 交由隊友依 [PROPOSAL_V04_HANDOFF.md](PROPOSAL_V04_HANDOFF.md) 定稿後，替換影片連結即可發送。
 
 **来源：**[赛事记录](../docs/06_CONTEST.md) · [演示与计划书结构](../docs/11_DEMO_AND_PPT_PLAN.md) · [任务清单](../docs/05_TASKS.md) · [待确认事项](../docs/08_DECISIONS_AND_OPEN_ITEMS.md)
 
@@ -45,12 +45,14 @@
 | PPT | 罗培铭汇总 | 排练版 v0.3 | 提交前复核姓名及最新实测数据 |
 | 备用 Mock 演示 | A、C | 已接通 A 和 B | 三次页面提交通过，外部语音未验证 |
 
-## 4. 官方鼓励的补充材料（可选）
+## 4. 官方鼓勵的補充材料（Optional，Handbook p.19 逐項標註）
 
-- 可访问的作品 / Agent / 工作流链接。
-- 过往 AI 项目经验、团队贡献和成果佐证。
-- 原创性与资源使用声明：模型、数据、代码、API、外部工具；区分赛前已有和赛期新增。
-- 技术佐证：代码仓库、Agent 配置、可复现实验、技术报告、用户测试材料。
+| Optional 編號 | 官方類別 | 本倉庫對應檔案 | 狀態 |
+|---|---|---|---|
+| **Optional #1** | Agent workflow link | 交由隊友負責（根目錄 [app.py](../app.py)、[requirements.txt](../requirements.txt) 與 `.streamlit/config.toml` 已就緒，可直接一鍵部署） | 👥 交由隊友負責 |
+| **Optional #2** | Past Project Experience | 視隊友履歷選交（非必需） | ⚪ 選交 |
+| **Optional #3** | **Originality & Resource Disclosure** | **[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](OC-SS-1095_Originality_and_Resource_Disclosure.pdf)**（源稿：[RESOURCES.md](RESOURCES.md)） | ✅ **已標註定稿，可直接提交** |
+| **Optional #4** | **Technical Supporting Materials** | **[OC-SS-1095_Technical_Report.pdf](OC-SS-1095_Technical_Report.pdf)** · [TEST_REPORT.md](TEST_REPORT.md) · [architecture_v0.4.png](architecture_v0.4.png) · 一鍵離線門禁 [scripts/run_all_checks.py](../scripts/run_all_checks.py) | ✅ **已標註定稿，9/9 套件通過，可直接驗收** |
 
 ## 5. 提交前检查
 

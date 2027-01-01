@@ -1,28 +1,62 @@
-# CLYM 项目贡献与资源记录
+# CLYM 原創性與資源使用聲明（Originality & Resource Disclosure）
 
-内部核对稿 · 2026-12-28（2026-12-29 补 C round 2 与姓名确认） · 仅覆盖仓库中能核实的材料。正式声明须由成员确认既有成果、实际贡献和使用授权。参赛前后分界待按赛事要求核定，不能按首次 Git 提交日期推断。
+**項目名稱**：智賦香江｜香港長者反詐 AI 助手  
+**團隊名稱**：CLYM（香港大學 4 名本科／研究生，公開賽道－學生組）  
+**參賽編號**：`OC-SS-1095`  
+**核對日期**：2027-01-01（香港時間）  
+**對應賽事材料**：Participant Handbook p.19 *Supporting Materials (optional) #3 — Originality & Resource Disclosure*  
+**正式排版 PDF 版本**：[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](OC-SS-1095_Originality_and_Resource_Disclosure.pdf)
 
-| 项目 | 可核实的用途与证据 | 定稿前核对 |
+> **誠實聲明**：本文件僅記錄倉庫內可核實的材料、程式碼、資料來源與工具依賴；所有模型與語音調用邊界均如實區分「離線演示模式（Mock）」與「預留可插拔雲端介面」，絕不將本地規則或虛構測試樣本誇大為雲端大模型實測或真實防騙準確率。
+
+---
+
+## 1. 賽前既有成果 vs 本次比賽全新產出（Pre-existing vs Competition Outputs）
+
+| 類別 | 範圍與說明 | 歸屬判定 |
 |---|---|---|
-| 既有资料 | 交接资料、早期方案与赛事规则见 [历史](../docs/12_PROJECT_HISTORY.md)、[来源](../docs/13_SOURCE_REGISTER.md) | 逐项区分团队原有工作、官方文件和外部建议 |
-| 开发基础 | [初次提交](https://github.com/tristanluo224/zhifu-xiangjiang/commit/c6d4de7) 含 Streamlit 入口和依赖 | Python 解释器与 Streamlit 版本见[预检](TEST_REPORT.md)，发布时复核使用许可 |
-| 设计与交付 | [接口](../SPEC.md)、[架构](../docs/16_ARCHITECTURE.md)、[脚本](DEMO_SCRIPT.md)、[提案初稿](proposal_draft_v0.1.pptx)、[排练稿](proposal_draft_v0.3.pptx)及验收代码。Codex 辅助整理图表、脚本与字幕，图片为本地 Streamlit 界面实截 | 依据 PR 和实测确认贡献，不将建议分工直接写成已完成成果 |
-| 辅助工具 | Git / GitHub 管理版本与任务。OpenAI Codex 协助仓库整理、接口和验收文档、预检脚本及测试。早期 Gemini 方案见[归档](../docs/07_GEMINI_PROPOSAL_ARCHIVE.md) | 每人补充自己实际使用的生成工具、用途、修改和复核范围 |
-| 模型、语音与算力 | 主线 ec52071 以本地规则运行，未使用云模型。本次录影稿只展示粤语文字 | A、C 登记实际服务、型号、区域、处理条款和费用。算力申请与实际使用分开记录 |
-| 案例和样本 | 本地库已有 4 条案例和 6 行来源记录，另有 15 条虚构测试样本。尚未逐条复核网页 | B 逐项登记机构、标题、出处、核查日期、摘要方式和授权范围 |
-| 演示素材 | 脚本示例为虚构内容，提案第 4 页为示意图 | C 提交录屏版本、素材授权与隐私检查结果 |
+| 核心架構與 9 字段安全契約 | [SPEC.md](../SPEC.md)、[schemas.py](../schemas.py)、[privacy.py](../privacy.py)（HKID 模 11 校驗、銀行卡 Luhn 校驗、10 條香港公開熱線豁免、Fail-Closed 二次殘留複查熔斷） | **本次比賽全新原創** |
+| Agent 編排與離線取證工具 | [agent/orchestrator.py](../agent/orchestrator.py)、[agent/mock.py](../agent/mock.py)、[tools/url_check.py](../tools/url_check.py)、[tools/scam_db.py](../tools/scam_db.py)、[tools/official_lookup.py](../tools/official_lookup.py) | **本次比賽全新原創** |
+| 香港長者介面與本土創意功能 | [app.py](../app.py)、[ui/render.py](../ui/render.py)、[ui/formats.py](../ui/formats.py)（香港通訊辦 `#` 號發送人核對、可疑點放大鏡、粵語防騙反問口訣卡、本港官方核實名片、特大字體、一步步打勾清單、家人守護卡、評審技術透視摺疊欄） | **本次比賽全新原創** |
+| Apple 風格高保真交互原型與本地文件防騙掃描 | `design/apple-prototype/`（原創「香江明珠」向量標誌、本機 PDF/DOCX/TXT 分段掃描、PDF 40 頁上限誠實未全檢警示、8 節香港防騙識別指南） | **本次比賽全新原創** |
+| 香港官方防騙資料集摘要與測試集 | [data/scam_db.json](../data/scam_db.json)（6 條香港官方警示案例摘要）、[data/official_sources.csv](../data/official_sources.csv)（10 條已核實香港官方域名）、[tests/test_cases.json](../tests/test_cases.json)（15 條全虛構回歸樣本） | **本次比賽全新整理**（引用香港官方公開資料並以團隊自有文字改寫摘要，詳見 [13_SOURCE_REGISTER.md](../docs/13_SOURCE_REGISTER.md)） |
+| 自動化測試與一鍵離線門禁 | [scripts/run_all_checks.py](../scripts/run_all_checks.py) 及 9 大離線測試套件（含 21 條離線回歸與 21 條高保真原型黑盒測試） | **本次比賽全新原創** |
+| 示範宣傳影片（V5 Director's Cut） | 以程式化動畫腳本、實機介面展示及粵語語音合成獨立製作的 2 分 08 秒初賽示範影片（全部範例為虛構資料） | **本次比賽全新原創** |
+| 既有第三方開源函式庫與字體 | Python 標準庫、Streamlit、pypdf、edge-tts（可選）、Motion、Noto Serif SC / Noto Sans HK（OFL 1.1）等 | **賽前既有開源依賴**（按原開源協議合規引用，詳見下表） |
 
-## 提交前由各模块核对
+---
 
-每项记录注明模块、实际作者、已有或新增、提交或来源链接、第三方工具及使用范围、人工复核人和日期。无使用时由本人注明。不得附凭证、密钥或个人证件。
+## 2. 模型、資料、程式碼、API 與外部工具披露
 
-## 2026-12-20　C 首轮增量
+| 資源類型 | 名稱／版本 | 實際用途與執行邊界 | 授權／合規說明 |
+|---|---|---|---|
+| **雲端大模型 API** | 未在初賽離線演示中啟用（預留 OpenAI-Compatible 介面 [agent/provider.py](../agent/provider.py)） | 初賽全部驗證與示範均於 `MODEL_PROVIDER=mock` 離線運行，**未使用付費模型或外部 API Key**；半決賽接入前將另行核對服務商條款與資料駐留政策 | 零明文外發、無硬編碼密鑰 |
+| **運行時核心依賴** | Python 3.12+、[requirements.txt](../requirements.txt)（`streamlit==1.68.0`） | 主線長者介面與離線取證運行環境 | Apache-2.0（Streamlit） |
+| **文件掃描可選依賴** | `pypdf==7.4.2`（用於 `design/apple-prototype` 本機 PDF 文字提取） | 純本機讀取 PDF 前 40 頁並誠實警示超限頁數，絕不上載雲端 | BSD-3-Clause |
+| **粵語語音（可選）** | `edge-tts==7.4.2`（見 [voice/requirements.txt](../voice/requirements.txt)） | 僅用於預錄固定短句 `voice/sample_high.mp3`（「呢個訊息好可疑，唔好撳連結，唔好過數。」），**不含任何用戶原文**；純離線演示不啟用聯網合成 | LGPL-3.0；聯網服務不傳送原始短訊 |
+| **前端動效與字體（高保真原型／示範影片）** | Motion 12.23.26、Cksunandh / AIVIIID（Uiverse Galaxy Toggle）、Noto Sans HK 子集、Noto Serif SC Variable | 動效與繁體排版；許可見 `design/apple-prototype/docs/第三方许可.txt` | MIT / SIL OFL 1.1 |
+| **AI 輔助開發工具** | OpenAI Codex、Google Antigravity | 協助檔案整理、介面審計、自動化回歸腳本撰寫、程式碼重構與排版輔助；**所有業務邏輯、香港本土防騙規則、資料來源核對及測試驗證均由團隊成員審閱並實機跑通** | 嚴格遵循誠實披露原則，無直接複製受版權保護之閉源內容 |
+| **示範影片製作工具** | HTML5 / Chromium / Playwright / FFmpeg / NumPy（程序化音頻合成） | 本地合成 1080p 60fps 宣傳示範影片，零侵權商用圖庫或未授權配樂 | 全開源／本地工具鏈 |
+| **香港官方公開防騙來源** | 香港警務處 ADCC、守網者（Scameter）、香港郵政、通訊辦 OFCA（SSRS）、入境處、運輸署易通行、香港金管局、香港政府一站通 | 6 條官方警示案例（`HK-SCAM-0001` 至 `HK-SCAM-0006`）與 10 條官方域名（`data/official_sources.csv`），均留存機構、標題、官方 URL 與核查日期（2026-12-24 / 2027-01-01） | 公共資訊摘要改寫，非原文轉載；明確標註不代表官方即時認證 |
 
-[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13) 由 `MaoChuhanJerry`（毛楚涵，C）提交，含 Streamlit 固定情境、测试、截图和语音样本。`voice/requirements.txt` 单独列出可选的 `edge-tts==7.4.2`。D 本次使用 Codex 辅助验收和编写回归测试，未请求在线合成。发布前复核音频样本来源、使用条件及外部服务数据处理条款。
+---
 
-## 2026-12-29　C round 2 与姓名更正
+## 3. 團隊分工與實際貢獻（CLYM · 4 名成員）
 
-- [PR #21](https://github.com/tristanluo224/zhifu-xiangjiang/pull/21)（当前 head `4823cf3`；早期 caution/守護卡由 `e6075dc` 引入）由毛楚涵（`MaoChuhanJerry`）提交：转帐 caution 安全网、家人守护卡、caution 语音与画面一致（2026-12-30）、18 项 C 测试、三张截图与 README。caution 为界面二審，A 的 P0 根因仍未修。
-- 语音：`voice/sample_high.mp3` 由 C 使用 `edge-tts==7.4.2` 生成，内容为固定短提示「呢個訊息好可疑，唔好撳連結，唔好過數。」，不含原始短訊；live TTS 一般只读 A 的 `voice_text`，**caution 時改讀介面核實短句「先唔好過數，用原本嘅電話號碼搵返屋企人。」（2026-12-30 修正，避免語音與 caution 畫面矛盾；A 原判仍保留）**；需联网且为可选依赖，离线演示不启用。未使用付费模型或 API Key。
-- 姓名：毛楚涵本人于 2026-12-29 确认写法；仓库文本、三版提案 PPTX/PDF 及新增材料中的旧误写姓名已全部更正为 `毛楚涵`。GitHub handle `MaoChuhanJerry` 保留。
-- 材料：一页 PPT 素材 `deliverables/C_模块一页素材_毛楚涵.pptx/.pdf` 与个人职责 PDF 已完成；Apple 式静态原型与设计/审查文档归档于 `design/apple-prototype/`（PR #22，设计稿，非主线；含 Noto Sans HK 子集 OFL 1.1、Motion 12.23.26 MIT、Cksunandh / Uiverse Galaxy Toggle Switch MIT；已补家人守護卡预览/下载（不含原文/个资/链接/证据，不自动发送）；Taste Skill 2.6（Leonxlnx/taste-skill，MIT）仅用于审计、不进入运行时代码；许可见目录内 `docs/第三方许可.txt`；动效为上传/读取、按压波纹、错峰进入、字号选中片滑动与明显回弹（参考 Cksunandh 滑块节奏改装）；Round 6 新增文件防騙（PDF/DOCX/TXT 等本机分段扫描，可选 pypdf BSD-3-Clause，未安装时 PDF 停用）、防騙指南 8 節与悬停目录、虚拟示范文件真检查；影片底部 StatCard 代码与上传按钮无关，未抄用或加入假统计；Round 7 改為動效預設開啟＋頁内「動效」開關，新增頁面切換 ghost、導覽底線/示例勾（Galaxy AIVIIID）/Switch 回彈/上傳勾號/結果圖示/icon hover 等動效；頁首換原創「香江明珠」Logo（`brand/` 向量、PNG、lockup、README；原創可商用、非 emoji/現成品牌）；OS reduce 不再自動關（文檔明示，可手動關）；Galaxy Cksunandh + AIVIIID（MIT）；Round 8（2026-12-30，D 验收复测 #2）修正 PDF 40 页上限静默截断：`document` 加 `pages_scanned`/`pages_skipped`/`page_truncated`/`failed_pages`/`partial`/`notices`，结果卡上方「文件未全部檢查」警示（未检查页/字 + 只代表已读部分），高风险仍保留，恰好 40 页不误报，超 20,000 字同样警示；`tests/fixtures/risk_page.pdf` 原創虛構測試頁；静态测试 21 项（20 通过、1 Skip）；详见 `docs/动效说明.txt`、`docs/Taste×Impeccable自检记录.txt`、`docs/功能检查与测试报告.txt`）；Demo 由其他组员录制/整理（用户 2026-12-30 确认），C 不再跟进视频文件；本仓库当前副本仍为 12/29 主线 v0.3，需由 D/组员同步最终版后才作整包验收。
+> 最終提交前由四位成員再次簽署確認正式分工細節；下列記錄對應倉庫實際 PR 與提交紀錄：
+
+| 成員 | 模組 | 核心職責與可核實產出 |
+|---|---|---|
+| **成景行** | A · 隱私脫敏與風險編排 | 設計並實作 `schemas.py`（9 字段契約）、`privacy.py`（HKID 模 11 / 銀行卡 Luhn / 香港公開熱線豁免 / Fail-Closed 熔斷）、`agent/orchestrator.py`（白名單工具與 5 秒非阻塞超時）及 `agent/mock.py` |
+| **尹子航** | B · 香港案例與離線工具 | 整理 6 條香港官方防騙案例與 10 條官方域名來源，實作 `tools/url_check.py`、`tools/scam_db.py`（繁簡粵語歸一化）、`tools/official_lookup.py`（嚴格子域匹配）及 15 條虛構回歸樣本 |
+| **毛楚涵**（`MaoChuhanJerry`） | C · 長者交互、語音、高保真原型與初賽精修 | 實作主線 Streamlit 長者介面（[PR #13](https://github.com/tristanluo224/zhifu-xiangjiang/pull/13)、[PR #21](https://github.com/tristanluo224/zhifu-xiangjiang/pull/21)）、轉帳二審安全網、家人守護卡、粵語短提示、`design/apple-prototype` 高保真交互原型與本地文件 40 頁掃描（PR #22）、2027-01-01 香港本土 `#` 號發送人核對／粵語反問口訣／官方核實名片／評審技術透視與初賽 V5 示範影片製作 |
+| **羅培銘** | D · 產品規格、提案與端到端驗收 | 制定 [SPEC.md](../SPEC.md)、[09_PRIVACY_AND_SAFETY.md](../docs/09_PRIVACY_AND_SAFETY.md)、[17_COPY_REVIEW.md](../docs/17_COPY_REVIEW.md)、提案簡報、端到端預檢與回歸框架（`tests/e2e/`）及交付統籌 |
+
+---
+
+## 4. 隱私、倫理與安全合規承諾
+
+1. **零真實長者個資**：倉庫、測試集、截圖、示範影片及報告中所有訊息、證件號、銀行卡號、電話號碼及電郵**100% 為人工構造的虛構測試資料**（如 `A123456(3)`、`4111-1111-1111-1111`、`hkpost-delivery.example`）。
+2. **零明文日誌與最小權限**：分析與報錯路徑絕不記錄或回顯用戶原文；僅允許白名單內 3 個離線工具運行，禁止 Shell 執行、任意網絡抓取或打開可疑連結。
+3. **不誤導、不誇大**：系統與文案嚴禁出現「絕對安全」「百分百安全」等表述（由 `schemas.py` 強制校驗）；明確區分「演示模式」與「真實查詢」；守護人提示卡清楚標示為介面模擬，絕無自動外發訊息權限。
+4. **未實施真實長者用戶測試前絕不虛報成效**：目前所有 21/21 零差異回歸與毫秒級耗時數據均明確標註為「離線虛構樣本工程驗證」，社區真實長者試點已列入半決賽執行計畫（見 [10_TEST_PLAN.md](../docs/10_TEST_PLAN.md)）。

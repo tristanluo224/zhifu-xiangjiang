@@ -235,19 +235,18 @@ class ServerCase(unittest.TestCase):
         self.assertTrue(high["guardian"])
         self.assertTrue(any(t["status"] == "success" for t in high["tools"]))
         self.assertTrue(any(e["source"] == "本地案例庫" for e in high["evidence"]))
+        # P0 root cause fixed in A: Cantonese urgent transfer impersonation is
+        # now caught directly as HIGH (HK-SCAM-0001) instead of NO_OBVIOUS_RISK.
         caution = self.api_json(CAUTION)
-        self.assertEqual(caution["level"], "NO_OBVIOUS_RISK")
-        self.assertFalse(caution["guardian"])
+        self.assertEqual(caution["level"], "HIGH")
+        self.assertTrue(caution["guardian"])
 
     def test_known_simplified_url_census_is_reported_not_hidden(self):
-        # Known B-module gap: tools/url_check.py still returns a Simplified
-        # summary. Keep this visible in the report instead of silently fixing
-        # another module's text here. If B fixes it, this assertion flips and
-        # the known-gap note should be removed.
+        # B-module url_check summary is now unified to Traditional Chinese.
         data = self.api_json(HIGH)
         joined = " ".join(str(e.get("detail", "")) for e in data["evidence"])
-        if "共检测" in joined:
-            self.skipTest("B url_check summary still Simplified (known gap; B/D)")
+        self.assertIn("共檢測到", joined)
+        self.assertNotIn("共检测", joined)
 
     def test_xss_and_private_identifiers_are_not_echoed(self):
         data = self.api_json(XSS)
@@ -280,13 +279,15 @@ class ServerCase(unittest.TestCase):
         self.assertEqual(payload["document"]["name"], "家人借錢.txt")
         self.assertEqual(payload["document"]["format"], "txt")
         self.assertEqual(payload["document"]["chunks"], 1)
-        self.assertTrue(payload["caution"])
-        self.assertEqual(payload["level"], "NO_OBVIOUS_RISK")
-        self.assertFalse(payload["guardian"])
+        self.assertEqual(payload["level"], "HIGH")
+        self.assertTrue(payload["guardian"])
+        self.assertFalse(payload["caution"])
         text = json.dumps(payload, ensure_ascii=False)
         self.assertNotIn(raw_marker, text)
-        self.assertNotIn("http://", text.lower())
-        self.assertNotIn("https://", text.lower())
+        self.assertTrue(any("HK-SCAM-0001" in e.get("label", "") for e in payload["evidence"]))
+        for item in payload["evidence"]:
+            if item.get("source_url"):
+                self.assertIn("adcc.gov.hk", item["source_url"])
         self.assertTrue(any("文件按" in item for item in payload["limits"]))
         self.assertTrue(any("以上為最高風險段落的結果" in item for item in payload["limits"]))
 
@@ -311,8 +312,8 @@ class ServerCase(unittest.TestCase):
         self.assertEqual(status, 200, data[:300])
         payload = json.loads(data)
         self.assertEqual(payload["document"]["format"], "docx")
-        self.assertTrue(payload["caution"])
-        self.assertEqual(payload["level"], "NO_OBVIOUS_RISK")
+        self.assertEqual(payload["level"], "HIGH")
+        self.assertTrue(payload["guardian"])
 
         pdf = make_pdf("Urgent transfer notice today")
         status, _, data = self.upload_doc("notice.pdf", pdf)

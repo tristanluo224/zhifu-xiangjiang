@@ -4,13 +4,23 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 
 我们希望让香港长者收到可疑短信时，能看懂哪里可疑、依据是什么、下一步怎样核实。
 
-**当前进度**　主线 ec52071 已合入 #18、#20、#19。自定义文字可直接触发本地脱敏和离线工具，风险结论由 Mock 规则生成。邮政示例的故障漏报已修复。5 条证据预期待复核，暂未冻结。
+**当前进度**　2027-01-01 初赛冲刺精修就绪：修复粤语换号催促转账 P0 漏报根因、白域名掩护钓鱼链接绕过及工具繁简统一；9 大离线测试套件全数通过（主线 79/79、离线回归 21/21 零差异、Apple 原型 21/21 零 Skip，平均 1.78 ms）；香港官方案例库扩充至 6 条、官方域名表扩充至 10 条；主线新增香港通讯办 `#` 号发送人（OFCA SSRS）核对、本机隐私护盾回执、「可疑點放大鏡」、粤语防骗反问口诀卡、本港官方核实名片、可勾选行动清单、「特大字體」开关及评审技术透视折叠栏，并提供一键离线验收门禁 [scripts/run_all_checks.py](scripts/run_all_checks.py) 及正式补充提交 PDF（[原创与资源声明](deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf) · [技术佐证报告](deliverables/OC-SS-1095_Technical_Report.pdf)）。
 
 [协作看板](https://github.com/users/tristanluo224/projects/1) · [全部任务](https://github.com/tristanluo224/zhifu-xiangjiang/issues) · [里程碑](https://github.com/tristanluo224/zhifu-xiangjiang/milestones) · [一页接口草案](SPEC.md) · [如何提交改动](CONTRIBUTING.md)
 
 ## 12 月 28 日排练材料
 
 [提案](deliverables/proposal_draft_v0.3.pptx) · [预览](deliverables/proposal_draft_v0.3.pdf) · [架构图](deliverables/architecture_v0.3.png) · [录屏脚本](deliverables/DEMO_SCRIPT.md) · [字幕](deliverables/demo_zh-HK.srt) · [答辩速查](deliverables/DEFENSE.md)
+
+## 2027-01-01 初賽交付與 Optional 補充材料索引（可直接驗收）
+
+| 賽事材料類別（Participant Handbook p.18–19） | 倉庫檔案 | 驗收與交付狀態 |
+|---|---|---|
+| **必交 1：Project Proposal（PPTX）** | 交由隊友定稿，更新要點與配圖見 [PROPOSAL_V04_HANDOFF.md](deliverables/PROPOSAL_V04_HANDOFF.md) 與 [architecture_v0.4.png](deliverables/architecture_v0.4.png) | 由隊友（D 模組）基於 v0.3 套用最新數據定稿 |
+| **必交 2：Demo Video** | 本地已成片（V5 1080p 2m08s），提交郵件模板見 [SUBMISSION_EMAIL.md](deliverables/SUBMISSION_EMAIL.md) | 上傳無痕免登入公開連結並填入郵件即可 |
+| **Optional #3：Originality & Resource Disclosure（原創與資源聲明）** | **[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf)**（源稿：[RESOURCES.md](deliverables/RESOURCES.md)） | ✅ 已排版完成，可直接作為郵件附件提交 |
+| **Optional #4：Technical Supporting Materials（技術佐證材料）** | **[OC-SS-1095_Technical_Report.pdf](deliverables/OC-SS-1095_Technical_Report.pdf)** · [TEST_REPORT.md](deliverables/TEST_REPORT.md) · 一鍵離線門禁 [scripts/run_all_checks.py](scripts/run_all_checks.py) | ✅ 已通過 9/9 套件與 21/21 零差異回歸，可直接驗收提交 |
+| **答辯與提交複核** | [DEFENSE.md](deliverables/DEFENSE.md) · [SUBMISSION_CHECKLIST.md](deliverables/SUBMISSION_CHECKLIST.md) · [SUBMISSION_EMAIL.md](deliverables/SUBMISSION_EMAIL.md) | ✅ 已對齊 2027-01-01 最新實測狀態 |
 
 ## 12 月 28 日联调状态
 
@@ -56,7 +66,7 @@ python -m venv .venv
 
 [高风险截图](ui/screenshots/mock_high.png) · [正常通知截图](ui/screenshots/mock_normal.png) · [转帐 caution 安全网截图](ui/screenshots/mock_caution.png) · [验收与联调](tests/e2e/README.md)
 
-C round 2：结果底部新增「家人守护卡」可下载（只含风险提示、下一步与热线，不含原文/个人资料；不会自动发送）；输入虚构的「换号＋急用钱＋转账＋唔好打」可看到 caution 安全网。A 的 root 风险规则仍待修，详见 [ui/README](ui/README.md)。
+C round 2 + 初赛冲刺升级：主线 Streamlit 新增「可疑點放大鏡（不回显敏感个资）」「一步一步做可勾选行动清单」「特大字體开关」「中文脱敏计数回执」以及「家人守護卡」下载；A 模块已从根源修复粤语「换号＋急用钱＋转账＋唔好打」高危识别，C 侧 caution 保留为纵深二审安全网。详见 [ui/README](ui/README.md) 与一键验收脚本 [scripts/run_all_checks.py](scripts/run_all_checks.py)。
 
 文字演示无需联网或密钥。根依赖不含 `edge-tts`。若另装 [语音依赖](voice/requirements.txt)，点击播放会向外部服务发送固定粤语短提示。纯离线演示保留文字提示，不启用联网语音。
 

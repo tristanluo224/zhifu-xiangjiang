@@ -1,25 +1,38 @@
-# 参赛材料提交邮件草稿
+# 參賽材料提交郵件草稿（2027-01-01 定稿前複核版）
 
-仅供私下复核，未发送。收件人与英文主题依据 [数码港赛事页](https://www.cyberport.hk/file/news/hong-kong-ai-agent-challenge-agents-in-actions/)（2026-12-19 核对）。如主办方另发通知，以最新指引为准。
+僅供私下複核，未發送。收件人與英文主題嚴格依據《Hong Kong AI Agents Challenge Participant Handbook》第 18–19 頁核對；提交截止日期為 **2027-01-03**。
 
-**收件人**　aiagent_contest@cyberport.hk
+**收件人**　`aiagent_contest@cyberport.hk`
 
-**主题**　OC-SS-1095 - AI Agent Challenge Proposal Submission
-
----
-
-大會籌委會您好：
-
-我們是公開賽道學生組的 CLYM 團隊，參賽編號為 OC-SS-1095。現提交《智賦香江｜長者反詐 AI 助手》的參賽提案。項目旨在幫助香港長者理解可疑訊息中的風險，並提供可採取的核實步驟。
-
-附件為項目計劃書。示範影片可於以下連結觀看。
-
-【替換為已核實可供評審觀看的影片連結】
-
-如需補充資料，歡迎回覆本郵件。謝謝！
-
-CLYM 團隊
+**主題**　`OC-SS-1095 - AI Agent Challenge Proposal Submission`
 
 ---
 
-**发送前**　替换占位内容，在未登录环境确认播放，附上最终版 PPTX，核实报名邮箱与最新通知。若直接附视频，删去链接段并改写附件说明。只发最终材料，不附内部草稿、成员证件或私有仓库凭据。保留发送记录与回执。
+Dear Organizing Committee of the Hong Kong AI Agents Challenge,
+
+We are **Team CLYM** (Open Track – Student Group, Application ID: **OC-SS-1095**). Please find attached our proposal submission for **「智賦香江｜香港長者反詐 AI 助手」(Zhifu Xiangjiang: Local-First Anti-Scam AI Agent for Hong Kong Elders)**.
+
+### 1. Mandatory Materials
+- **Project Proposal (PPTX)**: Attached as `OC-SS-1095_CLYM_Proposal.pptx` *(請於發送前替換為隊友最終定稿 PPTX 檔名)*
+- **Demo Video**: Playable directly via the public link below (no login required, 2m08s, 1080p):
+  【替換為已核實可在無痕視窗免登入播放的 V5 示範影片連結】
+
+### 2. Supporting Materials (Optional)
+- **Originality & Resource Disclosure (PDF)**: Attached as `OC-SS-1095_Originality_and_Resource_Disclosure.pdf`
+- **Technical Supporting Report (PDF)**: Attached as `OC-SS-1095_Technical_Report.pdf` (includes architecture, Hong Kong OFCA `#` SSRS & privacy shield design, 21/21 zero-diff offline regression, fault-injection verification, and one-command reproducible test gate `scripts/run_all_checks.py`)
+- **Code Repository / Live Workflow Link (Optional)**:
+  【如已設為公開倉庫或部署 Streamlit Community Cloud，可在此補上連結；否則請刪去本行】
+
+Thank you very much for your time and consideration. Please feel free to reach out if any additional information or live verification is needed.
+
+Best regards,  
+**Team CLYM (`OC-SS-1095`)**  
+The University of Hong Kong
+
+---
+
+**發送前必查（5 秒清單）**
+1. 將 `【替換為已核實……】` 改為已用瀏覽器無痕模式測試可直接播放的 V5 影片連結（來源：`zhifu-xiangjiang-promo/output/智賦香江_CLYM_宣傳Demo_v5.mp4`）；
+2. 附上隊友定稿的最終版 **PPTX**（≤ 10 頁、≤ 10 MB）以及本目錄下的兩份正式補充 PDF：`OC-SS-1095_Originality_and_Resource_Disclosure.pdf`、`OC-SS-1095_Technical_Report.pdf`；
+3. 若暫不附代碼庫／線上連結，刪去對應佔位行；
+4. 只發最終正式材料，切勿附內部草稿、成員證件或私有倉庫憑據；發送後留存寄件備份與回執。

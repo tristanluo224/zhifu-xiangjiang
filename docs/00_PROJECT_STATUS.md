@@ -1,8 +1,8 @@
 # 项目当前状态
 
-**更新日期**　2026-12-29（香港时间）
+**更新日期**　2027-01-01（香港时间）
 
-**当前进度**　主线 ec52071 已合入 #18、#20、#19。自定义文字可直接触发本地脱敏和离线工具，风险结论由 Mock 规则生成。邮政示例的故障漏报已修复。5 条证据预期待复核，暂未冻结。见[报告](../deliverables/TEST_REPORT.md)及[提案](../deliverables/proposal_draft_v0.3.pptx)。
+**当前进度**　已完成初赛冲刺全链路质量与香港本土创意升级（本地待确认推送）：修复 A 模块粤语「换号＋急用＋转账＋唔好打」P0 漏报根因、B 工具简体输出与「白域名掩护钓鱼链接」绕过漏洞；扩充香港官方案例库至 6 条（新增易通行 `HK-SCAM-0005`、银行／金管局 `HK-SCAM-0006`）及官方域名表至 10 条；主线 Streamlit 新增香港通讯办 `#` 号发送人（OFCA SSRS）核对、本机隐私护盾回执、「可疑點放大鏡」、粤语防骗反问口诀卡、本港官方核实名片、「一步一步做」打勾清单、「特大字體」开关及「評審技術透視」折叠栏；实现 `scripts/run_all_checks.py` 9 大测试套件 100% 通过（主线 79/79、离线回归 21/21 零差异、Apple 原型 21/21 零 Skip，平均 1.78 ms）；已生成 Optional #3 [原创与资源声明 PDF](../deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf)、Optional #4 [技术佐证报告 PDF](../deliverables/OC-SS-1095_Technical_Report.pdf) 与队友提案交接清单 [PROPOSAL_V04_HANDOFF.md](../deliverables/PROPOSAL_V04_HANDOFF.md)。见[验收报告](../deliverables/TEST_REPORT.md)及[提案](../deliverables/proposal_draft_v0.3.pptx)。
 
 ## 本地迁移与基础配置（2026-12-15）
 

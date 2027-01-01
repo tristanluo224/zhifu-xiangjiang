@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Callable, FrozenSet, Iterable, List, Optional, Pattern, Tuple
+from typing import Callable, Dict, FrozenSet, Iterable, List, Optional, Pattern, Tuple
 
 try:
     from schemas import RedactionResult
@@ -51,8 +51,39 @@ PUBLIC_HOTLINE_WHITELIST: FrozenSet[str] = frozenset(
         "28788196",  # 香港金融管理局查询热线
         "29616333",  # 通讯事务管理局办公室查询热线
         "25277177",  # 香港警务处反诈骗协调中心/警方热线示例
+        "28605012",  # 香港警务处网络及科技罪案热线
+        "38537333",  # 运输署「易通行」客户服务热线
     }
 )
+
+# 脱敏类型的香港繁体中文可读标签（供前端与限制说明向长者直观展示，避免暴露英文代码名）
+REDACTION_TYPE_LABELS_ZH_HK: Dict[str, str] = {
+    "hkid": "身份證號碼",
+    "travel_doc": "護照／回鄉證號碼",
+    "bank_card": "銀行卡號碼",
+    "otp": "一次性驗證碼",
+    "fps_id": "轉數快識別碼",
+    "phone": "電話號碼",
+    "email": "電郵地址",
+}
+
+
+def format_redaction_summary_zh_hk(
+    redaction_counts: Optional[Dict[str, int]] = None,
+    matched_types: Optional[List[str]] = None,
+) -> str:
+    """将本地脱敏计数转为长者易懂的香港繁体中文摘要（不含任何明文）。"""
+    counts = redaction_counts or {}
+    parts: List[str] = []
+    ordered_keys = list(counts.keys()) if counts else list(matched_types or [])
+    for key in ordered_keys:
+        label = REDACTION_TYPE_LABELS_ZH_HK.get(key, key)
+        num = counts.get(key)
+        if isinstance(num, int) and num > 0:
+            parts.append(f"{num} 個{label}")
+        else:
+            parts.append(label)
+    return "、".join(parts)
 
 
 def is_valid_hkid_checksum(raw_hkid: str) -> bool:
@@ -350,12 +381,14 @@ def redact_sensitive_text(
 
         current_text = text
         matched_types: List[str] = []
+        redaction_counts: Dict[str, int] = {}
 
         # 2. 按优先级依次执行脱敏规则
         for rule in REDACTION_RULES:
             new_text, count = _apply_rule(rule, current_text, effective_whitelist)
             if count > 0:
                 matched_types.append(rule.rule_type)
+                redaction_counts[rule.rule_type] = count
                 current_text = new_text
 
         # 3. 二次残留安全复查：确保高敏格式原值零残留
@@ -364,6 +397,7 @@ def redact_sensitive_text(
                 ok=False,
                 redacted_text="",
                 matched_types=matched_types,
+                redaction_counts={},
                 error_code="REDACTION_RESIDUAL_DETECTED",
                 note=REDACTION_SCOPE_NOTE,
             )
@@ -372,6 +406,7 @@ def redact_sensitive_text(
             ok=True,
             redacted_text=current_text,
             matched_types=matched_types,
+            redaction_counts=redaction_counts,
             error_code=None,
             note=REDACTION_SCOPE_NOTE,
         )

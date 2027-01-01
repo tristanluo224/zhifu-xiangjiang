@@ -35,6 +35,11 @@ HIGH_INPUT = (
 CHECK_INPUT = "【通知】你嘅帳戶有異常，請盡快回覆處理。"
 NORMAL_INPUT = "【示例長者中心】各位會員，明天上午十時有健康講座，請帶會員證出席。"
 UNKNOWN_INPUT = "【通知】詳情請聯絡我們。"
+HKETOLL_INPUT = (
+    "【易通行】你嘅車輛尚有未繳隧道費，請於24小時內點擊 hketoll-pay-hk.example "
+    "輸入信用卡補交隧道費，否則罰款。"
+)
+FAMILY_TRANSFER_INPUT = "【虛構】媽，我換咗電話，急住用錢，請立即轉帳畀我，唔好打嚟。"
 
 
 DEMO_SCENARIOS: dict[str, DemoScenario] = {
@@ -153,6 +158,66 @@ DEMO_SCENARIOS: dict[str, DemoScenario] = {
             "limitations": [
                 "這是離線示範，未執行真實工具或模型分析。",
                 "資料不足時不作詐騙判斷。",
+            ],
+            "tool_status": _tools_not_run(),
+            "is_mock": True,
+        },
+    ),
+    "hketoll": DemoScenario(
+        key="hketoll",
+        label="示例 5：易通行隧道費短訊（高危）",
+        input_text=HKETOLL_INPUT,
+        result={
+            "risk_level": "HIGH",
+            "summary": "高度可疑。請先停手，不要按連結、轉帳或提供驗證碼。",
+            "evidence": [
+                {
+                    "source_type": "mock",
+                    "label": "演示：冒充易通行附連結催交隧道費",
+                    "detail": "這是模擬情境，未執行真實工具查詢；易通行不會發送附超連結的繳費短訊。",
+                    "source_url": None,
+                    "confidence": "high",
+                }
+            ],
+            "recommendations": [
+                "不要按連結、轉帳或提供驗證碼",
+                "自行開啟易通行官網 hketoll.gov.hk 或致電 3853 7333 查核",
+            ],
+            "voice_text": "呢個訊息好可疑，唔好撳連結，唔好過數。",
+            "guardian_alert": True,
+            "limitations": [
+                "這是離線示範，未執行真實工具或模型分析。",
+                "本結果不代表對自行輸入訊息的判斷。",
+            ],
+            "tool_status": _tools_not_run(),
+            "is_mock": True,
+        },
+    ),
+    "family_transfer": DemoScenario(
+        key="family_transfer",
+        label="示例 6：粵語換號急借錢（高危冒認）",
+        input_text=FAMILY_TRANSFER_INPUT,
+        result={
+            "risk_level": "HIGH",
+            "summary": "高度可疑。請先停手，不要按連結、轉帳或提供驗證碼。",
+            "evidence": [
+                {
+                    "source_type": "mock",
+                    "label": "演示：冒認親友換號急借錢並叫勿致電",
+                    "detail": "這是模擬情境，未執行真實工具查詢；請先用舊號碼致電親友核實。",
+                    "source_url": None,
+                    "confidence": "high",
+                }
+            ],
+            "recommendations": [
+                "先暫停轉帳，改用通訊錄原有舊號碼致電親友確認",
+                "如有疑問，可致電防騙易熱線 18222",
+            ],
+            "voice_text": "呢個訊息好可疑，唔好撳連結，唔好過數。",
+            "guardian_alert": True,
+            "limitations": [
+                "這是離線示範，未執行真實工具或模型分析。",
+                "本結果不代表對自行輸入訊息的判斷。",
             ],
             "tool_status": _tools_not_run(),
             "is_mock": True,

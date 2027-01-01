@@ -66,17 +66,27 @@ SUSPICIOUS_TLDS: frozenset[str] = frozenset(
 BRAND_KEYWORDS: Dict[str, Optional[str]] = {
     "hongkongpost": "hongkongpost.hk",
     "hkpost": "hongkongpost.hk",
+    "hketoll": "hketoll.gov.hk",
+    "hkma": "hkma.gov.hk",
     "adcc": "adcc.gov.hk",
     "police": "adcc.gov.hk",
     "immd": "immd.gov.hk",
     "cyberdefender": "cyberdefender.hk",
     "scameter": "cyberdefender.hk",
     "ofca": "ofca.gov.hk",
+    "td-hk": "td.gov.hk",
     "gov-hk": None,
     "govhk": None,
     "hsbc": None,
     "bochk": None,
     "hangseng": None,
+    "payme": None,
+    "alipayhk": None,
+    "octopus": None,
+    "sfexpress": None,
+    "sf-express": None,
+    "ehealth": None,
+    "hago": None,
 }
 
 # HTTP 明文链接下需要重点留意的敏感路径关键词
@@ -373,16 +383,16 @@ def url_check(
 
     has_suspicious_url = any(item["suspicious"] for item in urls_found) or len(malformed_urls) > 0
     if not urls_found and not malformed_urls:
-        summary = "文本中未检测到网址或域名；仍需结合发件人与话术判断。"
+        summary = "訊息中未檢測到網址或域名；仍須結合發訊人與話術判斷。"
     elif has_suspicious_url:
         summary = (
-            f"共检测到 {len(urls_found)} 个网址/域名、{len(malformed_urls)} 个畸形链接，"
-            "存在可疑特征，请勿直接点击。"
+            f"共檢測到 {len(urls_found)} 個網址／域名、{len(malformed_urls)} 個畸形連結，"
+            "存在可疑特徵，請勿直接點擊。"
         )
     elif all(item["is_official_whitelist"] for item in urls_found):
-        summary = f"共检测到 {len(urls_found)} 个网址/域名，均命中本地已登记官方域名表（仍请核对全文内容）。"
+        summary = f"共檢測到 {len(urls_found)} 個網址／域名，均命中本地已登記官方域名表（仍請核對全文內容）。"
     else:
-        summary = f"共检测到 {len(urls_found)} 个网址/域名，暂未命中明显规则特征，但未在官方域名表中确认。"
+        summary = f"共檢測到 {len(urls_found)} 個網址／域名，暫未命中明顯規則特徵，但未在官方域名表中確認。"
 
     result = ToolResult(
         ok=True,
@@ -393,7 +403,7 @@ def url_check(
             "malformed_urls": malformed_urls,
             "has_suspicious_url": has_suspicious_url,
             "summary": summary,
-            "note": "仅基于本地规则与白名单做离线检查，未访问任何网址；未发现异常不代表安全。",
+            "note": "僅基於本地規則與白名單作離線檢查，未訪問任何網址；未發現異常不代表安全。",
         },
         sources=sources,
         error=None,

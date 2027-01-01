@@ -355,6 +355,53 @@ class TestMockAndOrchestrator(unittest.TestCase):
             self.assertEqual(res.risk_level, expected_level)
             self.assertEqual(res.summary, RISK_COPY[expected_level])
 
+    def test_p0_cantonese_urgent_transfer_impersonation_caught_at_root(self) -> None:
+        scam_samples = (
+            "【虛構】媽，我換咗電話，急住用錢，請立即轉帳畀我，唔好打嚟。",
+            "【虛構】我換咗電話，好急，快啲轉帳，唔好打電話。",
+        )
+        for sample in scam_samples:
+            res = analyze_message(sample, config=ModelConfig(provider="mock"))
+            self.assertEqual(res.risk_level, RiskLevel.HIGH.value, msg=sample)
+            self.assertTrue(res.guardian_alert)
+            # 即使工具全部不可用，A 規則層仍能攔截
+            res_no_tools = analyze_message(sample, config=ModelConfig(provider="mock"), tools={})
+            self.assertEqual(res_no_tools.risk_level, RiskLevel.HIGH.value, msg=sample)
+
+        # 正常/防騙提醒語境不得誤報
+        safe_samples = (
+            "我聽日轉帳畀你，唔急，到時再傾。",
+            "長者中心提醒：換領會員證，切勿轉帳給陌生人。",
+        )
+        for safe in safe_samples:
+            res = analyze_message(safe, config=ModelConfig(provider="mock"))
+            self.assertEqual(res.risk_level, RiskLevel.NO_OBVIOUS_RISK.value, msg=safe)
+            self.assertFalse(res.guardian_alert)
+
+    def test_white_domain_cover_bypass_prioritizes_suspicious_domain(self) -> None:
+        # 騙徒先放官網連結掩護，再藏釣魚域名 -> lookup_official 必須優先核查可疑域名而非停在官網
+        msg = (
+            "【虛構】參考官網 https://www.hongkongpost.hk ，"
+            "請立即按 https://hkpost-fee-demo.invalid/pay 補繳郵費。"
+        )
+        res = analyze_message(msg, config=ModelConfig(provider="mock"))
+        self.assertEqual(res.risk_level, RiskLevel.HIGH.value)
+        off_items = [e for e in res.evidence if e.source_type == "official_source"]
+        self.assertTrue(off_items)
+        self.assertIn("hkpost-fee-demo.invalid", off_items[0].label)
+
+    def test_redaction_counts_and_traditional_chinese_receipt(self) -> None:
+        msg = "【虛構】HKID A123456(3)，陌生電話 +852 9123 4567，驗證碼：482910，防騙易 18222。"
+        red = redact_sensitive_text(msg)
+        self.assertTrue(red.ok)
+        self.assertEqual(red.redaction_counts, {"hkid": 1, "otp": 1, "phone": 1})
+        res = analyze_message(msg, config=ModelConfig(provider="mock"))
+        joined_limits = " ".join(res.limitations)
+        self.assertIn("1 個身份證號碼", joined_limits)
+        self.assertIn("1 個一次性驗證碼", joined_limits)
+        self.assertIn("1 個電話號碼", joined_limits)
+        self.assertNotIn("otp, phone", joined_limits)
+
 
 if __name__ == "__main__":
     unittest.main()

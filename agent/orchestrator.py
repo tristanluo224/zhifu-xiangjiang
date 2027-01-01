@@ -166,8 +166,20 @@ def _run_tool_safely(
 
 
 def _extract_first_domain(url_result: Optional[ToolResult], redacted_text: str) -> Optional[str]:
-    """从 url_check 结果或脱敏文本中提取首个待查域名，供 lookup_official 使用。"""
+    """
+    從 url_check 結果或脫敏文本中提取優先待查域名，供 lookup_official 使用：
+    - 優先挑選可疑或未命中官方白名單的域名，防止騙徒以「官網連結＋釣魚連結」掩護繞過；
+    - 若 url_check 已成功運行但未提取到合法域名（如純畸形連結），不再用正則強塞畸形主機名以免誤觸 failed。
+    """
     if url_result and url_result.ok:
+        urls_found = url_result.data.get("urls_found")
+        if isinstance(urls_found, list) and urls_found:
+            for item in urls_found:
+                if isinstance(item, dict) and item.get("suspicious") and item.get("domain"):
+                    return str(item["domain"]).strip().lower()
+            for item in urls_found:
+                if isinstance(item, dict) and not item.get("is_official_whitelist") and item.get("domain"):
+                    return str(item["domain"]).strip().lower()
         domains = url_result.data.get("domains") or url_result.data.get("extracted_domains")
         if isinstance(domains, list) and domains:
             first = domains[0]
@@ -175,6 +187,7 @@ def _extract_first_domain(url_result: Optional[ToolResult], redacted_text: str) 
                 return first.strip().lower()
             if isinstance(first, dict) and first.get("domain"):
                 return str(first["domain"]).strip().lower()
+        return None
     match = re.search(r"https?://([^/\s:?#]+)", redacted_text, re.IGNORECASE)
     return match.group(1).lower() if match else None
 
@@ -286,6 +299,7 @@ def analyze_message(
         return run_mock_analysis(
             redacted_text=redaction.redacted_text,
             redacted_types=redaction.matched_types,
+            redaction_counts=redaction.redaction_counts,
             tool_outputs=tool_outputs,
             tool_status=status_map,
         )
@@ -293,6 +307,7 @@ def analyze_message(
     user_payload = {
         "redacted_message": redaction.redacted_text,
         "redacted_types": redaction.matched_types,
+        "redaction_counts": redaction.redaction_counts,
         "tool_results": tool_outputs,
         "tool_status": {
             "url_check": status_map.url_check,

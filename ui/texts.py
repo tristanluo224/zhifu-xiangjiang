@@ -80,11 +80,20 @@ CONFIDENCE_LABELS = {
 
 # Section labels (not part of the risk-result schema).
 SECTION_SUMMARY = "系統摘要"
+SECTION_CLUES = "可疑點放大鏡（一眼睇清邊度可疑）"
+CLUES_NOTE = "只列出規則、香港「#」號發送人指引及本地工具命中的線索，不代表已發現全部風險；不會重印敏感個人資料。"
+SECTION_COACH = "唔知點覆？粵語防騙反問口訣"
+COACH_NOTE = "遇到陌生人催促時容易慌張，照住上面句子回覆或收線，幫自己爭取時間核實。"
+SECTION_OFFICIAL_CARD = "本港官方核實名片（離線白名單）"
+OFFICIAL_CARD_NOTE = "以下官方網址與電話來自本地已核對清單，切勿直接點擊短訊內連結，亦請自行核對最新官方公布。"
 SECTION_EVIDENCE = "證據與來源"
-SECTION_ACTIONS = "你可以咁做"
+SECTION_ACTIONS = "你可以咁做（可逐項打勾）"
 SECTION_LIMITS = "需要留意"
 SECTION_TOOLS = "工具狀態（本次）"
 SECTION_VOICE = "粵語短提示"
+TECH_TRACE_EXPANDER = "🔧 技術透視：本機脫敏護盾、Agent 編排軌跡與 9 字段契約（供評審核查）"
+LARGE_FONT_TOGGLE = "特大字體（方便長者閱讀）"
+CHECKLIST_NOTE = "打勾只作今次核對參考，不會儲存紀錄，亦不會自動撥號或發送訊息。"
 
 # C-side safety net for a known A-mock false negative. This does not add a
 # risk level or change A's nine-field result: the original A judgement stays

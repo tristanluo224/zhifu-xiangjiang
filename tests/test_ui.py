@@ -145,14 +145,83 @@ class HelperTests(unittest.TestCase):
             formats.voice_text(low_voice, caution=False),
             "暫時睇唔到明顯風險，記得核對邊個發畀你。",
         )
-        # Exact phrase from D's PR #21 review reproduction.
+        # Exact phrase from D's PR #21 review reproduction is now caught at A
+        # module root as HIGH; C-side caution remains active as defense-in-depth
+        # whenever an upstream provider returns NO_OBVIOUS_RISK.
         review_text = "【虛構】我換咗電話，好急，快啲轉帳，唔好打電話。"
         with patch.dict(os.environ, mock_env()):
             review_result = analyze_text(review_text)
-        self.assertTrue(formats.caution_should_show(review_text, review_result))
+        self.assertEqual(review_result["risk_level"], "HIGH")
+        self.assertTrue(formats.caution_should_show(review_text, low))
         self.assertEqual(
-            formats.voice_text(review_result, caution=True), CAUTION_VOICE
+            formats.voice_text(low_voice, caution=True), CAUTION_VOICE
         )
+
+    def test_suspicious_clues_are_elder_readable_and_never_echo_pii(self):
+        pii_scam = (
+            "【香港郵政】請於24小時內點擊 hkpost-delivery.example 更新資料，"
+            "驗證碼 482910，電話 +852 9123 4567。"
+        )
+        with patch.dict(os.environ, mock_env()):
+            high = analyze_text(pii_scam)
+            normal = analyze_text(DEMO_SCENARIOS["normal"].input_text)
+        clues = formats.suspicious_clues(pii_scam, high)
+        self.assertTrue(2 <= len(clues) <= 4)
+        joined = " ".join(c["title"] + c["detail"] for c in clues)
+        self.assertNotIn("482910", joined)
+        self.assertNotIn("9123 4567", joined)
+        self.assertEqual(formats.suspicious_clues(DEMO_SCENARIOS["normal"].input_text, normal), [])
+
+    def test_hk_ssrs_official_card_coach_and_privacy_shield(self):
+        pii_hkpost = (
+            "【香港郵政】你的包裹未能派送，請按 hkpost-delivery.example 繳費，"
+            "身份證 A123456(3)，驗證碼 482910，查詢熱線 18222。"
+        )
+        with patch.dict(os.environ, mock_env()):
+            high = analyze_text(pii_hkpost)
+            hketoll = analyze_text(DEMO_SCENARIOS["hketoll"].input_text)
+            family = analyze_text(DEMO_SCENARIOS["family_transfer"].input_text)
+            normal = analyze_text(DEMO_SCENARIOS["normal"].input_text)
+
+        # 1. HK OFCA '#' SSRS check catches missing '#' prefix on HKPost / HKeToll
+        ssrs_post = formats.hk_ssrs_missing_notice(pii_hkpost, high)
+        self.assertIsNotNone(ssrs_post)
+        self.assertIn("#HKPost", ssrs_post["detail"])
+        self.assertNotIn("A123456", ssrs_post["detail"])
+
+        ssrs_etoll = formats.hk_ssrs_missing_notice(DEMO_SCENARIOS["hketoll"].input_text, hketoll)
+        self.assertIsNotNone(ssrs_etoll)
+        self.assertIn("#HKeToll", ssrs_etoll["detail"])
+
+        # 2. Official verify cards match institution + ADCC 18222 offline
+        cards = formats.official_verify_cards(pii_hkpost, high)
+        self.assertEqual(len(cards), 2)
+        self.assertEqual(cards[0]["domain"], "hongkongpost.hk")
+        self.assertEqual(cards[0]["hotline"], "2921 2222")
+        self.assertIn("18222", cards[1]["hotline"])
+        self.assertEqual(formats.official_verify_cards(DEMO_SCENARIOS["normal"].input_text, normal), [])
+
+        # 3. Cantonese reply coach adapts to tactic without echoing raw input
+        coach_family = formats.cantonese_reply_coach(DEMO_SCENARIOS["family_transfer"].input_text, family)
+        self.assertIsNotNone(coach_family)
+        self.assertIn("舊電話", coach_family["script"])
+        self.assertNotIn("唔好打嚟", coach_family["script"])
+
+        coach_post = formats.cantonese_reply_coach(pii_hkpost, high)
+        self.assertIsNotNone(coach_post)
+        self.assertIn("連結", coach_post["script"])
+        self.assertNotIn("482910", coach_post["script"])
+        self.assertIsNone(formats.cantonese_reply_coach(DEMO_SCENARIOS["normal"].input_text, normal))
+
+        # 4. Privacy shield receipt counts masked fields & preserves official hotlines, zero PII echo
+        shield = formats.privacy_shield_summary(pii_hkpost)
+        self.assertTrue(shield["ok"])
+        self.assertEqual(shield["masked_total"], 2)
+        self.assertIn("1 個身份證號碼", shield["summary_zh"])
+        self.assertIn("1 個一次性驗證碼", shield["summary_zh"])
+        self.assertIn("18222", shield["preserved_hotlines"])
+        self.assertNotIn("A123456", shield["summary_zh"])
+        self.assertNotIn("482910", shield["summary_zh"])
 
     def test_handoff_card_is_safe_and_family_readable(self):
         with patch.dict(os.environ, mock_env()):
@@ -264,13 +333,26 @@ class AppTests(unittest.TestCase):
         self.assertIn(TOOL_DONE, rendered)
         if formats.guardian_should_show(expected):
             self.assertIn("模擬守護人提示", rendered)
+        self.assertIn("本機隱私護盾", rendered)
+        self.assertIn("唔知點覆？粵語防騙反問口訣", rendered)
+        self.assertIn("本港官方核實名片", rendered)
+        self.assertIn("#HKPost", rendered)
+        self.assertIn("hongkongpost.hk", rendered)
+        self.assertIn("9 字段安全契約", rendered)
         self.assertNotIn("只支援固定示例", rendered)
         self.assertNotIn("絕對安全", rendered)
 
     def test_caution_safety_net_renders_above_a_original_judgement(self):
+        # Simulate an upstream model returning NO_OBVIOUS_RISK on a transfer
+        # impersonation text to verify C's defense-in-depth caution layer.
+        low_stub = {
+            **DEMO_SCENARIOS["normal"].result,
+            "is_mock": True,
+        }
         at = self._app()
         at.text_area[0].set_value(CAUTION_TEXT).run()
-        at.button[0].click().run()
+        with patch("ui.render.analyze_text", return_value=low_stub):
+            at.button[0].click().run()
         rendered = all_markdown(at)
         self.assertIn(CAUTION_LABEL, rendered)
         self.assertIn(CAUTION_TITLE, rendered)

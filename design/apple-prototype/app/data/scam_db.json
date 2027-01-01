@@ -203,6 +203,98 @@
       "evidence_type": "official_alert",
       "confidence": "high",
       "notes": "摘要根據 ADCC 警示整理，並可與香港入境事務處新聞公報（immd.gov.hk）交叉核對。"
+    },
+    {
+      "case_id": "HK-SCAM-0005",
+      "title": "偽冒運輸署「易通行（HKeToll）」隧道費繳費釣魚短訊騙案",
+      "scam_type": "government",
+      "target_group": [
+        "elderly",
+        "general_public"
+      ],
+      "summary": "摘要：騙徒冒充「易通行」或運輸署發出附帶非官方超連結的釣魚短訊，訛稱隧道費自助繳費失敗、車輛貼未檢測或欠繳隧道費，誘導事主點擊連結輸入車牌、電話及信用卡安全碼。",
+      "common_tactics": [
+        "假冒易通行或運輸署發送無「#」號前綴短訊",
+        "訛稱隧道費扣款失敗或尚有未繳費用",
+        "附帶非 .gov.hk 仿冒超連結誘導登入繳費",
+        "要求輸入信用卡號碼及安全碼（CVV）"
+      ],
+      "indicators": [
+        "易通行",
+        "hketoll",
+        "隧道費",
+        "自助繳費失敗",
+        "未繳隧道費",
+        "車輛貼",
+        "補交隧道費",
+        "補繳隧道費",
+        "點擊連結",
+        "撳連結",
+        "信用卡",
+        "驗證碼"
+      ],
+      "recommended_actions": [
+        "易通行及運輸署絕不會向車主發出附有超連結的短訊或電郵要求繳費",
+        "切勿點擊短訊內的非 .gov.hk 網址或輸入信用卡資料",
+        "自行開啟易通行官方網站（hketoll.gov.hk）或致電易通行熱線 3853 7333 查核",
+        "如有懷疑或已輸入資料，立即聯絡銀行及致電防騙易熱線 18222"
+      ],
+      "official_source": {
+        "organization": "香港運輸署「易通行」（HKeToll）",
+        "title": "易通行官方防偽冒短訊提示（官方網址 hketoll.gov.hk）",
+        "url": "https://www.hketoll.gov.hk",
+        "published_date": null,
+        "checked_date": "2027-01-01"
+      },
+      "evidence_type": "official_alert",
+      "confidence": "high",
+      "notes": "摘要根據運輸署易通行及 ADCC 官方防釣魚短訊指引整理，非原文轉錄。"
+    },
+    {
+      "case_id": "HK-SCAM-0006",
+      "title": "偽冒香港銀行或金管局附超連結索取登入密碼／驗證碼釣魚騙案",
+      "scam_type": "impersonation",
+      "target_group": [
+        "elderly",
+        "general_public"
+      ],
+      "summary": "摘要：騙徒偽冒本港持牌銀行或金融管理局發送含超連結的短訊或電郵，訛稱帳戶凍結、保安升級或積分即將過期，誘導事主點擊假網站輸入網上銀行登入密碼、信用卡資料或一次性驗證碼（OTP）。",
+      "common_tactics": [
+        "假冒銀行或金管局發送附超連結的緊急通知",
+        "訛稱網銀帳戶將被凍結或需要立即重新認證",
+        "誘導輸入網上銀行登入密碼、信用卡資料或一次性驗證碼"
+      ],
+      "indicators": [
+        "金管局",
+        "金融管理局",
+        "網上銀行",
+        "網銀密碼",
+        "登入密碼",
+        "一次性密碼",
+        "一次性驗證碼",
+        "帳戶凍結",
+        "戶口凍結",
+        "保安升級",
+        "重設密碼",
+        "點擊連結",
+        "撳連結",
+        "驗證碼"
+      ],
+      "recommended_actions": [
+        "香港持牌銀行不會透過短訊或電郵內的超連結要求客戶登入辦理交易或提供一次性密碼",
+        "切勿點擊短訊內的陌生連結，應自行開啟銀行官方 App 或致電銀行卡背面電話查詢",
+        "如已輸入密碼或驗證碼，立即聯絡銀行凍結帳戶及致電防騙易熱線 18222"
+      ],
+      "official_source": {
+        "organization": "香港金融管理局（HKMA）",
+        "title": "香港金融管理局防範欺詐網站及偽冒銀行短訊指引",
+        "url": "https://www.hkma.gov.hk",
+        "published_date": null,
+        "checked_date": "2027-01-01"
+      },
+      "evidence_type": "official_advice",
+      "confidence": "high",
+      "notes": "摘要根據香港金融管理局官方防偽冒銀行短訊監管指引整理，非原文轉錄。"
     }
   ]
 }
