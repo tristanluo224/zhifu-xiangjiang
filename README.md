@@ -8,9 +8,6 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 
 [一页接口草案](SPEC.md) · [如何提交改动](CONTRIBUTING.md)
 
-## 12 月 28 日排练材料
-
-[提案](deliverables/proposal_draft_v0.3.pptx) · [预览](deliverables/proposal_draft_v0.3.pdf) · [架构图](deliverables/architecture_v0.3.png) · [录屏脚本](deliverables/DEMO_SCRIPT.md) · [字幕](deliverables/demo_zh-HK.srt) · [答辩速查](deliverables/DEFENSE.md)
 
 ## 2027-01-01 初賽交付與 Optional 補充材料索引（可直接驗收）
 
@@ -22,10 +19,6 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 | **Optional #3：Originality & Resource Disclosure（原創與資源聲明）** | **[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf)**（源稿：[RESOURCES.md](deliverables/RESOURCES.md)） | ✅ 已同步 8 案例／12 域名／12 熱線，可直接提交 |
 | **Optional #4：Technical Supporting Materials（技術佐證材料）** | **[OC-SS-1095_Technical_Report.pdf](deliverables/OC-SS-1095_Technical_Report.pdf)** · [TEST_REPORT.md](deliverables/TEST_REPORT.md) · 一鍵離線門禁 [scripts/run_all_checks.py](scripts/run_all_checks.py) | ✅ 已通過 9/9 套件、21/21 回歸與 **24/24 原型黑盒**，可直接驗收提交 |
 | **答辯與提交複核** | [DEFENSE.md](deliverables/DEFENSE.md) · [SUBMISSION_CHECKLIST.md](deliverables/SUBMISSION_CHECKLIST.md) · [SUBMISSION_EMAIL.md](deliverables/SUBMISSION_EMAIL.md) | ✅ 已對齊 2027-01-01 最新實測狀態 |
-
-## 12 月 28 日联调状态
-
-见[验收报告](deliverables/TEST_REPORT.md)。请只用虚构输入，勿提交真实资料。
 
 ## 第一次运行
 
