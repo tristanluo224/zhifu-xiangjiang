@@ -4,21 +4,10 @@ CLYM · 香港 AI Agent Challenge · 公开赛道学生组
 
 我们希望让香港长者收到可疑短信时，能看懂哪里可疑、依据是什么、下一步怎样核实。
 
-**当前进度**　2027-01-02 初赛终稿就绪（已合并 PR #23 `feature/b-sprint-reconcile` 与 **Optional #1 公网部署**）：初赛正式提案为 **10 页精简正式版 `OC-SS-1095_CLYM_Proposal.pptx`**（满足官方 10 页／10 MB 上限；初赛以离线三工具＋确定性规则聚合 `MODEL_PROVIDER=mock` 运行，预留 LLM 适配器）；香港官方案例库扩充至 **8 条**（含 `HK-SCAM-0005/0006` HTTP 200 核验溯源、证监会投资群组 `HK-SCAM-0007` 与 WhatsApp 骑劫／AI 仿声 `HK-SCAM-0008`）、官方域名表扩至 **12 条**、公开热线白名单扩至 **12 条**；高保真原型新增 **DOCX 隐藏外部钓鱼超链接检测**，主线回填「深色護眼模式」（响应 2 位长辈定性初测反馈），隐私引擎新增 WhatsApp 6 位转移码遮盖；离线测试全数通过（15+6=21 条离线回归零差异、Apple 原型 **24/24 零 Skip** 另计）。**Optional #1 线上可交互演示（免登录，仅限虚构测试）**：https://zhifu-xiangjiang-clym.streamlit.app ｜ **公开主仓库（含完整高保真前端 `design/apple-prototype/` 与离线验证套件）**：https://github.com/tristanluo224/zhifu-xiangjiang。
+#1 线上可交互演示（免登录，仅限虚构测试）**：https://zhifu-xiangjiang-clym.streamlit.app ｜ **公开主仓库（含完整高保真前端 `design/apple-prototype/` 与离线验证套件）**：https://github.com/tristanluo224/zhifu-xiangjiang。
 
 [一页接口草案](SPEC.md) · [如何提交改动](CONTRIBUTING.md)
 
-
-## 2027-01-01 初賽交付與 Optional 補充材料索引（可直接驗收）
-
-| 賽事材料類別（Participant Handbook p.18–19） | 倉庫檔案 | 驗收與交付狀態 |
-|---|---|---|
-| **必交 1：Project Proposal（PPTX）** | **`OC-SS-1095_CLYM_Proposal.pptx`**（10 頁正式版，≤ 10 MB；符合官方 Briefing Deck 10 頁／10 MB 上限） | ✅ **已完成 10 頁合併定稿與口徑校驗，可直接提交** |
-| **必交 2：Demo Video** | 本地已成片（V5 1080p 2m08s），提交郵件模板見 [SUBMISSION_EMAIL.md](deliverables/SUBMISSION_EMAIL.md) | [觀看 V5 Demo 影片](https://drive.google.com/file/d/1RsaLsU6S7_XqGo29fHEZSogvzRDvPDs6/view?usp=sharing) |
-| **Optional #1：Agent Workflow Link（線上可交互演示）** | 線上演示：https://zhifu-xiangjiang-clym.streamlit.app （雲端運行，僅限虛構測試）· 公開主倉庫：https://github.com/tristanluo224/zhifu-xiangjiang （內含**正式版高保真前端** `design/apple-prototype/`） | ✅ 已上線並完成無登入公網核驗 |
-| **Optional #3：Originality & Resource Disclosure（原創與資源聲明）** | **[OC-SS-1095_Originality_and_Resource_Disclosure.pdf](deliverables/OC-SS-1095_Originality_and_Resource_Disclosure.pdf)**（源稿：[RESOURCES.md](deliverables/RESOURCES.md)） | ✅ 已同步 8 案例／12 域名／12 熱線，可直接提交 |
-| **Optional #4：Technical Supporting Materials（技術佐證材料）** | **[OC-SS-1095_Technical_Report.pdf](deliverables/OC-SS-1095_Technical_Report.pdf)** · [TEST_REPORT.md](deliverables/TEST_REPORT.md) · 一鍵離線門禁 [scripts/run_all_checks.py](scripts/run_all_checks.py) | ✅ 已通過 9/9 套件、21/21 回歸與 **24/24 原型黑盒**，可直接驗收提交 |
-| **答辯與提交複核** | [DEFENSE.md](deliverables/DEFENSE.md) · [SUBMISSION_CHECKLIST.md](deliverables/SUBMISSION_CHECKLIST.md) · [SUBMISSION_EMAIL.md](deliverables/SUBMISSION_EMAIL.md) | ✅ 已對齊 2027-01-01 最新實測狀態 |
 
 ## 第一次运行
 
