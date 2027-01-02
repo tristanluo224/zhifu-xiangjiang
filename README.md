@@ -69,16 +69,3 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m streamlit run app.py
 ```
-
-## 开发前先看
-
-- [首轮接口确认与交付验收（D）](docs/15_FIRST_ROUND_CONFIRMATION.md) · [项目现状](docs/00_PROJECT_STATUS.md) · [产品定位](docs/01_PROJECT_BRIEF.md) · [需求](docs/02_PRD_DRAFT.md) · [技术规格](docs/03_TECH_SPEC_DRAFT.md)
-- [模块边界](docs/04_TEAM.md) · [任务计划](docs/05_TASKS.md) · [决策记录](docs/08_DECISIONS_AND_OPEN_ITEMS.md) · [协作规则](AGENTS.md)
-- [隐私与安全](docs/09_PRIVACY_AND_SAFETY.md) · [测试计划](docs/10_TEST_PLAN.md) · [演示与计划书](docs/11_DEMO_AND_PPT_PLAN.md)
-- [赛事要求](docs/06_CONTEST.md) · [来源登记](docs/13_SOURCE_REGISTER.md) · [项目日志](docs/14_PROJECT_LOG.md) · [历史资料](docs/12_PROJECT_HISTORY.md)
-- [端到端验收（D）](tests/e2e/README.md) · [最终提交清单（D）](deliverables/SUBMISSION_CHECKLIST.md)
-- [文案与提案审校](docs/17_COPY_REVIEW.md) · [预检实测报告](deliverables/TEST_REPORT.md) · [资源与贡献](deliverables/RESOURCES.md) · [提交邮件草稿](deliverables/SUBMISSION_EMAIL.md)
-- [系统架构与信任边界（D）](docs/16_ARCHITECTURE.md) · [Demo 脚本初稿（D）](deliverables/DEMO_SCRIPT.md)
-- [提案 PPT 初稿 v0.1（DRAFT）](deliverables/proposal_draft_v0.1.pptx) · [PDF 预览](deliverables/proposal_draft_v0.1.pdf)
-
-请勿提交密钥、原始短信、报名邮件或证件材料。P0 只做离线取证，不访问消息链接，不真实通知亲属。
